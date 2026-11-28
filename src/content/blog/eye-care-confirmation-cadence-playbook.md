@@ -5,9 +5,8 @@ description: Build a confirmation cadence for multi-location eye care with clear
   reply handling, escalation rules, and appointment outcome reporting.
 seoDescription: Build a confirmation cadence for multi-location eye care with clear
   ownership, reply handling, escalation rules, and appointment outcome reporting.
-publishDate: '2026-10-28'
-status: scheduled
-scheduledDate: '2026-10-28'
+publishDate: '2026-11-28'
+status: published
 author: Ankit Patel
 tags:
 - eye care confirmation cadence playbook
