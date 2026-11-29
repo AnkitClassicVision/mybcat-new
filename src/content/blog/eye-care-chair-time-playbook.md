@@ -5,9 +5,8 @@ description: 'An eye care chair time playbook for multi-location groups: align a
   templates, patient access, visit flow, ownership, and reporting.'
 seoDescription: 'An eye care chair time playbook for multi-location groups: align
   appointment templates, patient access, visit flow, ownership, and reporting.'
-publishDate: '2026-10-29'
-status: scheduled
-scheduledDate: '2026-10-29'
+publishDate: '2026-11-29'
+status: published
 author: Ankit Patel
 tags:
 - eye care chair time playbook
