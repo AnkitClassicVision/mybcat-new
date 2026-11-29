@@ -296,6 +296,12 @@ test('bots are counted apart by a coarse test; the user agent is not kept', asyn
   assert.equal(isBot({ method: 'GET', url: '/', headers: {} }), true, 'no user agent');
   assert.equal(isBot(request('/', { 'sec-purpose': 'prefetch' })), true, 'prefetch is not a click');
   assert.equal(isBot(request('/', { purpose: 'prefetch' })), true, 'prefetch is not a click');
+  const click = { 'sec-fetch-mode': 'navigate', 'sec-fetch-dest': 'document', 'sec-fetch-site': 'same-origin', 'sec-fetch-user': '?1' };
+  assert.equal(isBot(request('/', click)), false, 'a link click');
+  assert.equal(isBot(request('/', { ...click, 'sec-fetch-user': undefined })), false, 'an in-app browser can open a link with no user activation');
+  assert.equal(isBot(request('/', { ...click, 'sec-fetch-mode': 'cors' })), true, 'a scripted fetch is not a click');
+  assert.equal(isBot(request('/', { ...click, 'sec-fetch-mode': 'no-cors', 'sec-fetch-dest': 'empty' })), true, 'a scripted fetch is not a click');
+  assert.equal(isBot(request('/', { ...click, 'sec-fetch-dest': 'iframe' })), true, 'a frame load is not a click');
 
   const { run, lines } = rig();
   await run(request('/book/discovery?src=header', { 'user-agent': 'curl/8.9.1' }), recorder());
