@@ -121,11 +121,10 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
         failure.status = response.status;
         throw failure;
       }
-      form.classList.add('hidden');
-      document.getElementById('form-success').classList.remove('hidden');
-      document.getElementById('success-copy').textContent = result.message;
-      document.getElementById('pay-link').href = result.payment_url;
-      document.getElementById('order-ref').textContent = 'Order ' + result.order_id + ' · ' + result.amount_display;
+      if (!result.payment_url || result.payment_url.indexOf('https://') !== 0) {
+        throw new Error('missing_payment_link');
+      }
+      window.location.assign(result.payment_url);
     } catch (err) {
       error.textContent = 'We could not create the invoice yet. Check the details and try again.';
       error.classList.remove('hidden');
