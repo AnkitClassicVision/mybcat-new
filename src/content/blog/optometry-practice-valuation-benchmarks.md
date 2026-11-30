@@ -5,10 +5,9 @@ description: Compare published optometry valuation benchmarks and assess earning
   add-backs, site economics, and operational readiness for multi-location acquisitions.
 seoDescription: Compare published optometry valuation benchmarks and assess earnings,
   add-backs, site economics, and operational readiness for multi-location acquisitions.
-publishDate: '2026-10-30'
-status: scheduled
+publishDate: '2026-11-30'
+status: published
 funnel: acquisition
-scheduledDate: '2026-10-30'
 author: Ankit Patel
 tags:
 - optometry practice valuation benchmarks
