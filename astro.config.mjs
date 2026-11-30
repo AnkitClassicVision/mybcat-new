@@ -260,6 +260,7 @@ export default defineConfig({
         if (page.includes('/api/')) return false;
         // Exclude conference landing pages (non-indexable / not in sitemap)
         if (page.includes('/idoc-connections-2026/')) return false;
+        if (page.includes('/ai-and-hiring-session-1/')) return false;
         // Exclude the draft Practice Growth offer and its onboard form until pricing and copy
         // are live. Both pages are noindex, so neither belongs in the sitemap.
         if (new URL(page).pathname.startsWith('/practice-growth/')) return false;

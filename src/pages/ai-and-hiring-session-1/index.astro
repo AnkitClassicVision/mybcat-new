@@ -1,0 +1,136 @@
+---
+/**
+ * AI and Hiring Session 1 registration.
+ * Unlisted: noindex, not in the sitemap, not linked from the nav.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="AI and Hiring Session 1 | MyBCAT"
+  description="Register for AI and Hiring Session 1. Individual seats are $97. A company pass is $397 for up to five people."
+  canonical="https://mybcat.com/ai-and-hiring-session-1/"
+  noindex={true}
+  navMode="hidden"
+  disableTracking={true}
+>
+  <main class="aih1">
+    <p class="lead">A working session on using AI in hiring without losing judgment. Choose one seat or a company pass for up to five people. BILL sends a private invoice link. New buyers can pay without a BILL account.</p>
+    <div class="offers">
+      <label class="offer selected" id="offer-individual">
+        <input type="radio" name="offer_choice" value="individual" form="register-form" checked>
+        <div>Individual</div>
+        <div class="price">$97</div>
+        <p>One named attendee. You can buy for someone else.</p>
+      </label>
+      <label class="offer" id="offer-company">
+        <input type="radio" name="offer_choice" value="company5" form="register-form">
+        <div>Company pass</div>
+        <div class="price">$397</div>
+        <p>Up to five people from one company. One invoice. Name attendees after payment.</p>
+      </label>
+    </div>
+    <form id="register-form" method="post" action="/api/ai-and-hiring-session-1/checkout" novalidate>
+      <p class="note" id="checkout-status" role="status">Checkout uses BILL. Card details stay on BILL. No payment is taken until you finish on the BILL page.</p>
+      <div class="row">
+        <label>First name
+          <input name="first_name" autocomplete="given-name" required>
+        </label>
+        <label>Last name
+          <input name="last_name" autocomplete="family-name" required>
+        </label>
+      </div>
+      <label>Billing email
+        <input type="email" name="email" autocomplete="email" required>
+      </label>
+      <label id="company-field">Company
+        <input name="company" autocomplete="organization">
+      </label>
+      <label>Who is attending?
+        <select name="attendee_mode">
+          <option value="self">I am attending</option>
+          <option value="other">Someone else is attending</option>
+        </select>
+      </label>
+      <p class="note">Event date, time, and platform are confirmed in the invite after payment.</p>
+      <p class="error hidden" id="form-error" role="alert"></p>
+      <button type="submit">Continue to BILL payment</button>
+    </form>
+    <div class="success hidden" id="form-success">
+      <h2>Invoice ready</h2>
+      <p id="success-copy"></p>
+      <p><a id="pay-link" href="#" rel="noopener noreferrer">Open BILL payment page</a></p>
+      <p id="order-ref"></p>
+    </div>
+  </main>
+</BaseLayout>
+
+<style>
+  .aih1 { max-width: 920px; margin: 2rem auto; padding: 0 1.25rem 3rem; color: #1A242C; }
+  .lead { color: #475462; max-width: 42rem; }
+  .offers { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1.5rem 0; }
+  .offer { background: #fff; border: 2px solid #D8DFE4; border-radius: 16px; padding: 1rem 1.1rem; cursor: pointer; }
+  .offer.selected { border-color: #006064; }
+  .price { font-size: 1.8rem; font-weight: 800; }
+  form { background: #fff; border: 1px solid #D8DFE4; border-radius: 16px; padding: 1.25rem; display: grid; gap: 0.85rem; }
+  label { font-weight: 600; display: grid; gap: 0.35rem; }
+  input, select { font: inherit; padding: 0.7rem 0.8rem; border: 1px solid #D8DFE4; border-radius: 10px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem; }
+  button { background: #27343C; color: #fff; border: 0; border-radius: 999px; padding: 0.9rem 1.2rem; font: inherit; font-weight: 700; cursor: pointer; }
+  .note, .error, .success { border-radius: 12px; padding: 0.9rem 1rem; }
+  .note { background: #eef7f8; }
+  .error { background: #fdecec; color: #8A1C1C; }
+  .success { background: #e8f7f2; color: #0F5C4C; }
+  .hidden { display: none; }
+  @media (max-width: 720px) { .offers, .row { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  const form = document.getElementById('register-form');
+  const offers = document.querySelectorAll('.offer');
+  const companyInput = form.elements.namedItem('company');
+  const offerChoice = form.elements.namedItem('offer_choice');
+  const button = form.querySelector('button[type="submit"]');
+  const buttonLabel = button.textContent;
+  function selectedOffer() { return offerChoice.value; }
+  function syncOffer() {
+    offers.forEach((el) => el.classList.toggle('selected', el.querySelector('input').checked));
+    const company = selectedOffer() === 'company5';
+    companyInput.required = company;
+  }
+  offers.forEach((el) => el.addEventListener('change', syncOffer));
+  syncOffer();
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const error = document.getElementById('form-error');
+    error.classList.add('hidden');
+    if (!form.reportValidity()) return;
+    button.disabled = true;
+    button.textContent = 'Creating invoice…';
+    const payload = Object.fromEntries(new FormData(form).entries());
+    payload.offer = selectedOffer();
+    try {
+      const response = await fetch('/api/ai-and-hiring-session-1/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.ok) {
+        const failure = new Error(result.error || 'checkout_failed');
+        failure.status = response.status;
+        throw failure;
+      }
+      form.classList.add('hidden');
+      document.getElementById('form-success').classList.remove('hidden');
+      document.getElementById('success-copy').textContent = result.message;
+      document.getElementById('pay-link').href = result.payment_url;
+      document.getElementById('order-ref').textContent = 'Order ' + result.order_id + ' · ' + result.amount_display;
+    } catch (err) {
+      error.textContent = 'We could not create the invoice yet. Check the details and try again.';
+      error.classList.remove('hidden');
+      button.disabled = false;
+      button.textContent = buttonLabel;
+    }
+  });
+</script>

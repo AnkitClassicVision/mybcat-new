@@ -12,6 +12,7 @@ Disallow: /draft/
 Disallow: /admin/
 Disallow: /preview/
 Disallow: /search
+Disallow: /ai-and-hiring-session-1/
 
 # API policy: keep internal APIs blocked but allow the public catalog endpoints
 Disallow: /api/
@@ -25,6 +26,7 @@ Disallow: /draft/
 Disallow: /admin/
 Disallow: /preview/
 Disallow: /search
+Disallow: /ai-and-hiring-session-1/
 Disallow: /api/
 Allow: /api/public/
 
@@ -35,6 +37,7 @@ Disallow: /draft/
 Disallow: /admin/
 Disallow: /preview/
 Disallow: /search
+Disallow: /ai-and-hiring-session-1/
 Disallow: /api/
 Allow: /api/public/
 
@@ -46,6 +49,7 @@ Disallow: /draft/
 Disallow: /admin/
 Disallow: /preview/
 Disallow: /search
+Disallow: /ai-and-hiring-session-1/
 Disallow: /api/
 Allow: /api/public/
 
@@ -57,6 +61,7 @@ Disallow: /draft/
 Disallow: /admin/
 Disallow: /preview/
 Disallow: /search
+Disallow: /ai-and-hiring-session-1/
 Disallow: /api/
 Allow: /api/public/
 
@@ -68,6 +73,7 @@ Disallow: /draft/
 Disallow: /admin/
 Disallow: /preview/
 Disallow: /search
+Disallow: /ai-and-hiring-session-1/
 Disallow: /api/
 Allow: /api/public/
 
