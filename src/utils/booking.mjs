@@ -79,6 +79,9 @@ export const CAMPAIGN_PLACEMENTS = Object.freeze([
   'fill-rate-social-1',
   'fill-rate-social-2',
   'fill-rate-social-3',
+  // Feature posts run by a partner community.
+  'partner-feature-1',
+  'partner-feature-2',
 ]);
 
 /** True when src has the form of a placement name: lower case letters, digits and hyphens, 64 at most. */

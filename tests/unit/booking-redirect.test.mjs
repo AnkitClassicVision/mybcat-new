@@ -191,7 +191,7 @@ test('the placement list is the one the site uses: bookingHref refuses any src n
   }
 });
 
-// Tags on booking links posted outside the site (social posts for Dec 1 to 3).
+// Tags on booking links posted outside the site (social posts for Dec 1 to 3, partner feature posts).
 const CAMPAIGN_TAGS = [
   'fill-rate-linkedin-personal-1',
   'fill-rate-linkedin-personal-2',
@@ -207,6 +207,8 @@ const CAMPAIGN_TAGS = [
   'fill-rate-social-1',
   'fill-rate-social-2',
   'fill-rate-social-3',
+  'partner-feature-1',
+  'partner-feature-2',
 ];
 
 test('campaign tags are a separate list: counted by name, refused on site links', async () => {
@@ -221,7 +223,7 @@ test('campaign tags are a separate list: counted by name, refused on site links'
     assert.throws(() => bookingHref(tag), /BOOKING_PLACEMENTS/, tag);
     assert.equal(await placement(`src=${tag}`), tag, tag);
   }
-  for (const nearMiss of ['fill-rate-facebook-9', 'fill-rate-linkedin-company-1', 'fill-rate-social', 'fill-rate-instagram-1-x']) {
+  for (const nearMiss of ['fill-rate-facebook-9', 'fill-rate-linkedin-company-1', 'fill-rate-social', 'fill-rate-instagram-1-x', 'partner-feature-3', 'partner-feature']) {
     assert.equal(await placement(`src=${nearMiss}`), 'other', nearMiss);
   }
   const { run, lines, calls } = rig({ env: TOKEN_ENV });
