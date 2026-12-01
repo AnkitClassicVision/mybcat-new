@@ -296,11 +296,100 @@ test('bots are counted apart by a coarse test; the user agent is not kept', asyn
   assert.equal(isBot({ method: 'GET', url: '/', headers: {} }), true, 'no user agent');
   assert.equal(isBot(request('/', { 'sec-purpose': 'prefetch' })), true, 'prefetch is not a click');
   assert.equal(isBot(request('/', { purpose: 'prefetch' })), true, 'prefetch is not a click');
+  const click = { 'sec-fetch-mode': 'navigate', 'sec-fetch-dest': 'document', 'sec-fetch-site': 'same-origin', 'sec-fetch-user': '?1' };
+  assert.equal(isBot(request('/', click)), false, 'a link click');
+  assert.equal(isBot(request('/', { ...click, 'sec-fetch-user': undefined })), false, 'an in-app browser can open a link with no user activation');
+  assert.equal(isBot(request('/', { ...click, 'sec-fetch-mode': 'cors' })), true, 'a scripted fetch is not a click');
+  assert.equal(isBot(request('/', { ...click, 'sec-fetch-mode': 'no-cors', 'sec-fetch-dest': 'empty' })), true, 'a scripted fetch is not a click');
+  assert.equal(isBot(request('/', { ...click, 'sec-fetch-dest': 'iframe' })), true, 'a frame load is not a click');
 
   const { run, lines } = rig();
   await run(request('/book/discovery?src=header', { 'user-agent': 'curl/8.9.1' }), recorder());
   assert.deepEqual(JSON.parse(lines[0]), { event: EVENT, src: 'header', date: '2026-11-25', bot: true });
   assert.ok(!lines[0].includes('curl'));
+});
+
+// User agents of the LinkedIn, Facebook and Instagram apps, in the public formats.
+// iOS apps use the WKWebView; the Android apps use the system WebView, marked wv.
+const IN_APP_BROWSERS = [
+  ['LinkedIn iOS', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 LinkedInApp/9.30.1234'],
+  ['LinkedIn Android', 'Mozilla/5.0 (Linux; Android 14; Pixel 8 Build/AP2A.240905.003; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.6778.39 Mobile Safari/537.36 LinkedInApp'],
+  ['Facebook iOS', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [FBAN/FBIOS;FBAV/490.0.0.40.108;FBBV/600000000;FBDV/iPhone14,5;FBMD/iPhone;FBSN/iOS;FBSV/18.1;FBSS/3;FBID/phone;FBLC/en_US;FBOP/5;FBRV/0]'],
+  ['Facebook Android', 'Mozilla/5.0 (Linux; Android 14; Pixel 8 Build/AP2A.240905.003; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.6778.39 Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/490.0.0.50.109;]'],
+  ['Instagram iOS', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 360.0.0.30.108 (iPhone14,5; iOS 18_1; en_US; en; scale=3.00; 1170x2532; 600000000)'],
+  ['Instagram Android', 'Mozilla/5.0 (Linux; Android 14; Pixel 8 Build/AP2A.240905.003; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.6778.39 Mobile Safari/537.36 Instagram 360.0.0.30.108 Android (34/14; 420dpi; 1080x2400; Google/google; Pixel 8; shiba; shiba; en_US; 600000000)'],
+];
+
+/** One GET through the handler: the bot flag in the log line and in the PostHog event, and the response. */
+async function countedGet(headers) {
+  const { run, lines, calls } = rig({ env: TOKEN_ENV });
+  const res = recorder();
+  await run(request('/book/discovery?src=header', headers), res);
+  assert.equal(lines.length, 1);
+  assert.equal(calls.length, 1);
+  return { res, logged: JSON.parse(lines[0]).bot, sent: JSON.parse(calls[0].init.body).properties.bot };
+}
+
+function assertRedirected(res, label) {
+  assert.equal(res.statusCode, 308, label);
+  assert.equal(res.headers.location, `${CALENDAR}?src=header`, label);
+  assert.equal(res.headers['cache-control'], 'no-store', label);
+}
+
+test('an in-app browser tap sends navigate and document with no Sec-Fetch-User, and is counted as a person', async () => {
+  for (const [name, ua] of IN_APP_BROWSERS) {
+    const headers = { 'user-agent': ua, 'sec-fetch-mode': 'navigate', 'sec-fetch-dest': 'document', 'sec-fetch-site': 'cross-site' };
+    assert.equal(isBot(request('/', headers)), false, name);
+    const { res, logged, sent } = await countedGet(headers);
+    assert.equal(logged, false, `${name} log line`);
+    assert.equal(sent, false, `${name} PostHog event`);
+    assertRedirected(res, name);
+  }
+});
+
+test('an in-app browser that sends no Sec-Fetch headers at all is counted as a person', async () => {
+  for (const [name, ua] of IN_APP_BROWSERS) {
+    const headers = { 'user-agent': ua };
+    assert.equal(isBot(request('/', headers)), false, name);
+    const { res, logged, sent } = await countedGet(headers);
+    assert.equal(logged, false, `${name} log line`);
+    assert.equal(sent, false, `${name} PostHog event`);
+    assertRedirected(res, name);
+  }
+});
+
+test('a browser user agent with a Sec-Fetch-Mode of cors or no-cors is counted as a bot, and still gets the redirect', async () => {
+  const browsers = [['desktop browser', BROWSER], ...IN_APP_BROWSERS];
+  for (const [name, ua] of browsers) {
+    for (const mode of ['cors', 'no-cors']) {
+      for (const extra of [{ 'sec-fetch-dest': 'document' }, { 'sec-fetch-dest': 'empty' }, {}]) {
+        const label = `${name} ${mode} ${JSON.stringify(extra)}`;
+        const headers = { 'user-agent': ua, 'sec-fetch-mode': mode, ...extra };
+        assert.equal(isBot(request('/', headers)), true, label);
+        const { res, logged, sent } = await countedGet(headers);
+        assert.equal(logged, true, `${label} log line`);
+        assert.equal(sent, true, `${label} PostHog event`);
+        assertRedirected(res, label);
+      }
+    }
+  }
+});
+
+test('a browser user agent with a Sec-Fetch-Dest of iframe or empty is counted as a bot, and still gets the redirect', async () => {
+  const browsers = [['desktop browser', BROWSER], ...IN_APP_BROWSERS];
+  for (const [name, ua] of browsers) {
+    for (const dest of ['iframe', 'empty']) {
+      for (const extra of [{ 'sec-fetch-mode': 'navigate' }, {}]) {
+        const label = `${name} ${dest} ${JSON.stringify(extra)}`;
+        const headers = { 'user-agent': ua, 'sec-fetch-dest': dest, ...extra };
+        assert.equal(isBot(request('/', headers)), true, label);
+        const { res, logged, sent } = await countedGet(headers);
+        assert.equal(logged, true, `${label} log line`);
+        assert.equal(sent, true, `${label} PostHog event`);
+        assertRedirected(res, label);
+      }
+    }
+  }
 });
 
 test('without the PostHog token nothing is sent; the log line and redirect still happen', async () => {
