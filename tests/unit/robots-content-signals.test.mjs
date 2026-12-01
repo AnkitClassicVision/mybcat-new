@@ -104,6 +104,13 @@ test('public/robots.txt allows AI input and refuses AI training in every group',
   assert.match(text, /^Sitemap: https:\/\/mybcat\.com\/sitemap-index\.xml$/m);
 });
 
+test('crawlers stay out of the counted booking route', () => {
+  const text = fs.readFileSync(path.join(repoRoot, sourceFile), 'utf8');
+  for (const group of parseRobots(text)) {
+    assert.ok(group.disallow.includes('/book/discovery'), `${group.agents.join(', ')}: missing Disallow: /book/discovery`);
+  }
+});
+
 test('the built robots.txt carries ai-input=yes and ai-train=no', (t) => {
   const file = path.join(repoRoot, builtFile);
   if (!fs.existsSync(file)) {
