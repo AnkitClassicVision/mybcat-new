@@ -15,7 +15,8 @@
  *   has no src. Only listed names are ever kept.
  * - date: the UTC day, YYYY-MM-DD.
  * - bot: true when the GET is not a plain browser navigation, by a coarse test
- *   on the user agent. The user agent itself is not kept.
+ *   on the user agent and the browser's Sec-Fetch headers. The user agent
+ *   itself is not kept.
  * No IP address, user agent, cookie, referrer, other query value or identifier.
  * HEAD, OPTIONS, POST and other methods get the redirect and are not counted.
  *
@@ -96,6 +97,11 @@ export function isBot(req) {
   if (method !== 'GET') return true;
   const purpose = String(header(req, 'sec-purpose') || header(req, 'purpose') || '');
   if (/prefetch|prerender/i.test(purpose)) return true;
+  // A browser sends these on a link click as navigate and document. A scripted fetch or a frame load does not.
+  const mode = header(req, 'sec-fetch-mode');
+  if (mode !== undefined && String(mode).toLowerCase() !== 'navigate') return true;
+  const dest = header(req, 'sec-fetch-dest');
+  if (dest !== undefined && String(dest).toLowerCase() !== 'document') return true;
   const ua = header(req, 'user-agent');
   if (typeof ua !== 'string' || !ua.startsWith('Mozilla/')) return true;
   return BOT_UA.test(ua);
