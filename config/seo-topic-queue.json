@@ -4400,6 +4400,112 @@
         "rule_id": "optometry-auto-release-v1",
         "approved_at": "2026-12-01T08:02:23.950Z"
       }
+    },
+    {
+      "id": "ai-insurance-verification-for-optometry",
+      "slot": 54,
+      "funnel": "service",
+      "buyer_stage": "consideration",
+      "content_cluster": "ai-projects",
+      "topic": "AI Insurance Verification for Optometry Practices",
+      "keyword": "AI insurance verification for optometry",
+      "suggested_title": "AI Insurance Verification for Optometry Practices",
+      "slug": "ai-insurance-verification-for-optometry",
+      "content_action": "scheduled-release",
+      "intended_crm_outcome": "operator-inquiry",
+      "cannibalization_note": "Automatic check of the target term and slug against 231 existing post slugs and titles: distinct. Closest: insurance-verification-before-scheduling-patient-access-2 (0.667), ai-receptionist-for-optometry-practice (0.333), ai-phone-agent-for-optometry-scheduling (0.333). No manual study was run.",
+      "cannibalization_reviewed": true,
+      "cannibalization_check": {
+        "verdict": "distinct",
+        "method": "term_slug_title_token_containment.v2",
+        "threshold": 0.75,
+        "compared": 231,
+        "closest": [
+          {
+            "slug": "insurance-verification-before-scheduling-patient-access-2",
+            "score": 0.667
+          },
+          {
+            "slug": "ai-receptionist-for-optometry-practice",
+            "score": 0.333
+          },
+          {
+            "slug": "ai-phone-agent-for-optometry-scheduling",
+            "score": 0.333
+          }
+        ],
+        "overlapping": [],
+        "overlap_linked": {}
+      },
+      "geography": [
+        "GA",
+        "FL",
+        "AL",
+        "TN",
+        "SC",
+        "NC"
+      ],
+      "search_intent": "commercial",
+      "category": "Technology",
+      "word_count": 2140,
+      "pillar_url": "/industries/optometry/",
+      "cta_id": "talk-to-mybcat",
+      "status": "publish_ready",
+      "research_reviewed": true,
+      "research_reviewed_at": "2026-12-01T08:15:33.381Z",
+      "claims_reviewed": true,
+      "required_external_source_count": 5,
+      "evidence_set": [
+        {
+          "title": "optometricmanagement.com",
+          "publisher": "optometricmanagement.com",
+          "url": "https://optometricmanagement.com/news/2026/evaaai-expands-to-integrate-with-multiple-eyecare-ehr-systems",
+          "accessed_at": "2026-12-01",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "AI insurance verification for optometry"
+        },
+        {
+          "title": "help.revehr.com",
+          "publisher": "help.revehr.com",
+          "url": "https://help.revehr.com/hc/en-us/articles/41584339092759-What-is-RevCheck-by-ABB-Verify",
+          "accessed_at": "2026-12-01",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "AI insurance verification for optometry"
+        },
+        {
+          "title": "www.cms.gov",
+          "publisher": "www.cms.gov",
+          "url": "https://www.cms.gov/priorities/key-initiatives/burden-reduction/administrative-simplification/operating-rules/eligibility-claim-status",
+          "accessed_at": "2026-12-01",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "AI insurance verification for optometry"
+        },
+        {
+          "title": "www.caqh.org",
+          "publisher": "www.caqh.org",
+          "url": "https://www.caqh.org/hubfs/Index/2024%20Index%20Report/CAQH_IndexReport_2024_FINAL.pdf",
+          "accessed_at": "2026-12-01",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "AI insurance verification for optometry"
+        },
+        {
+          "title": "www.aoa.org",
+          "publisher": "www.aoa.org",
+          "url": "https://www.aoa.org/news/practice-management/perfect-your-practice/patient-intake-coding-for-medical-diagnoses",
+          "accessed_at": "2026-12-01",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "AI insurance verification for optometry"
+        }
+      ],
+      "evidence_packet": "scheduled-post:ai-insurance-verification-for-optometry",
+      "review_basis": "Automatic checks only (optometry scope, source count, term and slug overlap). No human review.",
+      "approval": {
+        "decision": "approved",
+        "mode": "automatic",
+        "owner": "standing-rule:optometry-auto-release-v1",
+        "rule_id": "optometry-auto-release-v1",
+        "approved_at": "2026-12-01T08:15:33.381Z"
+      }
     }
   ]
 }
