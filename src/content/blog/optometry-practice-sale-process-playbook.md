@@ -5,9 +5,8 @@ description: Plan an optometry practice sale, from defining your goals and prepa
   records to evaluating buyers and supporting a smooth transition for staff and patients.
 seoDescription: A practical playbook for an optometry practice sale, from setting goals
   and preparing records for due diligence to comparing offers and planning the handoff.
-publishDate: '2026-11-24'
-status: scheduled
-scheduledDate: '2026-11-24'
+publishDate: '2026-12-02'
+status: published
 author: Ankit Patel
 tags:
 - optometry practice sale process playbook
