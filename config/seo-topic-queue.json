@@ -4506,6 +4506,112 @@
         "rule_id": "optometry-auto-release-v1",
         "approved_at": "2026-12-01T08:15:33.381Z"
       }
+    },
+    {
+      "id": "first-ai-project-for-an-optometry-practice",
+      "slot": 55,
+      "funnel": "service",
+      "buyer_stage": "consideration",
+      "content_cluster": "ai-projects",
+      "topic": "Your First AI Project in an Optometry Practice",
+      "keyword": "first AI project for an optometry practice",
+      "suggested_title": "Your First AI Project in an Optometry Practice",
+      "slug": "first-ai-project-for-an-optometry-practice",
+      "content_action": "scheduled-release",
+      "intended_crm_outcome": "operator-inquiry",
+      "cannibalization_note": "Automatic check of the target term and slug against 232 existing post slugs and titles: distinct. Closest: ai-insurance-verification-for-optometry (0.333), ai-receptionist-for-optometry-practice (0.333), ai-phone-agent-for-optometry-scheduling (0.333). No manual study was run.",
+      "cannibalization_reviewed": true,
+      "cannibalization_check": {
+        "verdict": "distinct",
+        "method": "term_slug_title_token_containment.v2",
+        "threshold": 0.75,
+        "compared": 232,
+        "closest": [
+          {
+            "slug": "ai-insurance-verification-for-optometry",
+            "score": 0.333
+          },
+          {
+            "slug": "ai-receptionist-for-optometry-practice",
+            "score": 0.333
+          },
+          {
+            "slug": "ai-phone-agent-for-optometry-scheduling",
+            "score": 0.333
+          }
+        ],
+        "overlapping": [],
+        "overlap_linked": {}
+      },
+      "geography": [
+        "GA",
+        "FL",
+        "AL",
+        "TN",
+        "SC",
+        "NC"
+      ],
+      "search_intent": "commercial",
+      "category": "Technology",
+      "word_count": 2160,
+      "pillar_url": "/industries/optometry/",
+      "cta_id": "talk-to-mybcat",
+      "status": "publish_ready",
+      "research_reviewed": true,
+      "research_reviewed_at": "2026-12-02T14:46:11.341Z",
+      "claims_reviewed": true,
+      "required_external_source_count": 5,
+      "evidence_set": [
+        {
+          "title": "www.aoa.org",
+          "publisher": "www.aoa.org",
+          "url": "https://www.aoa.org/news/practice-management/perfect-your-practice/the-latest-on-ai-and-optometry",
+          "accessed_at": "2026-12-02",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "first AI project for an optometry practice"
+        },
+        {
+          "title": "www.ama-assn.org",
+          "publisher": "www.ama-assn.org",
+          "url": "https://www.ama-assn.org/system/files/future-health-augmented-intelligence-health-care.pdf",
+          "accessed_at": "2026-12-02",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "first AI project for an optometry practice"
+        },
+        {
+          "title": "www.optometricmanagement.com",
+          "publisher": "www.optometricmanagement.com",
+          "url": "https://www.optometricmanagement.com/issues/2026/american-optometric-association-annual-meeting/integrating-ai-into-everyday-eyecare-practice",
+          "accessed_at": "2026-12-02",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "first AI project for an optometry practice"
+        },
+        {
+          "title": "www.optometricmanagement.com",
+          "publisher": "www.optometricmanagement.com",
+          "url": "https://www.optometricmanagement.com/issues/2026/november-december/put-an-ai-policy-in-place",
+          "accessed_at": "2026-12-02",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "first AI project for an optometry practice"
+        },
+        {
+          "title": "www.ama-assn.org",
+          "publisher": "www.ama-assn.org",
+          "url": "https://www.ama-assn.org/practice-management/digital-health/right-processes-people-are-critical-health-ai-implementation",
+          "accessed_at": "2026-12-02",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "first AI project for an optometry practice"
+        }
+      ],
+      "evidence_packet": "scheduled-post:first-ai-project-for-an-optometry-practice",
+      "review_basis": "Automatic checks only (optometry scope, source count, term and slug overlap). No human review.",
+      "approval": {
+        "decision": "approved",
+        "mode": "automatic",
+        "owner": "standing-rule:optometry-auto-release-v1",
+        "rule_id": "optometry-auto-release-v1",
+        "approved_at": "2026-12-02T14:46:11.341Z"
+      }
     }
   ]
 }
