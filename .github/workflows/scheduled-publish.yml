@@ -2,8 +2,11 @@ name: Publish Scheduled Posts
 
 on:
   schedule:
-    # Run daily at 9 AM UTC (4 AM EST, 1 AM PST)
-    - cron: '0 9 * * *'
+    # Run daily at 00:17 UTC. GitHub often starts a scheduled run hours late.
+    # The publish script and its one-post-a-day cap both use the UTC day of the
+    # actual start, so a slot early in the UTC day keeps a late start on the same
+    # day. The minute is off the top of the hour, where scheduled-run load peaks.
+    - cron: '17 0 * * *'
   workflow_dispatch:
     # Allow manual trigger
 
