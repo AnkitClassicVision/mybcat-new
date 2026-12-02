@@ -50,7 +50,7 @@ jobs:
       #
       # Timing: this gate reads the repository after the publish job. It runs on the
       # workflow_run event, right after a publish, and on a cron. GitHub has started
-      # the publish job 6 to 13 hours after its cron time (now 00:17 UTC), so a manual
+      # the publish job 4 to 22 hours after its former 09:00 UTC cron (now 00:17 UTC), so a manual
       # run or a cron run before today's publish reports "nothing published today". The
       # workflow has no reliable way to tell that the publish has not run yet: a
       # missing run today looks the same as a publish that never started, which is

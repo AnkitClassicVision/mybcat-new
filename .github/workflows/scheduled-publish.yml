@@ -166,7 +166,15 @@ jobs:
           git config user.email "actions@github.com"
           git add -A
           git commit -m "Publish scheduled posts for $(date +%Y-%m-%d)"
-          git push
+          # The blog writer pushes scheduled posts to main too. Take its newest commits before each push,
+          # so a writer push during this run does not reject ours. A real conflict still fails the job.
+          for try in 1 2 3; do
+            if git pull --rebase origin main && git push; then exit 0; fi
+            git rebase --abort 2>/dev/null || true
+            sleep 15
+          done
+          echo "push failed after 3 tries" >&2
+          exit 1
 
       - name: AAC emit posts_published count
         if: always()
