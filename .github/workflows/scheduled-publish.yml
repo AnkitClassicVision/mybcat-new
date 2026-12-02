@@ -169,7 +169,7 @@ jobs:
           # The blog writer pushes scheduled posts to main too. Take its newest commits before each push,
           # so a writer push during this run does not reject ours. A real conflict still fails the job.
           for try in 1 2 3; do
-            if git pull --rebase origin main && git push; then exit 0; fi
+            if git pull --rebase origin "$GITHUB_REF_NAME" && git push; then exit 0; fi
             git rebase --abort 2>/dev/null || true
             sleep 15
           done
