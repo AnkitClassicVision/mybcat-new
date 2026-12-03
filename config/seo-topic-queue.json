@@ -4612,6 +4612,112 @@
         "rule_id": "optometry-auto-release-v1",
         "approved_at": "2026-12-02T14:46:11.341Z"
       }
+    },
+    {
+      "id": "optometry-patient-reactivation-calls",
+      "slot": 56,
+      "funnel": "service",
+      "buyer_stage": "consideration",
+      "content_cluster": "patient-recall",
+      "topic": "Optometry Patient Reactivation Calls That Work",
+      "keyword": "optometry patient reactivation calls",
+      "suggested_title": "Optometry Patient Reactivation Calls That Work",
+      "slug": "optometry-patient-reactivation-calls",
+      "content_action": "scheduled-release",
+      "intended_crm_outcome": "operator-inquiry",
+      "cannibalization_note": "Automatic check of the target term and slug against 233 existing post slugs and titles: distinct. Closest: better-call-support-for-your-optometry-practice (0.667), optometrist-call-management-a-key-to-patient-service (0.667), optometry-call-choosing-patient-centric-support (0.667). No manual study was run.",
+      "cannibalization_reviewed": true,
+      "cannibalization_check": {
+        "verdict": "distinct",
+        "method": "term_slug_title_token_containment.v2",
+        "threshold": 0.75,
+        "compared": 233,
+        "closest": [
+          {
+            "slug": "better-call-support-for-your-optometry-practice",
+            "score": 0.667
+          },
+          {
+            "slug": "optometrist-call-management-a-key-to-patient-service",
+            "score": 0.667
+          },
+          {
+            "slug": "optometry-call-choosing-patient-centric-support",
+            "score": 0.667
+          }
+        ],
+        "overlapping": [],
+        "overlap_linked": {}
+      },
+      "geography": [
+        "GA",
+        "FL",
+        "AL",
+        "TN",
+        "SC",
+        "NC"
+      ],
+      "search_intent": "commercial",
+      "category": "Patient Care",
+      "word_count": 2402,
+      "pillar_url": "/industries/optometry/",
+      "cta_id": "talk-to-mybcat",
+      "status": "publish_ready",
+      "research_reviewed": true,
+      "research_reviewed_at": "2026-12-03T19:09:22.621Z",
+      "claims_reviewed": true,
+      "required_external_source_count": 5,
+      "evidence_set": [
+        {
+          "title": "www.aoa.org",
+          "publisher": "www.aoa.org",
+          "url": "https://www.aoa.org/practice/new-doctors-of-optometry/patient-communication",
+          "accessed_at": "2026-12-03",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "optometry patient reactivation calls"
+        },
+        {
+          "title": "www.optometricmanagement.com",
+          "publisher": "www.optometricmanagement.com",
+          "url": "https://www.optometricmanagement.com/issues/2021/march/implement-a-patient-recall-system",
+          "accessed_at": "2026-12-03",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "optometry patient reactivation calls"
+        },
+        {
+          "title": "optometricmanagement.com",
+          "publisher": "optometricmanagement.com",
+          "url": "https://optometricmanagement.com/issues/2013/may/bring-back-lost-patients",
+          "accessed_at": "2026-12-03",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "optometry patient reactivation calls"
+        },
+        {
+          "title": "www.hhs.gov",
+          "publisher": "www.hhs.gov",
+          "url": "https://www.hhs.gov/hipaa/for-professionals/faq/may-health-care-providers-leave-messages/index.html",
+          "accessed_at": "2026-12-03",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "optometry patient reactivation calls"
+        },
+        {
+          "title": "www.ftc.gov",
+          "publisher": "www.ftc.gov",
+          "url": "https://www.ftc.gov/business-guidance/resources/complying-telemarketing-sales-rule?no_head=1",
+          "accessed_at": "2026-12-03",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "optometry patient reactivation calls"
+        }
+      ],
+      "evidence_packet": "scheduled-post:optometry-patient-reactivation-calls",
+      "review_basis": "Automatic checks only (optometry scope, source count, term and slug overlap). No human review.",
+      "approval": {
+        "decision": "approved",
+        "mode": "automatic",
+        "owner": "standing-rule:optometry-auto-release-v1",
+        "rule_id": "optometry-auto-release-v1",
+        "approved_at": "2026-12-03T19:09:22.621Z"
+      }
     }
   ]
 }
