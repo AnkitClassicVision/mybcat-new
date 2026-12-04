@@ -4718,6 +4718,112 @@
         "rule_id": "optometry-auto-release-v1",
         "approved_at": "2026-12-03T19:09:22.621Z"
       }
+    },
+    {
+      "id": "optometry-no-show-follow-up-calls",
+      "slot": 57,
+      "funnel": "service",
+      "buyer_stage": "consideration",
+      "content_cluster": "no-show-recovery",
+      "topic": "Optometry No-Show Follow-Up Calls",
+      "keyword": "optometry no-show follow-up calls",
+      "suggested_title": "Optometry No-Show Follow-Up Calls",
+      "slug": "optometry-no-show-follow-up-calls",
+      "content_action": "scheduled-release",
+      "intended_crm_outcome": "operator-inquiry",
+      "cannibalization_note": "Automatic check of the target term and slug against 234 existing post slugs and titles: distinct. Closest: eye-care-no-show-fee-policy-playbook (0.4), appointment-reminder-best-practices (0.4), multi-location-no-show-reduction (0.4). No manual study was run.",
+      "cannibalization_reviewed": true,
+      "cannibalization_check": {
+        "verdict": "distinct",
+        "method": "term_slug_title_token_containment.v2",
+        "threshold": 0.75,
+        "compared": 234,
+        "closest": [
+          {
+            "slug": "eye-care-no-show-fee-policy-playbook",
+            "score": 0.4
+          },
+          {
+            "slug": "appointment-reminder-best-practices",
+            "score": 0.4
+          },
+          {
+            "slug": "multi-location-no-show-reduction",
+            "score": 0.4
+          }
+        ],
+        "overlapping": [],
+        "overlap_linked": {}
+      },
+      "geography": [
+        "GA",
+        "FL",
+        "AL",
+        "TN",
+        "SC",
+        "NC"
+      ],
+      "search_intent": "commercial",
+      "category": "Patient Care",
+      "word_count": 2236,
+      "pillar_url": "/industries/optometry/",
+      "cta_id": "talk-to-mybcat",
+      "status": "publish_ready",
+      "research_reviewed": true,
+      "research_reviewed_at": "2026-12-04T23:19:22.517Z",
+      "claims_reviewed": true,
+      "required_external_source_count": 5,
+      "evidence_set": [
+        {
+          "title": "www.ahrq.gov",
+          "publisher": "www.ahrq.gov",
+          "url": "https://www.ahrq.gov/health-literacy/improve/precautions/tool6.html",
+          "accessed_at": "2026-12-04",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "optometry no-show follow-up calls"
+        },
+        {
+          "title": "optometry.nsuok.edu",
+          "publisher": "optometry.nsuok.edu",
+          "url": "https://optometry.nsuok.edu/CurrentStudents/Clinic_Handbook.aspx",
+          "accessed_at": "2026-12-04",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "optometry no-show follow-up calls"
+        },
+        {
+          "title": "pubmed.ncbi.nlm.nih.gov",
+          "publisher": "pubmed.ncbi.nlm.nih.gov",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/36246940",
+          "accessed_at": "2026-12-04",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "optometry no-show follow-up calls"
+        },
+        {
+          "title": "www.hhs.gov",
+          "publisher": "www.hhs.gov",
+          "url": "https://www.hhs.gov/hipaa/for-professionals/faq/may-health-care-providers-leave-messages/index.html",
+          "accessed_at": "2026-12-04",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "optometry no-show follow-up calls"
+        },
+        {
+          "title": "pmc.ncbi.nlm.nih.gov",
+          "publisher": "pmc.ncbi.nlm.nih.gov",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11162931",
+          "accessed_at": "2026-12-04",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "optometry no-show follow-up calls"
+        }
+      ],
+      "evidence_packet": "scheduled-post:optometry-no-show-follow-up-calls",
+      "review_basis": "Automatic checks only (optometry scope, source count, term and slug overlap). No human review.",
+      "approval": {
+        "decision": "approved",
+        "mode": "automatic",
+        "owner": "standing-rule:optometry-auto-release-v1",
+        "rule_id": "optometry-auto-release-v1",
+        "approved_at": "2026-12-04T23:19:22.517Z"
+      }
     }
   ]
 }
