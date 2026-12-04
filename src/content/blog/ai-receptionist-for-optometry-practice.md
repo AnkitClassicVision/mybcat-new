@@ -5,9 +5,8 @@ description: Explore AI reception for optometry practices, including scheduling,
   handoffs, privacy questions, and practical steps for evaluating a vendor.
 seoDescription: Explore AI reception for optometry practices, including scheduling, human
   handoffs, privacy questions, and practical steps for evaluating a vendor.
-publishDate: '2026-11-25'
-status: scheduled
-scheduledDate: '2026-11-25'
+publishDate: '2026-12-04'
+status: published
 author: Ankit Patel
 category: Technology
 tags:
