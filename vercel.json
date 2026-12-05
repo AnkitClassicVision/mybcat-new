@@ -4355,6 +4355,16 @@
       "permanent": true
     },
     {
+      "source": "/exit-planner",
+      "destination": "https://planner.mybcat.com",
+      "permanent": true
+    },
+    {
+      "source": "/exit-planner/",
+      "destination": "https://planner.mybcat.com",
+      "permanent": true
+    },
+    {
       "source": "/book/30mincall",
       "destination": "https://calendar.app.google/PLDmK4QwpdSqkxmb8",
       "permanent": true
