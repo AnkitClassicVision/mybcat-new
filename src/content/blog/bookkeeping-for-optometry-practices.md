@@ -5,9 +5,8 @@ description: A practical guide to optometry bookkeeping, including account categ
   deposit reconciliation, optical inventory, monthly reviews, and clear ownership.
 seoDescription: A practical guide to optometry bookkeeping, including account categories,
   deposit reconciliation, optical inventory, monthly reviews, and clear ownership.
-publishDate: '2026-11-26'
-status: scheduled
-scheduledDate: '2026-11-26'
+publishDate: '2026-12-05'
+status: published
 author: Ankit Patel
 category: Business
 tags:
