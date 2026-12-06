@@ -5,9 +5,8 @@ description: Compare optometry answering service billing models, coverage, and c
   terms to build a useful budget for a solo practice or growing group.
 seoDescription: Understand optometry answering service cost, from minutes and per-call
   plans to hourly support, and learn what to ask before choosing a provider.
-publishDate: '2026-11-27'
-status: scheduled
-scheduledDate: '2026-11-27'
+publishDate: '2026-12-06'
+status: published
 author: Ankit Patel
 category: Patient Care
 tags:
