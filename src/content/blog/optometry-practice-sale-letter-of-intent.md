@@ -5,9 +5,8 @@ description: Understand the terms to review in an optometry practice sale letter
   intent, from price and exclusivity to diligence and your post-sale role.
 seoDescription: Review an optometry practice sale letter of intent with clarity on
   price, assets, binding clauses, financing, and the transition after closing.
-publishDate: '2026-11-30'
-status: scheduled
-scheduledDate: '2026-11-30'
+publishDate: '2026-12-07'
+status: published
 author: Ankit Patel
 category: Practice Transitions
 tags:
