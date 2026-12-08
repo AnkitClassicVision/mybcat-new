@@ -5,9 +5,8 @@ description: Learn how AI scribes support optometry documentation, what the evid
   shows, and how to evaluate EHR fit, privacy, clinical review, and a pilot.
 seoDescription: Learn how AI scribes support optometry documentation, what the evidence
   shows, and how to evaluate EHR fit, privacy, clinical review, and a pilot.
-publishDate: '2026-12-01'
-status: scheduled
-scheduledDate: '2026-12-01'
+publishDate: '2026-12-08'
+status: published
 author: Ankit Patel
 category: Technology
 tags:
