@@ -4824,6 +4824,112 @@
         "rule_id": "optometry-auto-release-v1",
         "approved_at": "2026-12-04T23:19:22.517Z"
       }
+    },
+    {
+      "id": "optometry-appointment-reminder-calls",
+      "slot": 58,
+      "funnel": "service",
+      "buyer_stage": "consideration",
+      "content_cluster": "no-show-recovery",
+      "topic": "Optometry Appointment Reminder Calls and Texts",
+      "keyword": "optometry appointment reminder calls",
+      "suggested_title": "Optometry Appointment Reminder Calls and Texts",
+      "slug": "optometry-appointment-reminder-calls",
+      "content_action": "scheduled-release",
+      "intended_crm_outcome": "operator-inquiry",
+      "cannibalization_note": "Automatic check of the target term and slug against 235 existing post slugs and titles: distinct. Closest: appointment-reminder-best-practices (0.667), call-management-best-practices-optometry (0.333), streamlining-your-practice-with-appointment-setting (0.333). No manual study was run.",
+      "cannibalization_reviewed": true,
+      "cannibalization_check": {
+        "verdict": "distinct",
+        "method": "term_slug_title_token_containment.v2",
+        "threshold": 0.75,
+        "compared": 235,
+        "closest": [
+          {
+            "slug": "appointment-reminder-best-practices",
+            "score": 0.667
+          },
+          {
+            "slug": "call-management-best-practices-optometry",
+            "score": 0.333
+          },
+          {
+            "slug": "streamlining-your-practice-with-appointment-setting",
+            "score": 0.333
+          }
+        ],
+        "overlapping": [],
+        "overlap_linked": {}
+      },
+      "geography": [
+        "GA",
+        "FL",
+        "AL",
+        "TN",
+        "SC",
+        "NC"
+      ],
+      "search_intent": "commercial",
+      "category": "Patient Care",
+      "word_count": 2172,
+      "pillar_url": "/industries/optometry/",
+      "cta_id": "talk-to-mybcat",
+      "status": "publish_ready",
+      "research_reviewed": true,
+      "research_reviewed_at": "2026-12-08T05:53:44.199Z",
+      "claims_reviewed": true,
+      "required_external_source_count": 5,
+      "evidence_set": [
+        {
+          "title": "www.aoa.org",
+          "publisher": "www.aoa.org",
+          "url": "https://www.aoa.org/news/practice-management/perfect-your-practice/3-solutions-for-noshow-patients",
+          "accessed_at": "2026-12-08",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "optometry appointment reminder calls"
+        },
+        {
+          "title": "pubmed.ncbi.nlm.nih.gov",
+          "publisher": "pubmed.ncbi.nlm.nih.gov",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/20569761",
+          "accessed_at": "2026-12-08",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "optometry appointment reminder calls"
+        },
+        {
+          "title": "www.ncbi.nlm.nih.gov",
+          "publisher": "www.ncbi.nlm.nih.gov",
+          "url": "https://www.ncbi.nlm.nih.gov/sites/books/NBK384609",
+          "accessed_at": "2026-12-08",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "optometry appointment reminder calls"
+        },
+        {
+          "title": "www.hhs.gov",
+          "publisher": "www.hhs.gov",
+          "url": "https://www.hhs.gov/hipaa/for-professionals/faq/may-health-care-providers-leave-messages/index.html",
+          "accessed_at": "2026-12-08",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "optometry appointment reminder calls"
+        },
+        {
+          "title": "pmc.ncbi.nlm.nih.gov",
+          "publisher": "pmc.ncbi.nlm.nih.gov",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10954418",
+          "accessed_at": "2026-12-08",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "optometry appointment reminder calls"
+        }
+      ],
+      "evidence_packet": "scheduled-post:optometry-appointment-reminder-calls",
+      "review_basis": "Automatic checks only (optometry scope, source count, term and slug overlap). No human review.",
+      "approval": {
+        "decision": "approved",
+        "mode": "automatic",
+        "owner": "standing-rule:optometry-auto-release-v1",
+        "rule_id": "optometry-auto-release-v1",
+        "approved_at": "2026-12-08T05:53:44.199Z"
+      }
     }
   ]
 }
