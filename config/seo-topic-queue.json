@@ -4930,6 +4930,112 @@
         "rule_id": "optometry-auto-release-v1",
         "approved_at": "2026-12-08T05:53:44.199Z"
       }
+    },
+    {
+      "id": "optometry-missed-call-recovery",
+      "slot": 59,
+      "funnel": "service",
+      "buyer_stage": "consideration",
+      "content_cluster": "patient-communications",
+      "topic": "Optometry Missed Call Recovery: A Practical Guide",
+      "keyword": "optometry missed call recovery",
+      "suggested_title": "Optometry Missed Call Recovery: A Practical Guide",
+      "slug": "optometry-missed-call-recovery",
+      "content_action": "scheduled-release",
+      "intended_crm_outcome": "operator-inquiry",
+      "cannibalization_note": "Automatic check of the target term and slug against 236 existing post slugs and titles: distinct. Closest: missed-call-revenue-calculator (0.667), optometry-missed-call-routing-diagnostic (0.667), missed-calls-revenue-leak-multi-location-healthcare (0.667). No manual study was run.",
+      "cannibalization_reviewed": true,
+      "cannibalization_check": {
+        "verdict": "distinct",
+        "method": "term_slug_title_token_containment.v2",
+        "threshold": 0.75,
+        "compared": 236,
+        "closest": [
+          {
+            "slug": "missed-call-revenue-calculator",
+            "score": 0.667
+          },
+          {
+            "slug": "optometry-missed-call-routing-diagnostic",
+            "score": 0.667
+          },
+          {
+            "slug": "missed-calls-revenue-leak-multi-location-healthcare",
+            "score": 0.667
+          }
+        ],
+        "overlapping": [],
+        "overlap_linked": {}
+      },
+      "geography": [
+        "GA",
+        "FL",
+        "AL",
+        "TN",
+        "SC",
+        "NC"
+      ],
+      "search_intent": "commercial",
+      "category": "Patient Care",
+      "word_count": 2225,
+      "pillar_url": "/industries/optometry/",
+      "cta_id": "talk-to-mybcat",
+      "status": "publish_ready",
+      "research_reviewed": true,
+      "research_reviewed_at": "2026-12-08T06:03:16.393Z",
+      "claims_reviewed": true,
+      "required_external_source_count": 5,
+      "evidence_set": [
+        {
+          "title": "www.optometrytimes.com",
+          "publisher": "www.optometrytimes.com",
+          "url": "https://www.optometrytimes.com/view/the-independent-advantage-s02-e07-is-your-front-desk-missing-opportunities-",
+          "accessed_at": "2026-12-08",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "optometry missed call recovery"
+        },
+        {
+          "title": "www.england.nhs.uk",
+          "publisher": "www.england.nhs.uk",
+          "url": "https://www.england.nhs.uk/long-read/how-to-improve-telephone-journeys-in-general-practice",
+          "accessed_at": "2026-12-08",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "optometry missed call recovery"
+        },
+        {
+          "title": "www.aoa.org",
+          "publisher": "www.aoa.org",
+          "url": "https://www.aoa.org/AOA/Documents/Education/Paraoptometric/Certification/Expanded%20CPO%20Outline%20%28Final%29%2012.14.2022.pdf",
+          "accessed_at": "2026-12-08",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "optometry missed call recovery"
+        },
+        {
+          "title": "www.aoa.org",
+          "publisher": "www.aoa.org",
+          "url": "https://www.aoa.org/practice/new-doctors-of-optometry/patient-communication",
+          "accessed_at": "2026-12-08",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "optometry missed call recovery"
+        },
+        {
+          "title": "files.optometrybusiness.com",
+          "publisher": "files.optometrybusiness.com",
+          "url": "https://files.optometrybusiness.com/BAO-Textbook-Chapter-26.pdf",
+          "accessed_at": "2026-12-08",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "optometry missed call recovery"
+        }
+      ],
+      "evidence_packet": "scheduled-post:optometry-missed-call-recovery",
+      "review_basis": "Automatic checks only (optometry scope, source count, term and slug overlap). No human review.",
+      "approval": {
+        "decision": "approved",
+        "mode": "automatic",
+        "owner": "standing-rule:optometry-auto-release-v1",
+        "rule_id": "optometry-auto-release-v1",
+        "approved_at": "2026-12-08T06:03:16.393Z"
+      }
     }
   ]
 }
