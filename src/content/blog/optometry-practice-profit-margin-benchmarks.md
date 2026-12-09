@@ -5,9 +5,8 @@ description: Compare optometry profit margin benchmarks, understand doctor compe
   and build a practical financial review for a solo practice or group.
 seoDescription: Compare optometry profit margin benchmarks, understand doctor compensation,
   and build a practical financial review for a solo practice or group.
-publishDate: '2026-12-02'
-status: scheduled
-scheduledDate: '2026-12-02'
+publishDate: '2026-12-09'
+status: published
 author: Ankit Patel
 category: Business
 tags:
