@@ -5036,6 +5036,112 @@
         "rule_id": "optometry-auto-release-v1",
         "approved_at": "2026-12-08T06:03:16.393Z"
       }
+    },
+    {
+      "id": "optometry-phone-coverage-during-lunch",
+      "slot": 60,
+      "funnel": "service",
+      "buyer_stage": "consideration",
+      "content_cluster": "patient-communications",
+      "topic": "Optometry Phone Coverage During Lunch and Breaks",
+      "keyword": "optometry phone coverage during lunch",
+      "suggested_title": "Optometry Phone Coverage During Lunch and Breaks",
+      "slug": "optometry-phone-coverage-during-lunch",
+      "content_action": "scheduled-release",
+      "intended_crm_outcome": "operator-inquiry",
+      "cannibalization_note": "Automatic check of the target term and slug against 237 existing post slugs and titles: distinct. Closest: ai-phone-agent-for-optometry-scheduling (0.25), patient-recall-postcard-vs-text-vs-phone (0.25), patient-recall-scripts (0.25). No manual study was run.",
+      "cannibalization_reviewed": true,
+      "cannibalization_check": {
+        "verdict": "distinct",
+        "method": "term_slug_title_token_containment.v2",
+        "threshold": 0.75,
+        "compared": 237,
+        "closest": [
+          {
+            "slug": "ai-phone-agent-for-optometry-scheduling",
+            "score": 0.25
+          },
+          {
+            "slug": "patient-recall-postcard-vs-text-vs-phone",
+            "score": 0.25
+          },
+          {
+            "slug": "patient-recall-scripts",
+            "score": 0.25
+          }
+        ],
+        "overlapping": [],
+        "overlap_linked": {}
+      },
+      "geography": [
+        "GA",
+        "FL",
+        "AL",
+        "TN",
+        "SC",
+        "NC"
+      ],
+      "search_intent": "commercial",
+      "category": "Patient Care",
+      "word_count": 2302,
+      "pillar_url": "/industries/optometry/",
+      "cta_id": "talk-to-mybcat",
+      "status": "publish_ready",
+      "research_reviewed": true,
+      "research_reviewed_at": "2026-12-10T07:12:07.369Z",
+      "claims_reviewed": true,
+      "required_external_source_count": 5,
+      "evidence_set": [
+        {
+          "title": "www.ahrq.gov",
+          "publisher": "www.ahrq.gov",
+          "url": "https://www.ahrq.gov/sites/default/files/publications/files/healthlittoolkit2.pdf",
+          "accessed_at": "2026-12-10",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "optometry phone coverage during lunch"
+        },
+        {
+          "title": "pubmed.ncbi.nlm.nih.gov",
+          "publisher": "pubmed.ncbi.nlm.nih.gov",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/23167019",
+          "accessed_at": "2026-12-10",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "optometry phone coverage during lunch"
+        },
+        {
+          "title": "www.aafp.org",
+          "publisher": "www.aafp.org",
+          "url": "https://www.aafp.org/fpm/2005/0500/p49",
+          "accessed_at": "2026-12-10",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "optometry phone coverage during lunch"
+        },
+        {
+          "title": "pages.ada.org",
+          "publisher": "pages.ada.org",
+          "url": "https://pages.ada.org/hubfs/MGE_New_Patient_Phone_Scripts_Ebook%5B2%5D.pdf",
+          "accessed_at": "2026-12-10",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "optometry phone coverage during lunch"
+        },
+        {
+          "title": "www.physicianspractice.com",
+          "publisher": "www.physicianspractice.com",
+          "url": "https://www.physicianspractice.com/view/staffing-work-flow",
+          "accessed_at": "2026-12-10",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "optometry phone coverage during lunch"
+        }
+      ],
+      "evidence_packet": "scheduled-post:optometry-phone-coverage-during-lunch",
+      "review_basis": "Automatic checks only (optometry scope, source count, term and slug overlap). No human review.",
+      "approval": {
+        "decision": "approved",
+        "mode": "automatic",
+        "owner": "standing-rule:optometry-auto-release-v1",
+        "rule_id": "optometry-auto-release-v1",
+        "approved_at": "2026-12-10T07:12:07.369Z"
+      }
     }
   ]
 }
