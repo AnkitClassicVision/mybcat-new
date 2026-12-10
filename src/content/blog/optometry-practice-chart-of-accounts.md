@@ -5,9 +5,8 @@ description: Build an optometry practice chart of accounts with clear categories
   clinical revenue, optical sales, payroll, occupancy, and monthly financial review.
 seoDescription: Build an optometry practice chart of accounts with clear categories
   for clinical revenue, optical sales, payroll, occupancy, and monthly financial review.
-publishDate: '2026-12-03'
-status: scheduled
-scheduledDate: '2026-12-03'
+publishDate: '2026-12-10'
+status: published
 author: Ankit Patel
 category: Business
 tags:
