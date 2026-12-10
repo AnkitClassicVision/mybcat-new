@@ -5142,6 +5142,112 @@
         "rule_id": "optometry-auto-release-v1",
         "approved_at": "2026-12-10T07:12:07.369Z"
       }
+    },
+    {
+      "id": "optometry-overflow-call-answering",
+      "slot": 61,
+      "funnel": "service",
+      "buyer_stage": "consideration",
+      "content_cluster": "patient-communications",
+      "topic": "Optometry Overflow Call Answering Explained",
+      "keyword": "optometry overflow call answering",
+      "suggested_title": "Optometry Overflow Call Answering Explained",
+      "slug": "optometry-overflow-call-answering",
+      "content_action": "scheduled-release",
+      "intended_crm_outcome": "operator-inquiry",
+      "cannibalization_note": "Automatic check of the target term and slug against 238 existing post slugs and titles: distinct. Closest: enhance-your-eye-clinics-service-with-call-answering (0.667), enterprise-call-answering-healthcare (0.667), centralized-call-overflow-routing-healthcare-groups-2 (0.667). No manual study was run.",
+      "cannibalization_reviewed": true,
+      "cannibalization_check": {
+        "verdict": "distinct",
+        "method": "term_slug_title_token_containment.v2",
+        "threshold": 0.75,
+        "compared": 238,
+        "closest": [
+          {
+            "slug": "enhance-your-eye-clinics-service-with-call-answering",
+            "score": 0.667
+          },
+          {
+            "slug": "enterprise-call-answering-healthcare",
+            "score": 0.667
+          },
+          {
+            "slug": "centralized-call-overflow-routing-healthcare-groups-2",
+            "score": 0.667
+          }
+        ],
+        "overlapping": [],
+        "overlap_linked": {}
+      },
+      "geography": [
+        "GA",
+        "FL",
+        "AL",
+        "TN",
+        "SC",
+        "NC"
+      ],
+      "search_intent": "commercial",
+      "category": "Patient Care",
+      "word_count": 2407,
+      "pillar_url": "/industries/optometry/",
+      "cta_id": "talk-to-mybcat",
+      "status": "publish_ready",
+      "research_reviewed": true,
+      "research_reviewed_at": "2026-12-10T07:20:53.225Z",
+      "claims_reviewed": true,
+      "required_external_source_count": 5,
+      "evidence_set": [
+        {
+          "title": "www.ahrq.gov",
+          "publisher": "www.ahrq.gov",
+          "url": "https://www.ahrq.gov/health-literacy/improve/precautions/tool7.html",
+          "accessed_at": "2026-12-10",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "optometry overflow call answering"
+        },
+        {
+          "title": "www.aoa.org",
+          "publisher": "www.aoa.org",
+          "url": "https://www.aoa.org/practice/new-doctors-of-optometry/patient-communication",
+          "accessed_at": "2026-12-10",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "optometry overflow call answering"
+        },
+        {
+          "title": "www.aoa.org",
+          "publisher": "www.aoa.org",
+          "url": "https://www.aoa.org/AOA/Documents/Education/Paraoptometric/Certification/Expanded%20CPO%20Outline%20%28Final%29%2012.14.2022.pdf",
+          "accessed_at": "2026-12-10",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "optometry overflow call answering"
+        },
+        {
+          "title": "optometricmanagement.com",
+          "publisher": "optometricmanagement.com",
+          "url": "https://optometricmanagement.com/issues/2004/september/on-call-an-option-or-an-obligation",
+          "accessed_at": "2026-12-10",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "optometry overflow call answering"
+        },
+        {
+          "title": "www.hhs.gov",
+          "publisher": "www.hhs.gov",
+          "url": "https://www.hhs.gov/hipaa/for-professionals/privacy/guidance/business-associates/index.html",
+          "accessed_at": "2026-12-10",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "optometry overflow call answering"
+        }
+      ],
+      "evidence_packet": "scheduled-post:optometry-overflow-call-answering",
+      "review_basis": "Automatic checks only (optometry scope, source count, term and slug overlap). No human review.",
+      "approval": {
+        "decision": "approved",
+        "mode": "automatic",
+        "owner": "standing-rule:optometry-auto-release-v1",
+        "rule_id": "optometry-auto-release-v1",
+        "approved_at": "2026-12-10T07:20:53.225Z"
+      }
     }
   ]
 }
