@@ -5248,6 +5248,124 @@
         "rule_id": "optometry-auto-release-v1",
         "approved_at": "2026-12-10T07:20:53.225Z"
       }
+    },
+    {
+      "id": "virtual-optometrist-assistant",
+      "slot": 62,
+      "funnel": "service",
+      "buyer_stage": "consideration",
+      "content_cluster": "enterprise",
+      "topic": "Virtual Optometrist Assistant: A Practical Owner's Guide",
+      "keyword": "virtual optometrist assistant",
+      "suggested_title": "Virtual Optometrist Assistant: A Practical Owner's Guide",
+      "slug": "virtual-optometrist-assistant",
+      "content_action": "scheduled-release",
+      "intended_crm_outcome": "operator-inquiry",
+      "cannibalization_note": "Automatic check of the target term and slug against 239 existing post slugs and titles: overlaps. Closest: how-to-train-virtual-assistants-for-your-eye-care-practice (1.0), optometry-virtual-assistant (1.0), optometry-virtual-assistant-multi-location-practices (1.0). Links to the overlapping posts: how-to-train-virtual-assistants-for-your-eye-care-practice linked, optometry-virtual-assistant not linked, optometry-virtual-assistant-multi-location-practices not linked, optometry-front-desk-outsourcing-vs-virtual-assistant linked, compliance-and-security-in-utilizing-virtual-assistants-in-ophthalmology not linked. No manual study was run.",
+      "cannibalization_reviewed": true,
+      "cannibalization_check": {
+        "verdict": "overlaps",
+        "method": "term_slug_title_token_containment.v2",
+        "threshold": 0.75,
+        "compared": 239,
+        "closest": [
+          {
+            "slug": "how-to-train-virtual-assistants-for-your-eye-care-practice",
+            "score": 1.0
+          },
+          {
+            "slug": "optometry-virtual-assistant",
+            "score": 1.0
+          },
+          {
+            "slug": "optometry-virtual-assistant-multi-location-practices",
+            "score": 1.0
+          }
+        ],
+        "overlapping": [
+          "how-to-train-virtual-assistants-for-your-eye-care-practice",
+          "optometry-virtual-assistant",
+          "optometry-virtual-assistant-multi-location-practices",
+          "optometry-front-desk-outsourcing-vs-virtual-assistant",
+          "compliance-and-security-in-utilizing-virtual-assistants-in-ophthalmology"
+        ],
+        "overlap_linked": {
+          "how-to-train-virtual-assistants-for-your-eye-care-practice": true,
+          "optometry-virtual-assistant": false,
+          "optometry-virtual-assistant-multi-location-practices": false,
+          "optometry-front-desk-outsourcing-vs-virtual-assistant": true,
+          "compliance-and-security-in-utilizing-virtual-assistants-in-ophthalmology": false
+        }
+      },
+      "geography": [
+        "GA",
+        "FL",
+        "AL",
+        "TN",
+        "SC",
+        "NC"
+      ],
+      "search_intent": "commercial",
+      "category": "Operations",
+      "word_count": 2177,
+      "pillar_url": "/industries/optometry/",
+      "cta_id": "talk-to-mybcat",
+      "status": "publish_ready",
+      "research_reviewed": true,
+      "research_reviewed_at": "2026-12-11T08:47:06.754Z",
+      "claims_reviewed": true,
+      "required_external_source_count": 5,
+      "evidence_set": [
+        {
+          "title": "www.optometricmanagement.com",
+          "publisher": "www.optometricmanagement.com",
+          "url": "https://www.optometricmanagement.com/issues/2025/april/the-efficiency-blueprint-automate-the-mundane",
+          "accessed_at": "2026-12-11",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "virtual optometrist assistant"
+        },
+        {
+          "title": "www.optometricmanagement.com",
+          "publisher": "www.optometricmanagement.com",
+          "url": "https://www.optometricmanagement.com/issues/2025/march/leading-off-ceo-challenge",
+          "accessed_at": "2026-12-11",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "virtual optometrist assistant"
+        },
+        {
+          "title": "optometricmanagement.com",
+          "publisher": "optometricmanagement.com",
+          "url": "https://optometricmanagement.com/issues/2023/novdec/securing-sensational-staff",
+          "accessed_at": "2026-12-11",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "virtual optometrist assistant"
+        },
+        {
+          "title": "reviewob.com",
+          "publisher": "reviewob.com",
+          "url": "https://reviewob.com/why-how-a-virtual-assistant-can-be-even-better-than-an-in-person-employee",
+          "accessed_at": "2026-12-11",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "virtual optometrist assistant"
+        },
+        {
+          "title": "www.optometricmanagement.com",
+          "publisher": "www.optometricmanagement.com",
+          "url": "https://www.optometricmanagement.com/issues/2024/march/mini-refresh-part-4-streamlining-workflows",
+          "accessed_at": "2026-12-11",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "virtual optometrist assistant"
+        }
+      ],
+      "evidence_packet": "scheduled-post:virtual-optometrist-assistant",
+      "review_basis": "Automatic checks only (optometry scope, source count, term and slug overlap). No human review.",
+      "approval": {
+        "decision": "approved",
+        "mode": "automatic",
+        "owner": "standing-rule:optometry-auto-release-v1",
+        "rule_id": "optometry-auto-release-v1",
+        "approved_at": "2026-12-11T08:47:06.754Z"
+      }
     }
   ]
 }
