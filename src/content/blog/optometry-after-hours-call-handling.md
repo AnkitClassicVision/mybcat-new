@@ -5,9 +5,8 @@ description: Build optometry after-hours call handling with clear routing, clini
   escalation, and next-day follow-up for solo practices and groups of every size.
 seoDescription: Build optometry after-hours call handling with clear routing, clinician
   escalation, and next-day follow-up for solo practices and groups of every size.
-publishDate: '2026-12-04'
-status: scheduled
-scheduledDate: '2026-12-04'
+publishDate: '2026-12-11'
+status: published
 author: Ankit Patel
 category: Patient Care
 tags:
