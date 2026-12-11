@@ -54,7 +54,13 @@ for (const [slug, rule] of Object.entries(POSTS)) {
 
     // No sentence appears twice.
     // Citation links are dropped first: citing one source twice is not a repeated sentence.
-    const sentencesAll = body.slice(0, body.indexOf('## Sources')).replace(/\[([^\]]*)\]\([^)]*\)\.?/g, '').split(/(?<=[.!?])\s+/).map((x) => x.trim()).filter((x) => x.length > 40 && !x.startsWith('|') && !x.startsWith('-'));
+    // The text is split into paragraphs and heading lines are dropped before sentences are split,
+    // so a sentence that follows a heading is not joined to the heading text.
+    const sentencesAll = body.slice(0, body.indexOf('## Sources')).replace(/\[([^\]]*)\]\([^)]*\)\.?/g, '')
+      .split(/\n\s*\n/)
+      .map((block) => block.split('\n').filter((line) => !/^\s*#/.test(line)).join(' '))
+      .flatMap((block) => block.split(/(?<=[.!?])\s+/))
+      .map((x) => x.trim()).filter((x) => x.length > 40 && !x.startsWith('|') && !x.startsWith('-'));
     const repeated = sentencesAll.filter((x, i) => sentencesAll.indexOf(x) !== i);
     assert.deepEqual(repeated, [], 'no repeated sentence');
 
