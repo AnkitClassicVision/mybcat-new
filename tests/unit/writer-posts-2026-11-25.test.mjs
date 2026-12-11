@@ -58,7 +58,7 @@ for (const [slug, rule] of Object.entries(POSTS)) {
     // so a sentence that follows a heading is not joined to the heading text.
     const sentencesAll = body.slice(0, body.indexOf('## Sources')).replace(/\[([^\]]*)\]\([^)]*\)\.?/g, '')
       .split(/\n\s*\n/)
-      .map((block) => block.split('\n').filter((line) => !/^\s*#/.test(line)).join(' '))
+      .map((block) => block.split('\n').filter((line) => !/^\s{0,3}#{1,6}(\s|$)/.test(line)).join(' '))
       .flatMap((block) => block.split(/(?<=[.!?])\s+/))
       .map((x) => x.trim()).filter((x) => x.length > 40 && !x.startsWith('|') && !x.startsWith('-'));
     const repeated = sentencesAll.filter((x, i) => sentencesAll.indexOf(x) !== i);
