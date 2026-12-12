@@ -5,9 +5,8 @@ description: Review optometry practice sale tax considerations, including asset 
   seller financing, and the questions to resolve with your CPA before closing.
 seoDescription: Understand optometry practice sale tax considerations, from purchase-price
   allocation to seller financing, and prepare for a tax review before you sell.
-publishDate: '2026-12-07'
-status: scheduled
-scheduledDate: '2026-12-07'
+publishDate: '2026-12-12'
+status: published
 author: Ankit Patel
 category: Practice Transitions
 tags:
