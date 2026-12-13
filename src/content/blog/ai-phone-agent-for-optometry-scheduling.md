@@ -5,9 +5,8 @@ description: Evaluate an AI phone agent for optometry scheduling with practical 
   on booking rules, system integration, human handoffs, and vendor review.
 seoDescription: Evaluate an AI phone agent for optometry scheduling with practical
   guidance on booking rules, system integration, human handoffs, and vendor review.
-publishDate: '2026-12-08'
-status: scheduled
-scheduledDate: '2026-12-08'
+publishDate: '2026-12-13'
+status: published
 author: Ankit Patel
 category: Technology
 tags:
