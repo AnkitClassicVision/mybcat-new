@@ -120,3 +120,10 @@ export function bookingHref(src) {
   }
   return `${BOOKING_PATH}?src=${src}`;
 }
+
+// Normalize legacy Markdown links and inline HTML at the same rendering boundary.
+// Only exact, untagged first-party destinations qualify. Preserve any existing query.
+export function labelArticleBookings(html) {
+  const unlabelled = /(<a\b[^>]*?\shref\s*=\s*)(["'])(?:https:\/\/(?:www\.)?mybcat\.com)?\/book\/discovery\/?\2/gi;
+  return html.replace(unlabelled, (_, prefix, quote) => prefix + quote + bookingHref('blog-body') + quote);
+}

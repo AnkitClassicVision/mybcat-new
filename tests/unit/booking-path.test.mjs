@@ -4,7 +4,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { BOOKING_LABEL, BOOKING_PATH, CONFIDENTIAL_LABEL, bookingHref, blogTopCta } from '../../src/utils/booking.mjs';
+import { BOOKING_LABEL, BOOKING_PATH, CONFIDENTIAL_LABEL, bookingHref, blogTopCta, labelArticleBookings } from '../../src/utils/booking.mjs';
 
 // One booking route: every discovery-call CTA goes through /book/discovery with a
 // src naming the page and position, and each page in the booking set shows one
@@ -157,4 +157,20 @@ test('built blog posts: no top booking link off-audience, the confidential link 
     assert.ok(confidential, `${slug} has the confidential link at the top`);
     assert.match(confidential.href, /^\/optometry-practice-transitions\//);
   }
+});
+
+test('article renderer labels legacy booking anchors without rewriting existing sources or copy', () => {
+  const anchors = [
+    ['<a href="https://mybcat.com/book/discovery">Schedule</a>', '<a href="/book/discovery?src=blog-body">Schedule</a>'],
+    ["<a class='cta' href='/book/discovery/'>Talk</a>", "<a class='cta' href='/book/discovery?src=blog-body'>Talk</a>"],
+  ];
+  for (const [before, after] of anchors) {
+    assert.equal(labelArticleBookings(before), after);
+    assert.equal(labelArticleBookings(after), after);
+  }
+  for (const keep of [
+    '<a href="/book/discovery?src=blog-top">Book</a>',
+    '<a href="https://elsewhere.example/book/discovery">Book</a>',
+    '<p>https://mybcat.com/book/discovery</p>',
+  ]) assert.equal(labelArticleBookings(keep), keep);
 });

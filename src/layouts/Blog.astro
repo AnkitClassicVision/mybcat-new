@@ -8,7 +8,7 @@ import FAQ from '@/components/sections/FAQ.astro';
 import { bodyHasFaqSchema, splitBeforeSources } from '@utils/blog-faq.mjs';
 import { getBlogCta, getBlogCtaTheme } from '@data/blog-ctas';
 import { discoveryBookingHref } from '@data/navigation';
-import { BOOKING_LABEL, CONFIDENTIAL_HREF, CONFIDENTIAL_LABEL, blogTopCta } from '@utils/booking.mjs';
+import { BOOKING_LABEL, CONFIDENTIAL_HREF, CONFIDENTIAL_LABEL, blogTopCta, labelArticleBookings } from '@utils/booking.mjs';
 import { isPostVisible } from '@utils/blog';
 import { generateArticleSchema, generateBreadcrumbSchema, combineSchemas, serializeSchema } from '@/utils/schema';
 import { company } from '@data/company';
@@ -27,9 +27,10 @@ const { title, description, publishDate, modifiedDate, author, category, tags, r
 // component, which also emits the FAQPage JSON-LD. A post that already embeds its
 // own FAQPage block keeps that one, so a page never carries two. The FAQ goes just
 // before the Sources heading; posts without faqs render their body unchanged.
+const articleHtml = labelArticleBookings(await Astro.slots.render('default'));
 const faqSchemaInBody = bodyHasFaqSchema(post.body);
 const [bodyBeforeSources, bodyFromSources] = faqs.length > 0
-  ? splitBeforeSources(await Astro.slots.render('default'))
+  ? splitBeforeSources(articleHtml)
   : ['', ''];
 
 // Funnel-themed CTA variant resolved from the post's cluster (see src/data/blog-ctas.ts).
@@ -206,7 +207,7 @@ const authorInfo = authorData[author] || { role: '', image: '' };
           <Fragment set:html={bodyFromSources} />
         </Fragment>
       ) : (
-        <slot />
+        <Fragment set:html={articleHtml} />
       )}
     </div>
 
