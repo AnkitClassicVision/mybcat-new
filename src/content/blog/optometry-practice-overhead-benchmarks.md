@@ -5,9 +5,8 @@ description: Compare optometry practice overhead benchmarks, organize expense ca
   and review staffing, occupancy, and optical costs against comparable practices.
 seoDescription: Use optometry practice overhead benchmarks to review your P&L, compare
   expense categories, and make informed decisions for a solo office or practice group.
-publishDate: '2026-12-09'
-status: scheduled
-scheduledDate: '2026-12-09'
+publishDate: '2026-12-14'
+status: published
 author: Ankit Patel
 category: Business
 tags:
