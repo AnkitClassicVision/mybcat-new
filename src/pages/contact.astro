@@ -20,9 +20,9 @@ import { discoveryBookingHref } from '@data/navigation';
     { name: 'Home', url: '/' },
     { name: 'Contact' }
   ]}
-  heroEyebrow="Enterprise Inquiries"
-  heroTitle="Scaling Multi-Location Operations? Let's Talk."
-  heroSubtitle="Tell us about your group and we'll show you how centralized patient access works across 3, 10, or 50+ locations-with unified reporting and one team that knows your protocols."
+  heroEyebrow="Talk to MyBCAT"
+  heroTitle="What keeps landing back on your desk?"
+  heroSubtitle="Bring one task your practice keeps chasing. We can run it, share it with you or train your staff to handle it with AI."
 >
   <!-- Prefetch Google appointments so the post-submit calendar loads fast -->
   <link rel="dns-prefetch" href="https://calendar.google.com" slot="head" />
@@ -49,39 +49,39 @@ import { discoveryBookingHref } from '@data/navigation';
           <div id="form-content">
             <h2>Get Started Today</h2>
             <p class="form-description">
-              Tell us about your group and we'll reach out within 24 hours to discuss your centralized patient access strategy.
+              We’ll help you decide who can own the work and how to check it.
             </p>
-            <a href={discoveryBookingHref('contact')} class="direct-book-cta">Book a 20-minute call now</a>
+            <a href={discoveryBookingHref('contact')} class="direct-book-cta">Book a 30-minute call now</a>
             <p class="or-send-note">Or send a note and we'll reply.</p>
             <div class="hubspot-form-wrapper">
-              <!-- Native contact form — submits to owned /forms/intake -->
+              <!-- Native contact form — sends to /api/forms/contact -->
               <noscript><p class="form-noscript">This form needs JavaScript. Please turn it on, or email us at <a href="mailto:hello@mybcat.com">hello@mybcat.com</a>.</p></noscript>
               <form id="contact-form" method="post" action="javascript:void(0)" novalidate>
                 <div class="form-row">
                   <div class="form-field">
                     <label for="cf-firstname">First Name <span class="required-mark" aria-hidden="true">*</span></label>
-                    <input type="text" id="cf-firstname" name="firstname" required autocomplete="given-name" placeholder="Sarah" />
+                    <input type="text" id="cf-firstname" name="firstname" maxlength="70" required autocomplete="given-name" placeholder="Sarah" />
                     <span class="field-error" id="err-firstname"></span>
                   </div>
                   <div class="form-field">
                     <label for="cf-lastname">Last Name <span class="required-mark" aria-hidden="true">*</span></label>
-                    <input type="text" id="cf-lastname" name="lastname" required autocomplete="family-name" placeholder="Chen" />
+                    <input type="text" id="cf-lastname" name="lastname" maxlength="70" required autocomplete="family-name" placeholder="Chen" />
                     <span class="field-error" id="err-lastname"></span>
                   </div>
                 </div>
                 <div class="form-field">
                   <label for="cf-email">Work Email <span class="required-mark" aria-hidden="true">*</span></label>
-                  <input type="email" id="cf-email" name="email" required autocomplete="email" placeholder="sarah@yourpractice.com" />
+                  <input type="email" id="cf-email" name="email" maxlength="254" required autocomplete="email" placeholder="sarah@yourpractice.com" />
                   <span class="field-error" id="err-email"></span>
                 </div>
                 <div class="form-field">
                   <label for="cf-phone">Phone Number <span class="required-mark" aria-hidden="true">*</span></label>
-                  <input type="tel" id="cf-phone" name="mobilephone" required autocomplete="tel" placeholder="(555) 000-0000" />
+                  <input type="tel" id="cf-phone" name="mobilephone" maxlength="32" required autocomplete="tel" placeholder="(555) 000-0000" />
                   <span class="field-error" id="err-phone"></span>
                 </div>
                 <div class="form-field">
                   <label for="cf-website">Company Website</label>
-                  <input type="text" id="cf-website" name="website" autocomplete="url" placeholder="https://yourpractice.com" />
+                  <input type="text" id="cf-website" name="website" maxlength="200" autocomplete="url" placeholder="https://yourpractice.com" />
                 </div>
                 <div class="form-field">
                   <label for="cf-locations">Number of Locations</label>
@@ -95,11 +95,34 @@ import { discoveryBookingHref } from '@data/navigation';
                   </select>
                 </div>
                 <div class="form-field">
-                  <label for="cf-message">Message <span class="optional-mark">(optional)</span></label>
-                  <textarea id="cf-message" name="message" rows="4" maxlength="2000" placeholder="Anything we should know before the call?"></textarea>
+                  <label for="cf-practice">Practice name (optional)</label>
+                  <input type="text" id="cf-practice" name="practice" maxlength="120" autocomplete="organization" />
                 </div>
-                <input type="hidden" name="utm_source" id="cf-utm-source" />
-                <button type="submit" id="cf-submit">Schedule Discovery Call</button>
+                <div class="form-field">
+                  <label for="cf-interest">What would help?</label>
+                  <select id="cf-interest" name="interest">
+                    <option value="general">Help me decide</option>
+                    <option value="operations">Handle the work for us</option>
+                    <option value="shared">Share the work with our team</option>
+                    <option value="consulting">AI consulting</option>
+                    <option value="implementation">Set up a custom AI workflow</option>
+                    <option value="training">AI training for our team</option>
+                    <option value="review">Free call review</option>
+                    <option value="ai">AI receptionist</option>
+                    <option value="live">Phone coverage</option>
+                    <option value="hybrid">Phone coverage with AI support</option>
+                    <option value="recall">Patient recall</option>
+                    <option value="optical">Optical orders</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label for="cf-message">Message <span class="optional-mark">(optional)</span></label>
+                  <textarea id="cf-message" name="message" rows="4" maxlength="2000" placeholder="Please leave out all patient information."></textarea>
+                </div>
+                <input type="text" name="fax" hidden tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none" />
+                <button type="submit" id="cf-submit">Send my request</button>
+                <div id="cf-status" role="status" aria-live="polite" tabIndex="-1"></div>
+                <div id="cf-recovery" hidden><a href="mailto:hello@mybcat.com">Email us instead</a> or use the booking link above.</div>
                 <p class="form-legal">By submitting, you agree to our <a href="/privacy-policy/">Privacy Policy</a>. We use your details to respond to your request.</p>
               </form>
             </div>
@@ -113,8 +136,8 @@ import { discoveryBookingHref } from '@data/navigation';
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
               </div>
               <div>
-                <h2 class="ps-title">One last step!</h2>
-                <p class="ps-subtitle">Two things are happening right now:</p>
+                <h2 class="ps-title">We received your request.</h2>
+                <p class="ps-subtitle">You can also reserve a time to talk.</p>
               </div>
             </div>
 
@@ -125,8 +148,8 @@ import { discoveryBookingHref } from '@data/navigation';
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
                 </div>
                 <div class="ps-step-body">
-                  <strong>Check your inbox</strong>
-                  <span>A confirmation email is heading your way — check spam too. It has our contact info and next steps.</span>
+                  <strong>Your details are saved</strong>
+                  <span>We’ll use the contact details you provided to follow up.</span>
                 </div>
               </div>
               <div class="ps-step">
@@ -135,7 +158,7 @@ import { discoveryBookingHref } from '@data/navigation';
                 </div>
                 <div class="ps-step-body">
                   <strong>Pick a time below</strong>
-                  <span>Your calendar is ready — grab a slot now and skip the back-and-forth.</span>
+                  <span>Your call is booked when Google confirms your time.</span>
                 </div>
               </div>
             </div>
@@ -151,7 +174,7 @@ import { discoveryBookingHref } from '@data/navigation';
                 frameborder="0"
               ></iframe>
               <div id="meetings-fallback" hidden>
-                <p>Can't see the calendar? <a id="meetings-fallback-link" href="https://mybcat.com/book/discovery" target="_blank" rel="noopener noreferrer">Book your discovery call directly →</a></p>
+                <p>Can't see the calendar? <a id="meetings-fallback-link" href={discoveryBookingHref("contact")} target="_blank" rel="noopener noreferrer">Book your discovery call directly →</a></p>
               </div>
             </div>
           </div>
@@ -948,32 +971,56 @@ import { discoveryBookingHref } from '@data/navigation';
   }
 </style>
 
-<script>
-  window.MYBCAT_FORM_TOKEN =
-    import.meta.env.PUBLIC_CUTOVER_FORMS_TOKEN || import.meta.env.PUBLIC_FORM_INTAKE_TOKEN || '';
-</script>
-<!-- Contact Form — optimistic UI: show calendar instantly, submit to owned intake in background -->
+<!-- Only a verified CRM receipt advances this form. -->
 <script is:inline>
 (function () {
   const MEETINGS_URL = 'https://calendar.google.com/calendar/appointments/schedules/AcZssZ21kmAUBj4aZSq7DYPJ4jkhMAVh400vqdkedNXshigCOXwWVU87EvvK4as9dXOlAqZYOruIhLog';
-  const MEETINGS_FALLBACK_URL = 'https://mybcat.com/book/discovery';
-  const INTAKE_ENDPOINT = 'https://estate-form-bridge.mybcat-estate.workers.dev';
+  const MEETINGS_FALLBACK_URL = '/book/discovery?src=contact';
+  function capture(name,properties) {
+    try {
+      if (leadSource() && window.posthog) window.posthog.capture(name, properties);
+    } catch { /* analytics cannot block contact */ }
+  }
 
   // First-party lead source (src/utils/attribution.mjs). It loads after this
   // script runs, so read it at call time. Missing (no tracking, or Global Privacy
   // Control / Do Not Track) or failing, the form must still submit exactly as before.
-  // This script is not transpiled: no optional catch binding.
+  // This script runs in the browser.
   function leadSource() {
     try {
       const api = window.MyBCATLeadSource;
       return api ? { api: api, flat: api.flat(), utm: api.utm() } : null;
-    } catch (e) {
+    } catch {
       return null;
     }
   }
 
-  // The calendar loads without prefill: the visitor types their details into
-  // Google's own booking form. No name or email goes into the URL.
+  // The cross-origin iframe is never evidence of a booking. No patient calendar access.
+  function confirmAppointment(ticket,lead) {
+    if(!ticket||!lead)return;
+    let checks=0;
+    const watch=async()=>{
+      if(++checks>20||!leadSource())return;
+      if(document.visibilityState==='visible'){
+        try {
+          const reply=await fetch('/api/book/status',{method:'POST',headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({ticket}),cache:'no-store',redirect:'error'});
+          if(reply.status===403)return;
+          const body=await reply.json();
+          if(reply.ok&&body.confirmed===true&&/^[a-f0-9]{64}$/.test(body.receipt)){
+            const key='mybcat_confirmed_'+body.receipt;
+            try { if(sessionStorage.getItem(key))return; sessionStorage.setItem(key,'1'); }catch { /* Storage or analytics may be unavailable. */ }
+            const props=Object.assign({source:'contact_page'},lead.flat);
+            try { lead.api.push('mybcat_booking_confirmed',props); }catch { /* Storage or analytics may be unavailable. */ }
+            capture('discovery_call_scheduled',props);
+            return;
+          }
+        }catch{ /* a calendar timeout never changes the inquiry receipt */ }
+      }
+      setTimeout(watch,30000);
+    };
+    setTimeout(watch,30000);
+  }
   function showPostSubmitState() {
     const formContent = document.getElementById('form-content');
     const postSubmit = document.getElementById('post-submit-state');
@@ -992,72 +1039,30 @@ import { discoveryBookingHref } from '@data/navigation';
     // Scroll to top of the card so the header and calendar are both visible
     postSubmit.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
-    // PostHog: discovery call scheduling step reached
     const lead = leadSource();
-    if (window.posthog) {
-      window.posthog.capture('discovery_call_scheduled', Object.assign({
-        source: 'contact_page'
-      }, lead ? lead.flat : {}));
-    }
+    capture('calendar_opened', Object.assign({source:'contact_page'},lead ? lead.flat : {}));
     // dataLayer: the calendar is shown, so this is a booking start for this lead
     try {
       if (lead) lead.api.trackBookingStart({ placement: 'contact_form', trigger: 'calendar_embed', posthog: false });
-    } catch (e) { /* tracking must never block the booking step */ }
+    } catch { /* tracking must never block the booking step */ }
   }
 
-  function submitToOwnedIntake(fields, utm) {
-    const token = window.MYBCAT_FORM_TOKEN || '';
-    if (!token) {
-      console.warn('[MyBCAT] Intake token not set on this preview.');
-      return;
-    }
-    const payload = {
-      fields: fields,
-      context: { pageUri: window.location.href, pageName: document.title, source: 'contact' }
-    };
-    // First-touch campaign values go in context.utm, the shape the /optometry-analysis/
-    // page already posts to this same receiver: a flat map of strings, with only
-    // utm_source, utm_medium and utm_campaign (three of the four keys that page sends).
-    // Nothing else is new for the receiver. Channel, referrer host, landing path and
-    // dates go to PostHog and the dataLayer only. The submit is fire and forget, so
-    // the receiver must never see a shape it has not already accepted.
-    if (utm && Object.keys(utm).length) payload.context.utm = utm;
-    fetch(INTAKE_ENDPOINT, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Forms-Token': token },
-      body: JSON.stringify(payload)
-    }).then(function (r) {
-      if (!r.ok) r.text().then(function (t) { console.warn('[MyBCAT] Intake error ' + r.status + ':', t); });
-    }).catch(function (err) {
-      console.warn('[MyBCAT] Owned intake background submission failed:', err);
-    });
-  }
-
-  // Pre-fill UTM source from URL
-  const sp = new URLSearchParams(window.location.search);
-  const utmField = document.getElementById('cf-utm-source');
-  if (utmField && sp.get('utm_source')) utmField.value = sp.get('utm_source');
-
+  const sp = new URLSearchParams(location.search);
+  const interest = document.getElementById('cf-interest');
+  if (Array.from(interest.options).some(o=>o.value===sp.get('interest'))) interest.value=sp.get('interest');
   const form = document.getElementById('contact-form');
   if (!form) return;
-
-  // PostHog: fire once when user first interacts with the form
-  let formStarted = false;
-  form.addEventListener('focusin', function () {
-    if (!formStarted) {
-      formStarted = true;
-      if (window.posthog) {
-        window.posthog.capture('contact_form_started', {
-          source: 'contact_page'
-        });
-      }
-    }
-  }, { once: false });
-
-  form.addEventListener('submit', function (e) {
+  const submit = document.getElementById('cf-submit');
+  const status = document.getElementById('cf-status');
+  const fallback = document.getElementById('cf-recovery');
+  let pending=false, saved=false, attempt=null;
+  form.addEventListener('focusin',function(){
+    capture('contact_form_started',{source:'contact_page'});
+  },{once:true});
+  form.addEventListener('submit', async function(e){
     e.preventDefault();
     e.stopImmediatePropagation();
-
+    if (pending||saved) return;
     // Clear errors
     form.querySelectorAll('.invalid').forEach(function (el) { el.classList.remove('invalid'); });
     form.querySelectorAll('.field-error').forEach(function (el) { el.textContent = ''; el.classList.remove('visible'); });
@@ -1076,7 +1081,7 @@ import { discoveryBookingHref } from '@data/navigation';
       const phoneDigits = f.id === 'cf-phone' ? val.replace(/\D/g, '') : '';
       const bad = !val
         || (el.type === 'email' && !/[^\s@]+@[^\s@]+\.[^\s@]+/.test(val))
-        || (f.id === 'cf-phone' && phoneDigits.length < 10);
+        || (f.id === 'cf-phone' && (phoneDigits.length < 10 || phoneDigits.length > 15));
       if (bad) {
         valid = false;
         el.classList.add('invalid');
@@ -1086,53 +1091,56 @@ import { discoveryBookingHref } from '@data/navigation';
     });
     if (!valid) return;
 
-    // Capture values before DOM swap removes the form fields
-    let firstName = (document.getElementById('cf-firstname') || {}).value || '';
-    let lastName  = (document.getElementById('cf-lastname')  || {}).value || '';
-    let email     = (document.getElementById('cf-email')     || {}).value || '';
-    firstName = firstName.trim(); lastName = lastName.trim(); email = email.trim();
-
-    const phone = document.getElementById('cf-phone');
-    const website = document.getElementById('cf-website');
-    const locs = document.getElementById('cf-locations');
-    const message = document.getElementById('cf-message');
-    const utm = document.getElementById('cf-utm-source');
-    const fields = [
-      { name: 'firstname', value: firstName },
-      { name: 'lastname', value: lastName },
-      { name: 'email', value: email },
-      { name: 'mobilephone', value: phone && phone.value ? phone.value.trim() : '' }
-    ];
-    if (website && website.value.trim()) fields.push({ name: 'website', value: website.value.trim() });
-    if (locs && locs.value) fields.push({ name: 'number_of_locations', value: locs.value });
-    if (message && message.value.trim()) fields.push({ name: 'message', value: message.value.trim() });
-    if (utm && utm.value) fields.push({ name: 'utm_source', value: utm.value });
-    fields.push({ name: 'requested_meeting', value: 'Discovery' });
-
-    // PostHog: contact form submission (no PII in event properties)
-    const locValue = locs && locs.value ? locs.value : 'not_selected';
-    const utmValue = utm && utm.value ? utm.value : undefined;
-    const lead = leadSource();
-    if (window.posthog) {
-      window.posthog.capture('contact_form_submitted', Object.assign({
-        number_of_locations: locValue,
-        utm_source: utmValue,
-        source: 'contact_page'
-      }, lead ? lead.flat : {}));
-    }
-    // dataLayer: same facts, same lead source fields (no personal data)
+    const fields=Object.fromEntries(new FormData(form));
+    const fax=fields.fax;
+    delete fields.fax;
+    const lead=leadSource();
+    const workflow=sp.get('workflow');
+    const ep=sp.get('episode');
+    const signature=JSON.stringify([fields,workflow]);
+    pending=true;
+    let bookingTicket;
+    const controls=Array.from(form.elements).filter(el=>!el.disabled);
+    controls.forEach(el=>el.disabled=true);
+    status.textContent='Sending your request…';
+    fallback.hidden=true;
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),12000);
     try {
-      if (lead) lead.api.push('mybcat_contact_form_submitted', Object.assign({
-        form_id: 'contact',
-        number_of_locations: locValue
-      }, lead.flat));
-    } catch (e) { /* tracking must never block the submit */ }
-
-    // 1. Show calendar immediately — no waiting
+      if(!attempt || attempt.signature!==signature){
+        attempt={signature,payload:{
+          requestKey:crypto.randomUUID(),fax,fields,interest:fields.interest,workflow,
+          episode:lead && ep && /^\d{1,5}$/.test(ep)?Number(ep):null,
+          source:lead ? lead.api.get() : null
+        }};
+      }
+      const r=await fetch('/api/forms/contact',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify(attempt.payload),signal:controller.signal,redirect:'error'});
+      const result=await r.json();
+      if(!r.ok||result.status!=='saved'||result.requestKey!==attempt.payload.requestKey||
+          typeof result.receipt!=='string'||!result.receipt.trim()) throw Error('unconfirmed');
+      bookingTicket=result.ticket;
+      saved=true;
+    } catch {
+      controls.forEach(el=>el.disabled=false);
+      status.textContent='We couldn’t confirm delivery. Your details are still here. Please retry or contact us directly.';
+      submit.textContent='Try again';
+      fallback.hidden=false;
+      status.focus();
+      capture('contact_form_unconfirmed',{source:'contact_page'});
+      return;
+    } finally {
+      clearTimeout(timer);
+      pending=false;
+    }
+    status.textContent='We received your request.';
+    const details=Object.assign({form_id:'contact',source:'contact_page',
+      number_of_locations:fields.number_of_locations || 'not_selected',
+      interest:fields.interest,utm_source:lead && lead.utm.utm_source},lead ? lead.flat : {});
+    capture('contact_form_submitted',details);
+    try { if(lead) lead.api.push('mybcat_contact_form_submitted',details); } catch { /* Storage or analytics may be unavailable. */ }
     showPostSubmitState();
-
-    // 2. Send to owned intake silently in the background
-    submitToOwnedIntake(fields, lead ? lead.utm : null);
-  }, true);
+    confirmAppointment(bookingTicket,lead);
+  },true);
 })();
 </script>

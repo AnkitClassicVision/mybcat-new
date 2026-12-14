@@ -303,13 +303,7 @@ const jsonLd = {
 
   function capture(eventName, props) {
     if (window.posthog && typeof window.posthog.capture === 'function') {
-      window.posthog.capture(eventName, props);
-    }
-  }
-
-  function identify(email) {
-    if (email && window.posthog && typeof window.posthog.identify === 'function') {
-      window.posthog.identify(email);
+      try { window.posthog.capture(eventName, props); } catch { /* keep intake usable */ }
     }
   }
 
@@ -475,11 +469,9 @@ const jsonLd = {
       }
 
       setBusy(form, true);
-      capture('contact_form_submitted', { source: SOURCE });
-      pushDataLayer('form_submit', { formName: SOURCE, source: SOURCE });
-
       submitIntake(values).then(function () {
-        identify(values.email);
+        capture('contact_form_submitted', { source: SOURCE });
+        pushDataLayer('form_submit', { formName: SOURCE, source: SOURCE });
         capture('growth_plan_requested', Object.assign({ source: SOURCE }, resolveUtms()));
         // No name or email in the booking URL: the redirect would forward them to Google.
         window.location.assign(BOOKING_PATH);

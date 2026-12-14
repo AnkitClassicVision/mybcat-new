@@ -1,0 +1,97 @@
+import {URL} from 'node:url';
+import {createHmac} from 'node:crypto';
+import {normalizeTouch} from './attribution.mjs';
+
+export const interests = {
+  general:'General inquiry',operations:'Managed operations',shared:'Shared operations',
+  training:'AI training',implementation:'AI implementation',consulting:'AI consulting',
+  review:'Call review',ai:'AI receptionist',live:'Phone coverage',hybrid:'Hybrid coverage',
+  recall:'Recall',optical:'Optical'
+};
+const workflows=['coverage','calls','recall','optical','benefits','billing','inventory','manager','other'];
+const limits={firstname:70,lastname:70,email:254,mobilephone:32,website:200,practice:120,
+  number_of_locations:32,message:2000,frequency:32,teamSize:4};
+const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export function parseInquiry(raw){
+  if(!raw || typeof raw.requestKey!=='string'||!uuid.test(raw.requestKey)||raw.fax) return null;
+  const contact={};
+  for(const [key,limit] of Object.entries(limits)){
+    const v=raw.fields?.[key]??'';
+    if(typeof v!=='string'||v.length>limit||[...v].some(c=>(c.charCodeAt(0)<32&&!'\n\r\t'.includes(c))||c.charCodeAt(0)===127))return null;
+    if(v.trim())contact[key]=v.trim();
+  }
+  if(!contact.firstname||!contact.email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.email))return null;
+  if(contact.mobilephone&&!/^\d{10,15}$/.test(contact.mobilephone.replace(/\D/g,'')))return null;
+  contact.email=contact.email.toLowerCase();
+  const interest=typeof raw.interest==='string'&&Object.hasOwn(interests,raw.interest)?raw.interest:'general';
+  const workflow=workflows.includes(raw.workflow)?raw.workflow:null;
+  const source={first_touch:normalizeTouch(raw.source?.first_touch),last_touch:normalizeTouch(raw.source?.last_touch)};
+  const episode=Number.isInteger(raw.episode)&&raw.episode>=0&&raw.episode<=99999?raw.episode:null;
+  return {requestKey:raw.requestKey,contact,interest,workflow,source,episode};
+}
+
+// Opaque stable UUIDs make replays converge, including a retry after a timeout mid-write.
+function id(secret,value){
+  const h=createHmac('sha256',secret).update(value).digest('hex');
+  return [h.slice(0,8),h.slice(8,12),'4'+h.slice(13,16),'8'+h.slice(17,20),h.slice(20,32)].join('-');
+}
+export function twentyTransport(env,signal,fetcher=globalThis.fetch){
+  const url=new URL(env.TWENTY_GRAPHQL_URL);
+  if(url.protocol!=='https:'||url.username||url.password||url.search||url.hash||url.pathname!=='/graphql'||
+     !env.TWENTY_API_KEY||!env.CONTACT_ID_SECRET||env.CONTACT_ID_SECRET.length<32)throw Error('configuration');
+  const headers={'content-type':'application/json',authorization:'Bearer '+env.TWENTY_API_KEY};
+  if(env.TWENTY_CF_CLIENT_ID&&env.TWENTY_CF_CLIENT_SECRET){
+    headers['CF-Access-Client-Id']=env.TWENTY_CF_CLIENT_ID;
+    headers['CF-Access-Client-Secret']=env.TWENTY_CF_CLIENT_SECRET;
+  }
+  return async(query,variables)=>{
+    const response=await fetcher(url,{method:'POST',headers,signal,redirect:'error',cache:'no-store',body:JSON.stringify({query,variables})});
+    if(!response.ok)throw Error('receiver');
+    const result=await response.json();
+    if(result.errors?.length||!result.data)throw Error('receiver');
+    return result.data;
+  };
+}
+const personQuery='query FindContact($email:String!){people(first:2,filter:{emails:{primaryEmail:{eq:$email}}}){edges{node{id emails{primaryEmail}}}}}';
+const lookup='query Receipt($id:UUID!){noteTargets(first:1,filter:{id:{eq:$id}}){edges{node{id noteId targetPersonId}}}}';
+const notes='query InquiryNote($id:UUID!){notes(first:1,filter:{id:{eq:$id}}){edges{node{id}}}}';
+export async function saveInquiry(input,secret,query){
+  const {contact,requestKey,interest,workflow,source,episode}=input;
+  const token=requestKey+JSON.stringify({contact,interest,workflow});
+  const noteId=id(secret,'note:'+token),targetId=id(secret,'target:'+token);
+  const contacts=(await query(personQuery,{email:contact.email})).people.edges;
+  if(contacts.length>1)throw Error('ambiguous');
+  let person=contacts[0]?.node;
+  if(person){
+    if(person.emails?.primaryEmail?.toLowerCase()!==contact.email||!uuid.test(person.id))throw Error('identity');
+  }else{
+    const personId=id(secret,'person:'+contact.email);
+    const result=await query('mutation NewContact($data:PersonCreateInput!){createPerson(data:$data){id}}',
+      {data:{id:personId,name:{firstName:contact.firstname,lastName:contact.lastname||''},emails:{primaryEmail:contact.email}}});
+    if(result.createPerson?.id!==personId)throw Error('person');
+    person=result.createPerson;
+  }
+  const receipt=async()=>{
+    const edge=(await query(lookup,{id:targetId})).noteTargets.edges[0]?.node;
+    if(!edge)return false;
+    if(edge.id!==targetId||edge.noteId!==noteId||edge.targetPersonId!==person.id)throw Error('mismatch');
+    return true;
+  };
+  if(!await receipt()){
+    const existing=(await query(notes,{id:noteId})).notes.edges;
+    if(!existing.length){
+      // Only plain text blocks. Form content cannot insert links, mentions or tracking markup.
+      const meta=JSON.stringify({version:1,interest,workflow,source,episode});
+      const lines=[...Object.entries(contact).map(([k,v])=>k+' — '+v),'MyBCAT source '+meta];
+      const blocknote=JSON.stringify(lines.map((text,i)=>({id:id(secret,noteId+':'+i),type:'paragraph',
+        props:{},content:[{type:'text',text,styles:{}}],children:[]})));
+      const result=await query('mutation Inquiry($data:NoteCreateInput!){createNote(data:$data){id}}',
+        {data:{id:noteId,title:'Website inquiry · '+interests[interest],bodyV2:{blocknote}}});
+      if(result.createNote?.id!==noteId)throw Error('note');
+    }else if(existing[0].node.id!==noteId)throw Error('note');
+    const result=await query('mutation Link($data:NoteTargetCreateInput!){createNoteTarget(data:$data){id}}',
+      {data:{id:targetId,noteId,targetPersonId:person.id}});
+    if(result.createNoteTarget?.id!==targetId||!await receipt())throw Error('receipt');
+  }
+  return {status:'saved',requestKey,receipt:id(secret,'public:'+targetId)};
+}

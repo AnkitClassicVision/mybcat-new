@@ -160,7 +160,7 @@ test.describe('Optometry Analysis landing page', () => {
     expect(page.url()).not.toContain('email=');
     expect(posthog.events.map((item) => item.event)).toContain('growth_plan_requested');
     expect(posthog.events.map((item) => item.event)).not.toContain('discovery_call_scheduled');
-    expect(posthog.identifies).toEqual(['preview-test@example.com']);
+    expect(posthog.identifies).toEqual([]);
     const growth = posthog.events.find((item) => item.event === 'growth_plan_requested');
     expect(growth?.props).toMatchObject({
       source: 'optometry-analysis',
