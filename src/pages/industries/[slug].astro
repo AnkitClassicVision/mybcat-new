@@ -19,7 +19,7 @@ import { solutions } from '@data/solutions';
 import { enterpriseVerticals } from '@data/enterprise';
 
 export function getStaticPaths() {
-  return industries.map(industry => ({
+  return industries.filter(item => !["optometry"].includes(item.slug)).map(industry => ({
     params: { slug: industry.slug },
     props: { industry }
   }));

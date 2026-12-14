@@ -19,7 +19,7 @@ import { discoveryBookingHref } from '@data/navigation';
 import { BOOKING_LABEL } from '@utils/booking.mjs';
 
 export function getStaticPaths() {
-  return solutions.map(solution => ({
+  return solutions.filter(item => !["front-desk-outsourcing", "medical-answering-service", "medical-virtual-assistant", "no-show-recovery", "optometry-virtual-assistant", "patient-recall"].includes(item.slug)).map(solution => ({
     params: { slug: solution.slug },
     props: { solution }
   }));

@@ -27,7 +27,7 @@ function getVerticalCaseStudies(verticalSlug: string) {
 }
 
 export const getStaticPaths: GetStaticPaths = async () => {
-  return enterpriseVerticals.map(vertical => ({
+  return enterpriseVerticals.filter(item => !["optometry-groups"].includes(item.slug)).map(vertical => ({
     params: { slug: vertical.slug },
     props: { vertical }
   }));

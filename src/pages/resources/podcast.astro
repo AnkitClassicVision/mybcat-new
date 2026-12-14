@@ -1,16 +1,16 @@
 ---
-import PageLayout from '@/layouts/PageLayout.astro';
+import Studio from '@/layouts/Studio.astro';
 import { serializeSchema } from '@utils/schema';
 import catalog from '@/data/podcast/catalog.json';
 import { hub } from '@/data/podcast/show.mjs';
-const page=hub(catalog);
+const page = hub(catalog);
 ---
-<PageLayout title={page.title} description={page.desc} ogImage="/images/podcast-cover.webp"
-  breadcrumbs={[{name:'Home',url:'/'},{name:'Resources',url:'/resources/'},{name:'Podcast'}]}>
+
+<Studio title={page.title} description={page.desc} image="/images/podcast-cover.webp">
   <Fragment slot="head">
     <link rel="stylesheet" href="/css/podcast.css" />
     <script is:inline type="application/ld+json" set:html={serializeSchema(page.metadata)} />
   </Fragment>
   <Fragment set:html={page.body} />
   <script is:inline defer src="/js/podcast.js"></script>
-</PageLayout>
+</Studio>

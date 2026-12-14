@@ -1,0 +1,113 @@
+---
+import Studio from '@/layouts/Studio.astro';
+---
+
+<Studio
+  title="Medical Virtual Assistant Services for Practices | MyBCAT"
+  description="Compare hiring a medical virtual assistant with a managed team for scheduling, referral follow-up and administrative support."
+  image="/media/stories/clinic/remote-coordinator.webp"
+>
+  <Fragment slot="head">
+    <script is:inline type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Service",
+        "name": "Medical Virtual Assistant Services for Practices | MyBCAT",
+        "description": "Compare hiring a medical virtual assistant with a managed team for scheduling, referral follow-up and administrative support.",
+        "isPartOf": { "@type": "WebSite", "url": "https://mybcat.com/", "name": "MyBCAT" },
+        "serviceType": "Medical virtual assistant services",
+        "provider": {
+          "@type": "Organization",
+          "name": "My Business Care Team",
+          "url": "https://mybcat.com/"
+        },
+        "audience": { "@type": "BusinessAudience", "audienceType": "Medical offices" },
+        "image": "https://mybcat.com/media/stories/clinic/remote-coordinator.webp",
+        "url": "https://mybcat.com/solutions/medical-virtual-assistant/"
+      }
+    </script>
+  </Fragment>
+  <section class="entry wrap sceneIntro">
+    <div>
+      <div class="kicker">Medical virtual assistants</div>
+      <h1>Who follows up when a patient request changes hands?</h1>
+      <p>
+        Medical offices can assign administrative work to a remote coordinator with supervision and backup.
+        Start with one queue, such as nonclinical scheduling requests, referral paperwork or appointment
+        confirmations.
+      </p>
+      <div class="actions">
+        <a class="btn secondary" href="/book/discovery?src=medical-virtual-assistant-hero">
+          Book a Discovery Call
+        </a>
+        <a href="/contact/?interest=operations&amp;workflow=other" class="btn primary">
+          Discuss medical office support
+        </a>
+        <a href="/solutions/optometry-virtual-assistant/" class="btn secondary">
+          I run an optometry practice
+        </a>
+      </div>
+    </div>
+    <img
+      src="/media/stories/clinic/remote-coordinator.webp"
+      width="1536"
+      height="1024"
+      fetchpriority="high"
+      alt="A coordinator in a headset looks at his monitor as he speaks with a caller."
+    />
+  </section>
+  <section id="referrals" class="mist">
+    <div class="wrap section split detail">
+      <div>
+        <div class="kicker">Referral follow-up</div>
+        <h2>“Did the other office send the records?”</h2>
+      </div>
+      <div>
+        <p>
+          A coordinator checks whether paperwork has arrived, follows up with the referring office under your
+          approved procedure and keeps the request open until your designated reviewer confirms it is
+          complete.
+        </p>
+        <p>
+          Clinical questions, urgency decisions and treatment advice go to your clinical staff. Before any
+          access, confirm permissions, appropriate agreements and the systems involved.
+        </p>
+        <a href="/solutions/front-desk-outsourcing/" class="btn secondary">
+          Explore front desk outsourcing
+        </a>
+      </div>
+    </div>
+  </section>
+  <section id="hire" class="lined">
+    <div class="wrap section split detail">
+      <div>
+        <div class="kicker">Hire or outsource</div>
+        <h2>Do you have someone to manage a new hire?</h2>
+      </div>
+      <div>
+        <p>
+          A direct hire makes sense if your manager can assign work, train a backup and review quality. With
+          managed coverage, our lead supervises the agreed queue. You review exceptions and the age of
+          outstanding requests.
+        </p>
+        <a href="/how-it-works/" class="btn primary">
+          Compare responsibilities
+        </a>
+      </div>
+    </div>
+  </section>
+  <section class="endcap">
+    <div class="wrap">
+      <div>
+        <h2>What would you like off your plate first?</h2>
+        <p>
+          Bring one example from a busy day. We’ll talk through who could take it over, what stays with you
+          and how you’ll know it’s done. No patient details needed.
+        </p>
+      </div>
+      <a href="/contact/?interest=operations" class="btn white">
+        Talk to our team
+      </a>
+    </div>
+  </section>
+</Studio>

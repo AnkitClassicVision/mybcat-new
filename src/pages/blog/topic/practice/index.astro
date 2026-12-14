@@ -1,0 +1,77 @@
+---
+import JournalSearch from '@/components/blog/JournalSearch.astro';
+import JournalMatches from '@/components/blog/JournalMatches.astro';
+import Studio from '@/layouts/Studio.astro';
+import { journal } from '@utils/journal';
+import JournalCards from '@/components/blog/JournalCards.astro';
+const posts = (await journal()).filter((post) => post.group === 'Practice management');
+---
+
+<Studio
+  title="Practice management Articles | MyBCAT"
+  description="Explore practice finances, equipment, software and the daily decisions involved in running one office or a group."
+>
+  <Fragment slot="head">
+    <script is:inline type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "name": "Practice management Articles | MyBCAT",
+        "description": "Explore practice finances, equipment, software and the daily decisions involved in running one office or a group.",
+        "isPartOf": { "@type": "WebSite", "url": "https://mybcat.com/", "name": "MyBCAT" },
+        "url": "https://mybcat.com/blog/topic/practice/"
+      }
+    </script>
+  </Fragment>
+  <section class="journalTop">
+    <div class="wrap journalIntro">
+      <div>
+        <div class="kicker">MyBCAT blog</div>
+        <h1>Practice management</h1>
+        <p>
+          Explore practice finances, equipment, software and the daily decisions involved in running one
+          office or a group.
+        </p>
+      </div>
+      <JournalSearch />
+    </div>
+  </section>
+  <section class="wrap catalogue">
+    <div class="categories" aria-label="Browse by topic" role="navigation">
+      <a href="/blog/">All articles</a>
+      <a href="/blog/topic/ai/">AI &amp; automation</a>
+      <a href="/blog/topic/access/">Phones &amp; scheduling</a>
+      <a href="/blog/topic/recall/">Patient recall</a>
+      <a href="/blog/topic/staffing/">Staffing</a>
+      <a href="/blog/topic/practice/" aria-current="page">
+        Practice management
+      </a>
+      <a href="/blog/topic/ownership/">Buying &amp; selling</a>
+    </div>
+    <JournalMatches posts={posts} />
+    <div id="regular">
+      <div class="readhead">
+        <h2>Articles on practice management</h2>
+        <span class="postmeta">{posts.length} articles</span>
+      </div>
+      <JournalCards articles={posts} />
+    </div>
+    <div class="exploreLinks">
+      <a href="/resources/">Selected guides</a>
+      <a href="/blog/tags/">Categories &amp; tags</a>
+      <a href="/blog/archive/">Article archive</a>
+    </div>
+  </section>
+  <section class="endcap">
+    <div class="wrap">
+      <div>
+        <div class="kicker">Practice operations</div>
+        <h2>Still fixing the same problem every week?</h2>
+        <p>Compare a managed service, shared responsibilities and AI training for the work you keep.</p>
+      </div>
+      <a class="btn white" href="/practice-operations/">
+        Explore practice operations
+      </a>
+    </div>
+  </section>
+</Studio>

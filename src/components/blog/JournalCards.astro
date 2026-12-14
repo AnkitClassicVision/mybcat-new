@@ -1,0 +1,24 @@
+---
+import type { journal } from '@utils/journal';
+interface Props {
+  articles: Awaited<ReturnType<typeof journal>>;
+}
+const { articles } = Astro.props;
+---
+
+<div class="readgrid photoPosts">
+  {articles.map((article) => (
+    <a class="postlink" href={article.u}>
+      {article.image && (
+        <img src={article.image} width="1536" height="1024" loading="lazy" decoding="async" alt="" />
+      )}
+      <div>
+        <span class="posttopic">{article.group}</span>
+        <h3>{article.t}</h3>
+        <time class="postmeta" datetime={article.stamp}>
+          {article.stamp}
+        </time>
+      </div>
+    </a>
+  ))}
+</div>

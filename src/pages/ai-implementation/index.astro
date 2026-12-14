@@ -1,0 +1,286 @@
+---
+import Studio from '@/layouts/Studio.astro';
+---
+
+<Studio
+  title="AI Implementation for Medical and Optometry Offices | MyBCAT"
+  description="Set up a practice-owned AI workspace, build custom assistants for administrative tasks, test exceptions and train staff with a human review process."
+  image="/media/stories/clinic/optical-staff-coaching.webp"
+>
+  <Fragment slot="head">
+    <script is:inline type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Service",
+        "name": "AI Implementation for Medical and Optometry Offices | MyBCAT",
+        "description": "Set up a practice-owned AI workspace, build custom assistants for administrative tasks, test exceptions and train staff with a human review process.",
+        "isPartOf": { "@type": "WebSite", "url": "https://mybcat.com/", "name": "MyBCAT" },
+        "serviceType": "Practice AI implementation and staff onboarding",
+        "provider": {
+          "@type": "Organization",
+          "name": "My Business Care Team",
+          "url": "https://mybcat.com/"
+        },
+        "audience": {
+          "@type": "BusinessAudience",
+          "audienceType": "Optometry practices and optical offices"
+        },
+        "image": "https://mybcat.com/media/stories/clinic/optical-staff-coaching.webp",
+        "url": "https://mybcat.com/ai-implementation/"
+      }
+    </script>
+  </Fragment>
+  <section class="entry wrap sceneIntro">
+    <div>
+      <div class="kicker">AI implementation for medical offices</div>
+      <h1>What happens the Monday after AI training?</h1>
+      <p>
+        Your staff open a workspace owned by your practice, pick a task and know when to ask a person for
+        help. We help configure the tools, build the instructions and work through the first exceptions with
+        you.
+      </p>
+      <div class="actions">
+        <a href="/contact/?interest=implementation" class="btn primary">
+          Plan an AI rollout
+        </a>
+        <a href="/ai-consulting/" class="btn secondary">
+          Help me choose a project
+        </a>
+      </div>
+    </div>
+    <img
+      src="/media/stories/clinic/optical-staff-coaching.webp"
+      width="1536"
+      height="1024"
+      fetchpriority="high"
+      alt="Two members of the optical team talk through a task at a laptop beside a frame repair kit."
+    />
+  </section>
+  <section id="account" class="mist">
+    <div class="wrap section split detail">
+      <div>
+        <div class="kicker">Account setup</div>
+        <h2>Your practice owns the workspace.</h2>
+      </div>
+      <div>
+        <p>
+          We help your administrator compare an eligible ChatGPT or Claude workspace with your existing tools.
+          Your organization controls the contract, accounts and permissions. We agree on who can add users,
+          who removes access and what staff may enter.
+        </p>
+        <p>
+          Start with fictional records. Before any patient information is used, your practice must review the
+          data flow, risks, applicable business associate agreements, covered features and access controls. A
+          subscription alone cannot provide that approval.
+        </p>
+        <a href="/contact/?interest=implementation" class="btn secondary">
+          Discuss workspace setup
+        </a>
+      </div>
+    </div>
+  </section>
+  <section class="adReport" id="ai-check">
+    <div class="wrap adGrid">
+      <div>
+        <div class="kicker">AI in an optical workflow</div>
+
+        <h2>Would you send this pickup message?</h2>
+        <p>
+          A lab marks an order shipped. Your assistant drafts a text. Use the lab update and your office’s
+          pickup rule to decide what happens next.
+        </p>
+
+        <p>The office rule is simple. An optician has to inspect the glasses before pickup.</p>
+      </div>
+
+      <div class="adSheet">
+        <div class="adHead">
+          <strong>Lab update · Shipped</strong>
+          <span>Fictional exercise</span>
+        </div>
+        <blockquote>“Your glasses are ready. Come by for pickup today.”</blockquote>
+
+        <div class="adOptions" role="group" aria-label="Review the draft">
+          <button type="button" data-verdict="send" aria-pressed="false">
+            Approve draft
+          </button>
+          <button type="button" data-verdict="hold" aria-pressed="false">
+            Hold for inspection
+          </button>
+        </div>
+
+        <p data-lesson role="status">
+          Choose what your staff should do with this draft.
+        </p>
+        <a class="text" href="/optometry-staff-training/?role=optical#practice">
+          Try another case
+        </a>
+      </div>
+    </div>
+  </section>
+  <section id="pilot" class="mist">
+    <div class="wrap section split detail">
+      <div>
+        <div class="kicker">What you receive</div>
+        <h2>One working procedure and a person responsible for it.</h2>
+      </div>
+      <div>
+        <p>
+          For a first project, define the task, the approved source, the assistant instructions, the steps a
+          person verifies and a fallback when the tool fails. Your manager gets example cases and a way to
+          check staff performance.
+        </p>
+        <p>
+          We test the system your office actually uses before agreeing to integration work. We review errors,
+          rework and time spent per completed task, including staff review. Add a second task only if the
+          first one helps.
+        </p>
+        <a href="/pricing/#consulting" class="btn secondary">
+          How we quote implementation
+        </a>
+      </div>
+    </div>
+  </section>
+  <section class="mist ownership" id="options">
+    <div class="wrap section">
+      <div class="kicker">Who does the work</div>
+      <h2>Who runs the process after launch?</h2>
+      <div class="ways">
+        <div>
+          <svg
+            class="ico i-headset"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M3 15v-3a9 9 0 0 1 18 0v3m-1 3q0 4-7 3" />
+            <rect x="3" y="12" width="4" height="7" rx="2" />
+            <rect x="17" y="12" width="4" height="7" rx="2" />
+          </svg>
+          <h3>MyBCAT runs the work</h3>
+          <p>
+            We track lab updates, check delays with your optical lead and follow up with patients at the
+            agreed time.
+          </p>
+          <a class="text" href="/contact/?interest=operations&amp;workflow=optical">
+            Hand this off
+          </a>
+        </div>
+        <div>
+          <svg
+            class="ico i-people"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="9" cy="8" r="4" />
+            <path d="M2 21v-2a7 5 0 0 1 14 0v2M16 5a3 3 0 0 1 0 6m2 4a6 5 0 0 1 4 5v1" />
+          </svg>
+          <h3>We work alongside your team</h3>
+          <p>
+            Your optician checks the actual pair. We chase late shipments, keep the patient updated and wait
+            for your optician’s approval before confirming pickup.
+          </p>
+          <a class="text" href="/contact/?interest=shared&amp;workflow=optical">
+            Plan shared coverage
+          </a>
+        </div>
+        <div>
+          <svg
+            class="ico i-sheet"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect x="4" y="4" width="16" height="18" rx="3" />
+            <rect x="8" y="2" width="8" height="5" rx="1.5" fill="white" />
+            <path d="M8 12h8m-8 4h5" />
+          </svg>
+          <h3>We equip your staff</h3>
+          <p>
+            Your staff check AI pickup drafts against the lab record, receipt and final inspection before
+            contacting a patient.
+          </p>
+          <a class="text" href="/contact/?interest=training&amp;workflow=optical">
+            Equip my team
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="wrap section questions">
+    <div>
+      <div class="kicker">Common questions</div>
+      <h2>Before you decide.</h2>
+    </div>
+    <div>
+      <details>
+        <summary>
+          Do we need to replace our practice software?
+          <svg
+            class="ico i-plus"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 4v16M4 12h16" />
+          </svg>
+        </summary>
+        <p>
+          We start by checking the tools you already have. If a connection cannot be verified, the workflow
+          can stay manual while staff practice the review steps.
+        </p>
+      </details>
+      <details>
+        <summary>
+          Can MyBCAT do the daily work too?
+          <svg
+            class="ico i-plus"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 4v16M4 12h16" />
+          </svg>
+        </summary>
+        <p>
+          Yes. We can scope the recurring work separately, agree on volumes and set a deadline for reporting
+          open items. Your practice keeps authority over clinical decisions and approvals.
+        </p>
+      </details>
+    </div>
+  </section>
+  <section class="endcap">
+    <div class="wrap">
+      <div>
+        <h2>Which task should we test first?</h2>
+        <p>
+          Tell us the task, who does it and where it slows down. Keep patient information out of the request.
+        </p>
+      </div>
+      <a href="/contact/?interest=implementation" class="btn white">
+        Plan an AI rollout
+      </a>
+    </div>
+  </section>
+</Studio>

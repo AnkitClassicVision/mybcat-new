@@ -18,8 +18,10 @@ interface Props {
   post: CollectionEntry<'blog'>;
 }
 
+import { cover } from '@utils/journal';
 const { post } = Astro.props;
-const { title, description, publishDate, modifiedDate, author, category, tags, featuredImage, relatedPosts, seoTitle, seoDescription, canonical, cluster, ctaTheme, funnel, ctaId, faqs } = post.data;
+const featuredImage = cover(post.slug, post.data.featuredImage);
+const { title, description, publishDate, modifiedDate, author, category, tags, relatedPosts, seoTitle, seoDescription, canonical, cluster, ctaTheme, funnel, ctaId, faqs } = post.data;
 
 // A post's visible FAQ comes from frontmatter and renders through the shared FAQ
 // component, which also emits the FAQPage JSON-LD. A post that already embeds its

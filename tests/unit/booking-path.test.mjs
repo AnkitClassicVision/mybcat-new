@@ -118,10 +118,10 @@ test('built pages: one first-screen booking CTA with the shared label, and no by
     assert.ok(firstH2 < 0 || cta.index < main + firstH2, `${page}: ${src} sits above the first section heading`);
   }
   const home = fs.readFileSync(path.join(built, 'index.html'), 'utf8');
-  const heroGroup = home.slice(home.indexOf('hero-cta-group'), home.indexOf('</div>', home.indexOf('hero-cta-group')));
+  const heroGroup = home.slice(home.indexOf('class="actions"'), home.indexOf('</div>', home.indexOf('class="actions"')));
   const order = links(heroGroup).map((l) => l.text);
-  assert.deepEqual(order, [BOOKING_LABEL, 'Get Started', 'See How It Works'], 'home hero links, booking first');
-  assert.ok(home.indexOf('hero-cta-group') < home.indexOf('hero-benefit-bar'), 'home tick list sits below the buttons');
+  assert.deepEqual(order, [BOOKING_LABEL, 'Find what to hand off', 'How it works'], 'home hero links, booking first');
+  assert.ok(home.indexOf('class="actions"') < home.indexOf('class="trust"'), 'home trust link sits below the buttons');
   const transitions = fs.readFileSync(path.join(built, 'optometry-practice-transitions/index.html'), 'utf8');
   assert.match(transitions, /href="#transition-form-title"[^>]*>Start the confidential inquiry</);
 });

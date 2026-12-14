@@ -1,0 +1,393 @@
+---
+import Studio from '@/layouts/Studio.astro';
+---
+
+<Studio
+  title="Optical Order Tracking and Patient Follow-Up | MyBCAT"
+  description="A late pair can turn into three interruptions for your optician. Our coordinators can check lab updates, document the next step and follow up with the patient when promised."
+  image="/media/stories/clinic/optician.webp"
+>
+  <Fragment slot="head">
+    <script is:inline type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Service",
+        "name": "Optical Order Tracking and Patient Follow-Up | MyBCAT",
+        "description": "A late pair can turn into three interruptions for your optician. Our coordinators can check lab updates, document the next step and follow up with the patient when promised.",
+        "isPartOf": { "@type": "WebSite", "url": "https://mybcat.com/", "name": "MyBCAT" },
+        "serviceType": "Optical Order Tracking and Patient Follow-Up",
+        "provider": {
+          "@type": "Organization",
+          "name": "My Business Care Team",
+          "url": "https://mybcat.com/"
+        },
+        "audience": {
+          "@type": "BusinessAudience",
+          "audienceType": "Optometry practices and optical offices"
+        },
+        "image": "https://mybcat.com/media/stories/clinic/optician.webp",
+        "url": "https://mybcat.com/solutions/optical-support/"
+      }
+    </script>
+  </Fragment>
+  <div class="wrap trail">
+    <a href="/solutions/">Office services</a> / Optical orders
+  </div>
+  <section class="adviceHero">
+    <div class="wrap journey">
+      <div>
+        <div class="kicker">Optical Order Tracking and Patient Follow-Up</div>
+        <h1>Your patient called twice about her glasses. Who calls back?</h1>
+        <p>
+          A late pair can turn into three interruptions for your optician. Our coordinators can check lab
+          updates, document the next step and follow up with the patient when promised.
+        </p>
+        <div class="actions">
+          <a href="/contact/?interest=operations&amp;workflow=optical" class="btn primary">
+            Discuss this task
+          </a>
+          <a href="#options" class="btn secondary">
+            Compare options
+          </a>
+        </div>
+      </div>
+      <aside>
+        <div class="kicker">Example workflow</div>
+        <h3>A frame arrives before the lenses.</h3>
+        <ol>
+          <li>
+            <svg
+              class="ico i-sheet"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="4" y="4" width="16" height="18" rx="3" />
+              <rect x="8" y="2" width="8" height="5" rx="1.5" fill="white" />
+              <path d="M8 12h8m-8 4h5" />
+            </svg>
+            <div>
+              <strong>Confirm what arrived</strong>
+              <p>Compare the lab update with the office receiving record for both pieces.</p>
+            </div>
+          </li>
+          <li>
+            <svg
+              class="ico i-clock"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v6l4 2" />
+            </svg>
+            <div>
+              <strong>Set the next update</strong>
+              <p>
+                Give one person a deadline to call the lab and another deadline to update the patient, even if
+                the delay continues.
+              </p>
+            </div>
+          </li>
+          <li>
+            <svg
+              class="ico i-people"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="9" cy="8" r="4" />
+              <path d="M2 21v-2a7 5 0 0 1 14 0v2M16 5a3 3 0 0 1 0 6m2 4a6 5 0 0 1 4 5v1" />
+            </svg>
+            <div>
+              <strong>Wait for inspection</strong>
+              <p>Your optician confirms the complete pair and approves the pickup message.</p>
+            </div>
+          </li>
+        </ol>
+      </aside>
+    </div>
+  </section>
+  <section class="adReport" id="sample-report" data-task="optical">
+    <div class="wrap adGrid">
+      <div>
+        <div class="kicker" data-r-label>
+          Manager’s view
+        </div>
+        <h2 data-r-title>Who is checking with the lab today?</h2>
+        <p data-r-owner>
+          The optical coordinator checks the three late orders with the lab and sets a time for the next
+          patient update.
+        </p>
+        <p data-r-decide>Your optician checks the finished glasses before anyone offers pickup.</p>
+      </div>
+
+      <div class="adSheet">
+        <div class="adHead">
+          <strong data-r-name>Optical orders</strong>
+          <span>Fictional example</span>
+        </div>
+        <dl class="adTotals">
+          <div>
+            <dd>16</dd>
+            <dt>open orders</dt>
+          </div>
+          <div>
+            <dd>13</dd>
+            <dt>on track</dt>
+          </div>
+          <div>
+            <dd>3</dd>
+            <dt>past due</dt>
+          </div>
+        </dl>
+        <div class="adCheck">
+          <strong data-r-prompt>What to measure</strong>
+          <p data-r-check>Count overdue orders without an update by the promised time.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="measure" class="lined">
+    <div class="wrap section split detail">
+      <div>
+        <div class="kicker">What to measure</div>
+        <h2>How do we know fewer orders are being missed?</h2>
+      </div>
+      <div>
+        <p>
+          Compare overdue updates per 100 open orders, early pickup notices and repeat status calls. Keep
+          remakes separate from ordinary lab delays so your manager knows which problem to fix.
+        </p>
+        <a href="/pricing/?issue=optical#scope" class="btn secondary">
+          See what shapes the quote
+        </a>
+      </div>
+    </div>
+  </section>
+  <section class="mist ownership" id="options">
+    <div class="wrap section">
+      <div class="kicker">Who does the work</div>
+      <h2>Choose who handles optical orders.</h2>
+      <div class="ways">
+        <div>
+          <svg
+            class="ico i-headset"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M3 15v-3a9 9 0 0 1 18 0v3m-1 3q0 4-7 3" />
+            <rect x="3" y="12" width="4" height="7" rx="2" />
+            <rect x="17" y="12" width="4" height="7" rx="2" />
+          </svg>
+          <h3>MyBCAT runs the work</h3>
+          <p>
+            We track lab updates, check delays with your optical lead and follow up with patients at the
+            agreed time.
+          </p>
+          <a class="text" href="/contact/?interest=operations&amp;workflow=optical">
+            Hand this off
+          </a>
+        </div>
+        <div>
+          <svg
+            class="ico i-people"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="9" cy="8" r="4" />
+            <path d="M2 21v-2a7 5 0 0 1 14 0v2M16 5a3 3 0 0 1 0 6m2 4a6 5 0 0 1 4 5v1" />
+          </svg>
+          <h3>We work alongside your team</h3>
+          <p>
+            Your optician checks the actual pair. We chase late shipments, keep the patient updated and wait
+            for your optician’s approval before confirming pickup.
+          </p>
+          <a class="text" href="/contact/?interest=shared&amp;workflow=optical">
+            Plan shared coverage
+          </a>
+        </div>
+        <div>
+          <svg
+            class="ico i-sheet"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect x="4" y="4" width="16" height="18" rx="3" />
+            <rect x="8" y="2" width="8" height="5" rx="1.5" fill="white" />
+            <path d="M8 12h8m-8 4h5" />
+          </svg>
+          <h3>We equip your staff</h3>
+          <p>
+            Your staff check AI pickup drafts against the lab record, receipt and final inspection before
+            contacting a patient.
+          </p>
+          <a class="text" href="/contact/?interest=training&amp;workflow=optical">
+            Equip my team
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="ai" class="lined">
+    <div class="wrap section split detail">
+      <div>
+        <div class="kicker">People and AI</div>
+        <h2>What should a person double-check?</h2>
+      </div>
+      <div>
+        <p>
+          Flag late orders, missing receipt dates and duplicate messages. An approved AI tool can help with
+          this step. An optician confirms readiness before anyone invites the patient in.
+        </p>
+        <p>
+          Trace a frame and lens order from the lab to pickup. Practice handling delays, partial shipments and
+          remakes.
+        </p>
+        <div class="actions">
+          <a href="/optometry-staff-training/?role=optical#practice" class="btn secondary">
+            Try a staff exercise
+          </a>
+          <a class="text" href="/solutions/optical-inventory/">
+            Explore inventory and vendor credits
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="mist">
+    <div class="wrap section split detail sceneRow">
+      <div>
+        <div class="kicker">At pickup</div>
+
+        <h2>“They’re ready” should mean one trip.</h2>
+        <p>
+          The lab says the order shipped. Your optician still needs to check the frame and lenses. Once the
+          pair passes inspection, the coordinator can invite the patient in for a fitting.
+        </p>
+        <a class="text" href="/contact/?interest=shared&amp;workflow=optical">
+          Plan optical follow-up
+        </a>
+      </div>
+      <img
+        src="/media/stories/clinic/optician.webp"
+        width="1536"
+        height="1024"
+        loading="lazy"
+        decoding="async"
+        alt="A patient checks her new glasses in a mirror with an optician beside her."
+      />
+    </div>
+  </section>
+  <section class="wrap section questions">
+    <div>
+      <div class="kicker">Common questions</div>
+      <h2>Before you decide.</h2>
+    </div>
+    <div>
+      <details>
+        <summary>
+          Can your team authorize a remake?
+          <svg
+            class="ico i-plus"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 4v16M4 12h16" />
+          </svg>
+        </summary>
+        <p>
+          The practice sets approval limits. Our coordinators can gather status and route the request. Your
+          optical lead makes fitting, prescription and remake decisions.
+        </p>
+      </details>
+      <details>
+        <summary>
+          What do you need from us to quote this work?
+          <svg
+            class="ico i-plus"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 4v16M4 12h16" />
+          </svg>
+        </summary>
+        <p>
+          Start with a rough weekly volume, the systems involved, the deadline and the person who approves
+          exceptions. Leave patient and financial records out of the initial discussion.
+        </p>
+      </details>
+    </div>
+  </section>
+  <section class="wrap feature-episode">
+    <img
+      loading="lazy"
+      width="180"
+      height="180"
+      src="/media/podcast-cover.webp"
+      alt="Optometrists Building Empires"
+    />
+    <div>
+      <div class="kicker">On the podcast · Episode 120</div>
+      <h2>Who owns the late glasses order?</h2>
+      <p>What to change when two people thought someone else had it.</p>
+      <div class="actions">
+        <a class="text" href="/resources/podcast/episode-120/">
+          Listen to the episode →
+        </a>
+        <a href="/resources/podcast/">Browse all episodes</a>
+      </div>
+    </div>
+  </section>
+  <section class="endcap">
+    <div class="wrap">
+      <div>
+        <h2>Where does it get stuck?</h2>
+        <p>
+          A patient calls for the third time. Your optician is with someone, and no one else knows what the
+          lab said yesterday. Tell us what happens in your office.
+        </p>
+      </div>
+      <a href="/contact/?interest=operations&amp;workflow=optical" class="btn white">
+        Discuss this work
+      </a>
+    </div>
+  </section>
+</Studio>

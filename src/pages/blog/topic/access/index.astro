@@ -1,0 +1,76 @@
+---
+import JournalSearch from '@/components/blog/JournalSearch.astro';
+import JournalMatches from '@/components/blog/JournalMatches.astro';
+import Studio from '@/layouts/Studio.astro';
+import { journal } from '@utils/journal';
+import JournalCards from '@/components/blog/JournalCards.astro';
+const posts = (await journal()).filter((post) => post.group === 'Phones & scheduling');
+---
+
+<Studio
+  title="Phones &amp; scheduling Articles | MyBCAT"
+  description="Find ways to answer more calls, handle after-hours requests and turn appointment requests into booked visits."
+>
+  <Fragment slot="head">
+    <script is:inline type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "name": "Phones & scheduling Articles | MyBCAT",
+        "description": "Find ways to answer more calls, handle after-hours requests and turn appointment requests into booked visits.",
+        "isPartOf": { "@type": "WebSite", "url": "https://mybcat.com/", "name": "MyBCAT" },
+        "url": "https://mybcat.com/blog/topic/access/"
+      }
+    </script>
+  </Fragment>
+  <section class="journalTop">
+    <div class="wrap journalIntro">
+      <div>
+        <div class="kicker">MyBCAT blog</div>
+        <h1>Phones &amp; scheduling</h1>
+        <p>
+          Find ways to answer more calls, handle after-hours requests and turn appointment requests into
+          booked visits.
+        </p>
+      </div>
+      <JournalSearch />
+    </div>
+  </section>
+  <section class="wrap catalogue">
+    <div class="categories" aria-label="Browse by topic" role="navigation">
+      <a href="/blog/">All articles</a>
+      <a href="/blog/topic/ai/">AI &amp; automation</a>
+      <a href="/blog/topic/access/" aria-current="page">
+        Phones &amp; scheduling
+      </a>
+      <a href="/blog/topic/recall/">Patient recall</a>
+      <a href="/blog/topic/staffing/">Staffing</a>
+      <a href="/blog/topic/practice/">Practice management</a>
+      <a href="/blog/topic/ownership/">Buying &amp; selling</a>
+    </div>
+    <JournalMatches posts={posts} />
+    <div id="regular">
+      <div class="readhead">
+        <h2>Articles on phones &amp; scheduling</h2>
+        <span class="postmeta">{posts.length} articles</span>
+      </div>
+      <JournalCards articles={posts} />
+    </div>
+    <div class="exploreLinks">
+      <a href="/resources/">Selected guides</a>
+      <a href="/blog/tags/">Categories &amp; tags</a>
+      <a href="/blog/archive/">Article archive</a>
+    </div>
+  </section>
+  <section class="endcap">
+    <div class="wrap">
+      <div>
+        <h2>Who handles the next call?</h2>
+        <p>See how our coordinators work through calls, bookings and unresolved requests.</p>
+      </div>
+      <a class="btn white" href="/solutions/medical-answering-service/">
+        Explore phone coverage
+      </a>
+    </div>
+  </section>
+</Studio>

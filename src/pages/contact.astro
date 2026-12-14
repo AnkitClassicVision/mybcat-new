@@ -1,1146 +1,619 @@
 ---
-/**
- * Contact Page
- * Contact form with Organization schema for local search visibility
- */
-import PageLayout from '@/layouts/PageLayout.astro';
-import Card from '@/components/Card.astro';
-import { company } from '@data/company';
-import { generateOrganizationSchema, serializeSchema } from '@utils/schema';
-import { discoveryBookingHref } from '@data/navigation';
-// Organization schema added to contact page per schema-rules.json exception
-// PostalAddress allowed on /contact/ to improve local search visibility
-// while maintaining enterprise B2B positioning (not LocalBusiness)
+import Studio from '@/layouts/Studio.astro';
 ---
 
-<PageLayout
-  title="Contact Enterprise Team | Schedule a Discovery Call | MyBCAT"
-  description="Schedule a discovery call with MyBCAT. Learn how we help multi-location healthcare groups centralize patient access and intake operations."
-  breadcrumbs={[
-    { name: 'Home', url: '/' },
-    { name: 'Contact' }
-  ]}
-  heroEyebrow="Talk to MyBCAT"
-  heroTitle="What keeps landing back on your desk?"
-  heroSubtitle="Bring one task your practice keeps chasing. We can run it, share it with you or train your staff to handle it with AI."
+<Studio
+  title="Contact MyBCAT | Optometry Operations &amp; AI Training"
+  description="Talk to MyBCAT about managing daily office work, phone coverage, AI consulting or AI training. Book a discovery call or prepare a request for a free review."
 >
-  <!-- Prefetch Google appointments so the post-submit calendar loads fast -->
-  <link rel="dns-prefetch" href="https://calendar.google.com" slot="head" />
-  <!-- Organization schema with PostalAddress for local search visibility -->
-  <script is:inline type="application/ld+json" set:html={serializeSchema(generateOrganizationSchema())} slot="head" />
-  <div class="contact-page">
-    <div class="contact-grid">
-      <!-- Contact Form -->
-      <div class="form-section">
-        <!-- Enterprise Qualifier -->
-        <div class="enterprise-qualifier">
-          <div class="qualifier-label">We Work With</div>
-          <div class="qualifier-tags">
-            <span class="qualifier-tag">DSOs</span>
-            <span class="qualifier-tag">Optometry Groups</span>
-            <span class="qualifier-tag">Veterinary Chains</span>
-            <span class="qualifier-tag">Multi-Location Practices</span>
-            <span class="qualifier-tag highlight">3+ Locations</span>
-          </div>
-        </div>
+  <section class="wrap section workspace contact">
+    <div>
+      <div class="kicker">Talk to MyBCAT</div>
+      <h1>What keeps landing back on your desk?</h1>
+      <p>
+        Start with the last thing you had to chase. We’ll map who handles it today, what your team wants to
+        keep and where we can take responsibility.
+      </p>
+      <a class="btn primary" target="_blank" rel="noopener" href="/book/discovery?src=contact">
+        <svg
+          class="ico i-calendar"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect x="3" y="5" width="18" height="16" rx="3" />
+          <path d="M7 3v4m10-4v4M3 10h18M8 14h2m4 0h2m-8 3h2" />
+        </svg>
+        Book a discovery call
+      </a>
+      <p class="note">The calendar opens separately. You can also send a request below.</p>
 
-        <Card variant="pricing" class="form-card">
-          <!-- Form content (fades out after submit) -->
-          <div id="form-content">
-            <h2>Get Started Today</h2>
-            <p class="form-description">
-              We’ll help you decide who can own the work and how to check it.
-            </p>
-            <a href={discoveryBookingHref('contact')} class="direct-book-cta">Book a 30-minute call now</a>
-            <p class="or-send-note">Or send a note and we'll reply.</p>
-            <div class="hubspot-form-wrapper">
-              <!-- Native contact form — sends to /api/forms/contact -->
-              <noscript><p class="form-noscript">This form needs JavaScript. Please turn it on, or email us at <a href="mailto:hello@mybcat.com">hello@mybcat.com</a>.</p></noscript>
-              <form id="contact-form" method="post" action="javascript:void(0)" novalidate>
-                <div class="form-row">
-                  <div class="form-field">
-                    <label for="cf-firstname">First Name <span class="required-mark" aria-hidden="true">*</span></label>
-                    <input type="text" id="cf-firstname" name="firstname" maxlength="70" required autocomplete="given-name" placeholder="Sarah" />
-                    <span class="field-error" id="err-firstname"></span>
-                  </div>
-                  <div class="form-field">
-                    <label for="cf-lastname">Last Name <span class="required-mark" aria-hidden="true">*</span></label>
-                    <input type="text" id="cf-lastname" name="lastname" maxlength="70" required autocomplete="family-name" placeholder="Chen" />
-                    <span class="field-error" id="err-lastname"></span>
-                  </div>
-                </div>
-                <div class="form-field">
-                  <label for="cf-email">Work Email <span class="required-mark" aria-hidden="true">*</span></label>
-                  <input type="email" id="cf-email" name="email" maxlength="254" required autocomplete="email" placeholder="sarah@yourpractice.com" />
-                  <span class="field-error" id="err-email"></span>
-                </div>
-                <div class="form-field">
-                  <label for="cf-phone">Phone Number <span class="required-mark" aria-hidden="true">*</span></label>
-                  <input type="tel" id="cf-phone" name="mobilephone" maxlength="32" required autocomplete="tel" placeholder="(555) 000-0000" />
-                  <span class="field-error" id="err-phone"></span>
-                </div>
-                <div class="form-field">
-                  <label for="cf-website">Company Website</label>
-                  <input type="text" id="cf-website" name="website" maxlength="200" autocomplete="url" placeholder="https://yourpractice.com" />
-                </div>
-                <div class="form-field">
-                  <label for="cf-locations">Number of Locations</label>
-                  <select id="cf-locations" name="number_of_locations">
-                    <option value="">Select...</option>
-                    <option value="1 Location">1 Location</option>
-                    <option value="2-4 Locations">2–4 Locations</option>
-                    <option value="5-20 Locations">5–20 Locations</option>
-                    <option value="20+ Locations">20+ Locations</option>
-                    <option value="Other">Other</option>
-                  </select>
-                </div>
-                <div class="form-field">
-                  <label for="cf-practice">Practice name (optional)</label>
-                  <input type="text" id="cf-practice" name="practice" maxlength="120" autocomplete="organization" />
-                </div>
-                <div class="form-field">
-                  <label for="cf-interest">What would help?</label>
-                  <select id="cf-interest" name="interest">
-                    <option value="general">Help me decide</option>
-                    <option value="operations">Handle the work for us</option>
-                    <option value="shared">Share the work with our team</option>
-                    <option value="consulting">AI consulting</option>
-                    <option value="implementation">Set up a custom AI workflow</option>
-                    <option value="training">AI training for our team</option>
-                    <option value="review">Free call review</option>
-                    <option value="ai">AI receptionist</option>
-                    <option value="live">Phone coverage</option>
-                    <option value="hybrid">Phone coverage with AI support</option>
-                    <option value="recall">Patient recall</option>
-                    <option value="optical">Optical orders</option>
-                  </select>
-                </div>
-                <div class="form-field">
-                  <label for="cf-message">Message <span class="optional-mark">(optional)</span></label>
-                  <textarea id="cf-message" name="message" rows="4" maxlength="2000" placeholder="Please leave out all patient information."></textarea>
-                </div>
-                <input type="text" name="fax" hidden tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none" />
-                <button type="submit" id="cf-submit">Send my request</button>
-                <div id="cf-status" role="status" aria-live="polite" tabindex="-1"></div>
-                <div id="cf-recovery" hidden><a href="mailto:hello@mybcat.com">Email us instead</a> or use the booking link above.</div>
-                <p class="form-legal">By submitting, you agree to our <a href="/privacy-policy/">Privacy Policy</a>. We use your details to respond to your request.</p>
-              </form>
-            </div>
-          </div>
-
-          <!-- Post-submit state (hidden until form is submitted) -->
-          <div id="post-submit-state" hidden aria-live="polite">
-            <!-- Header -->
-            <div class="ps-header">
-              <div class="ps-check">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-              </div>
-              <div>
-                <h2 class="ps-title">We received your request.</h2>
-                <p class="ps-subtitle">You can also reserve a time to talk.</p>
-              </div>
-            </div>
-
-            <!-- Two steps -->
-            <div class="ps-steps">
-              <div class="ps-step">
-                <div class="ps-step-icon ps-step-icon--email">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
-                </div>
-                <div class="ps-step-body">
-                  <strong>Your details are saved</strong>
-                  <span>We’ll use the contact details you provided to follow up.</span>
-                </div>
-              </div>
-              <div class="ps-step">
-                <div class="ps-step-icon ps-step-icon--cal">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-                </div>
-                <div class="ps-step-body">
-                  <strong>Pick a time below</strong>
-                  <span>Your call is booked when Google confirms your time.</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Calendar -->
-            <div class="ps-calendar-header">
-              <span class="ps-cal-label">↓ Pick your discovery call time</span>
-            </div>
-            <div class="meetings-wrapper">
-              <iframe
-                id="meetings-iframe"
-                title="Schedule a Discovery Call with MyBCAT"
-                frameborder="0"
-              ></iframe>
-              <div id="meetings-fallback" hidden>
-                <p>Can't see the calendar? <a id="meetings-fallback-link" href={discoveryBookingHref("contact")} target="_blank" rel="noopener noreferrer">Book your discovery call directly →</a></p>
-              </div>
-            </div>
-          </div>
-        </Card>
+      <div class="adAgenda" hidden>
+        <strong>Your call agenda</strong>
+        <p data-agenda></p>
+        <button type="button" class="text" data-copy-agenda>
+          Copy agenda
+        </button>{' '}
+        <span role="status"></span>
+        <p class="note">
+          Paste this into the booking notes if space is available. The calendar opens separately. Your
+          selections stay here.
+        </p>
       </div>
-
-      <!-- Contact Info Sidebar -->
-      <div class="contact-sidebar">
-        <Card variant="testimonial" class="info-card">
-          <h3>What Happens Next</h3>
-          <ul class="expect-list">
-            <li>
-              <span class="step-number">1</span>
-              <span>We review your group's current call flow and pain points</span>
-            </li>
-            <li>
-              <span class="step-number">2</span>
-              <span>You receive a custom rollout plan for 1-2 pilot locations</span>
-            </li>
-            <li>
-              <span class="step-number">3</span>
-              <span>30-day pilot with full reporting before commitment</span>
-            </li>
-            <li>
-              <span class="step-number">4</span>
-              <span>Scale to remaining locations at your pace</span>
-            </li>
-          </ul>
-        </Card>
-
-        <Card variant="testimonial" class="info-card trust-card">
-          <h3>Your Practice is Protected</h3>
-          <div class="trust-badges">
-            <div class="trust-badge">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-              <span>HIPAA Compliant</span>
-            </div>
-            <div class="trust-badge">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
-              <span>BAA Provided</span>
-            </div>
-            <div class="trust-badge">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-              <span>US-Managed Team</span>
-            </div>
-            <div class="trust-badge">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-              <span>70+ Locations Trust Us</span>
-            </div>
-          </div>
-        </Card>
-
-        <Card variant="testimonial" class="info-card">
-          <h3>Our Location</h3>
-          <div class="contact-method">
-            <div class="method-icon">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                <circle cx="12" cy="10" r="3"></circle>
-              </svg>
-            </div>
-            <div class="method-details">
-              <span class="method-label">Headquarters</span>
-              <span>{company.address.city}, {company.address.state}</span>
-            </div>
-          </div>
-        </Card>
-
-        <Card variant="testimonial" class="info-card enterprise-questions-card">
-          <h3>Be Ready to Discuss</h3>
-          <p class="prep-text">Our discovery calls work best when you can share:</p>
-          <ul class="prep-list">
-            <li>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
-              <span>Number of locations & monthly call volume</span>
-            </li>
-            <li>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
-              <span>Current EHR/PM systems (we integrate with 50+)</span>
-            </li>
-            <li>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
-              <span>Primary pain point (staffing, answer rate, consistency)</span>
-            </li>
-            <li>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
-              <span>Timeline for decision (pilot or full rollout)</span>
-            </li>
-          </ul>
-        </Card>
-
-        <Card variant="testimonial" class="info-card not-ready-card">
-          <h3>Not Ready to Talk Yet?</h3>
-          <p class="not-ready-text">That's okay. Get our free guide on how much missed calls are really costing your practice.</p>
-          <a href="/resources/roi-calculator/" class="alt-cta">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="9" y1="9" x2="15" y2="15"></line><line x1="15" y1="9" x2="9" y2="15"></line></svg>
-            Calculate My Lost Revenue
-          </a>
-          <div class="alt-options">
-            <a href="/compare/" class="alt-link">Compare Solutions</a>
-            <a href="/how-it-works/" class="alt-link">See How It Works</a>
-          </div>
-        </Card>
+      <div class="direct">
+        <svg
+          class="ico i-mail"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect x="2" y="4" width="20" height="16" rx="3" />
+          <path d="m3 6 9 7 9-7" />
+        </svg>{' '}
+        <a href="mailto:hello@mybcat.com" class="text">
+          hello@mybcat.com
+        </a>
       </div>
     </div>
 
-    <!-- FAQ Quick Links -->
-    <section class="faq-quick">
-      <h2>Common Questions</h2>
-      <div class="faq-links">
-        <a href="/pricing/" class="faq-link">
-          <span class="faq-question">How much does it cost?</span>
-          <span class="faq-arrow">&rarr;</span>
-        </a>
-        <a href="/hipaa-compliance/" class="faq-link">
-          <span class="faq-question">Is MyBCAT HIPAA compliant?</span>
-          <span class="faq-arrow">&rarr;</span>
-        </a>
-        <a href="/about/" class="faq-link">
-          <span class="faq-question">Who is behind MyBCAT?</span>
-          <span class="faq-arrow">&rarr;</span>
-        </a>
+    <div class="request">
+      <div id="form-content">
+        <h2 id="topic">Discuss your practice</h2>
+        <p>Please leave out all patient information.</p>
+        <noscript>
+          <p class="form-noscript">
+            This form needs JavaScript. Please turn it on, or email us at{' '}
+            <a href="mailto:hello@mybcat.com">hello@mybcat.com</a>.
+          </p>
+        </noscript>
+
+        <form id="contact-form" method="post" action="javascript:void(0)" novalidate>
+          <div class="form-row">
+            <div class="form-field">
+              <label for="cf-firstname">
+                First Name{' '}
+                <span class="required-mark" aria-hidden="true">
+                  *
+                </span>
+              </label>
+              <input
+                type="text"
+                id="cf-firstname"
+                name="firstname"
+                maxlength="70"
+                required
+                autocomplete="given-name"
+                placeholder="Sarah"
+              />
+              <span class="field-error" id="err-firstname"></span>
+            </div>
+
+            <div class="form-field">
+              <label for="cf-lastname">
+                Last Name{' '}
+                <span class="required-mark" aria-hidden="true">
+                  *
+                </span>
+              </label>
+              <input
+                type="text"
+                id="cf-lastname"
+                name="lastname"
+                maxlength="70"
+                required
+                autocomplete="family-name"
+                placeholder="Chen"
+              />
+              <span class="field-error" id="err-lastname"></span>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="cf-email">
+              Work Email{' '}
+              <span class="required-mark" aria-hidden="true">
+                *
+              </span>
+            </label>
+            <input
+              type="email"
+              id="cf-email"
+              name="email"
+              maxlength="254"
+              required
+              autocomplete="email"
+              placeholder="sarah@yourpractice.com"
+            />
+            <span class="field-error" id="err-email"></span>
+          </div>
+
+          <div class="form-field">
+            <label for="cf-phone">
+              Phone Number{' '}
+              <span class="required-mark" aria-hidden="true">
+                *
+              </span>
+            </label>
+            <input
+              type="tel"
+              id="cf-phone"
+              name="mobilephone"
+              maxlength="32"
+              required
+              autocomplete="tel"
+              placeholder="(555) 000-0000"
+            />
+            <span class="field-error" id="err-phone"></span>
+          </div>
+
+          <div class="form-field">
+            <label for="cf-website">Company Website</label>
+            <input
+              type="text"
+              id="cf-website"
+              name="website"
+              maxlength="200"
+              autocomplete="url"
+              placeholder="https://yourpractice.com"
+            />
+          </div>
+
+          <div class="form-field">
+            <label for="cf-locations">Number of Locations</label>
+            <select id="cf-locations" name="number_of_locations">
+              <option value="">Select...</option>
+              <option value="1 Location">1 Location</option>
+              <option value="2-4 Locations">2–4 Locations</option>
+              <option value="5-20 Locations">5–20 Locations</option>
+              <option value="20+ Locations">20+ Locations</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="cf-practice">Practice name (optional)</label>
+            <input type="text" id="cf-practice" name="practice" maxlength="120" autocomplete="organization" />
+          </div>
+
+          <div class="form-field">
+            <label for="cf-interest">What would help?</label>
+            <select id="cf-interest" name="interest">
+              <option value="general">Help me decide</option>
+              <option value="operations">Handle the work for us</option>
+              <option value="shared">Share the work with our team</option>
+              <option value="consulting">AI consulting</option>
+              <option value="implementation">Set up a custom AI workflow</option>
+              <option value="training">AI training for our team</option>
+              <option value="review">Free call review</option>
+              <option value="ai">AI receptionist</option>
+              <option value="live">Phone coverage</option>
+              <option value="hybrid">Phone coverage with AI support</option>
+              <option value="recall">Patient recall</option>
+              <option value="optical">Optical orders</option>
+            </select>
+          </div>
+
+          <label id="workflowField" hidden>
+            Which task needs attention?
+            <span class="select">
+              <select id="workflow">
+                <option value="">Help me choose</option>
+                <option value="coverage">Coverage when someone is out</option>
+                <option value="calls">Missed calls and scheduling</option>
+                <option value="recall">Patient recall</option>
+                <option value="optical">Optical orders and pickup updates</option>
+                <option value="benefits">Insurance verification</option>
+                <option value="billing">Billing and payment reconciliation</option>
+                <option value="inventory">Inventory and vendor credits</option>
+                <option value="manager">Quality checks, management and onboarding</option>
+                <option value="other">Other practice workflow</option>
+              </select>
+              <svg
+                class="ico i-down"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </span>
+          </label>
+
+          <label id="teamField" hidden>
+            Employees joining AI training (optional)
+            <input
+              name="teamSize"
+              id="teamSize"
+              type="number"
+              min="1"
+              max="9999"
+              placeholder="Number of employees"
+              inputmode="numeric"
+              disabled
+            />
+          </label>
+
+          <label>
+            How often does this come up? (optional)
+            <span class="select">
+              <select name="frequency" id="frequency">
+                <option value="">Not sure yet</option>
+                <option>Every day</option>
+                <option>Every week</option>
+                <option>Occasionally</option>
+                <option>One-time project</option>
+              </select>
+              <svg
+                class="ico i-down"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </span>
+          </label>
+
+          <div class="form-field">
+            <label for="cf-message">
+              Message <span class="optional-mark">(optional)</span>
+            </label>
+            <textarea
+              id="cf-message"
+              name="message"
+              rows="4"
+              maxlength="2000"
+              placeholder="Please leave out all patient information."
+            ></textarea>
+          </div>
+          <input
+            type="text"
+            name="fax"
+            hidden
+            tabindex="-1"
+            autocomplete="off"
+            aria-hidden="true"
+            style="display:none"
+          />
+
+          <button type="submit" id="cf-submit" class="btn primary">
+            Send my request
+          </button>
+
+          <div id="cf-status" role="status" aria-live="polite" tabindex="-1"></div>
+
+          <div id="cf-recovery" hidden>
+            <a href="mailto:hello@mybcat.com">Email us instead</a> or use the booking link above.
+          </div>
+
+          <p class="form-legal">
+            By submitting, you agree to our <a href="/privacy-policy/">Privacy Policy</a>. We use your details
+            to respond to your request.
+          </p>
+        </form>
       </div>
-    </section>
-  </div>
-</PageLayout>
 
+      <div id="post-submit-state" aria-live="polite" hidden>
+        <h2>We received your request.</h2>
+
+        <p>Choose a time below. Your call is booked when Google confirms the appointment.</p>
+        <iframe id="meetings-iframe" title="Schedule a Discovery Call with MyBCAT"></iframe>
+
+        <p id="meetings-fallback" hidden>
+          <a id="meetings-fallback-link" href="/book/discovery?src=contact" target="_blank" rel="noopener">
+            Open the calendar separately
+          </a>
+        </p>
+      </div>
+    </div>
+  </section>
+</Studio>
 <style>
-  .contact-page {
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 0 24px 80px;
-  }
-
-  .contact-grid {
-    display: grid;
-    grid-template-columns: 1.5fr 1fr;
-    gap: 32px;
-    margin-bottom: 60px;
-    align-items: start;
-  }
-
-  .form-section {
-    min-height: 500px;
-  }
-
-  /* Enterprise Qualifier */
-  .enterprise-qualifier {
-    background: linear-gradient(135deg, var(--navy-900) 0%, #1a3a3d 100%);
-    border-radius: 16px 16px 0 0;
-    padding: 20px 24px;
-    margin-bottom: 0;
-  }
-
-  .qualifier-label {
-    font-size: 12px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: rgba(255, 255, 255, 0.6);
-    margin-bottom: 12px;
-  }
-
-  .qualifier-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .qualifier-tag {
-    display: inline-block;
-    padding: 6px 14px;
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 999px;
-    font-size: 13px;
-    font-weight: 500;
-    color: rgba(255, 255, 255, 0.85);
-  }
-
-  .qualifier-tag.highlight {
-    background: var(--oceanic-teal);
-    border-color: var(--oceanic-teal);
-    color: white;
-  }
-
-  .enterprise-qualifier + :global(.form-card) {
-    border-radius: 0 0 16px 16px;
-  }
-
-  :global(.form-card) {
-    height: 100%;
-    padding: 40px;
-  }
-
-  :global(.form-card) h2 {
-    font-size: 1.5rem;
-    font-weight: 700;
-    color: var(--navy-900);
-    margin-bottom: 12px;
-    text-align: center;
-  }
-
-  .form-description {
-    font-size: 1rem;
-    color: var(--text-secondary);
-    line-height: 1.6;
-    margin-bottom: 24px;
-    max-width: 400px;
-    margin-left: auto;
-    margin-right: auto;
-    text-align: center;
-  }
-
-  .direct-book-cta {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    padding: 14px 24px;
-    background: var(--oceanic-teal);
-    color: white;
-    border-radius: 8px;
-    font-size: 16px;
-    font-weight: 600;
-    text-decoration: none;
-    transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
-    box-sizing: border-box;
-    margin-bottom: 12px;
-  }
-
-  .direct-book-cta:hover {
-    background: var(--navy-900);
-    transform: translateY(-2px);
-    box-shadow: 0 4px 20px rgba(211, 175, 94, 0.5);
-  }
-
-  .or-send-note {
-    font-size: 0.95rem;
-    color: var(--text-secondary);
-    text-align: center;
-    margin: 0 0 8px;
-  }
-
-  .hubspot-form-wrapper {
-    margin-top: 24px;
-  }
-
-  /* Native contact form */
-  #contact-form {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
-
-  .form-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
-  }
-
-  .form-field {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .form-field label {
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--navy-900);
-  }
-
-  .required-mark {
-    color: var(--oceanic-teal);
-  }
-
-  .optional-mark {
-    font-weight: 400;
-    color: var(--text-muted);
-  }
-
-  #contact-form input[type="text"],
-  #contact-form input[type="email"],
-  #contact-form input[type="tel"],
-  #contact-form select,
-  #contact-form textarea {
-    width: 100%;
-    padding: 12px 16px;
-    border: 1px solid var(--glass-border);
-    border-radius: 8px;
-    font-size: 15px;
-    color: var(--navy-900);
-    background: white;
-    transition: border-color 0.2s, box-shadow 0.2s;
-    box-sizing: border-box;
-    appearance: none;
-    -webkit-appearance: none;
-    font-family: inherit;
-  }
-
-  #contact-form select {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23006064' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 14px center;
-    padding-right: 36px;
-  }
-
-  #contact-form input:focus,
-  #contact-form select:focus {
-    outline: none;
-    border-color: var(--oceanic-teal);
-    box-shadow: 0 0 0 3px rgba(0, 96, 100, 0.1);
-  }
-
-  #contact-form input.invalid,
-  #contact-form select.invalid {
-    border-color: #dc3545;
-  }
-
-  .field-error {
-    font-size: 13px;
-    color: #dc3545;
-    display: none;
-  }
-
-  .field-error.visible {
-    display: block;
-  }
-
-  #cf-submit {
-    width: 100%;
-    padding: 14px 24px;
-    background: var(--oceanic-teal);
-    color: white;
-    border: none;
-    border-radius: 8px;
-    font-size: 16px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
-    margin-top: 8px;
-    font-family: inherit;
-  }
-
-  #cf-submit:hover:not(:disabled) {
-    background: var(--navy-900);
-    transform: translateY(-2px);
-    box-shadow: 0 4px 20px rgba(211, 175, 94, 0.5);
-  }
-
-  .form-legal {
-    font-size: 12px;
-    color: var(--text-muted);
-    line-height: 1.5;
-    text-align: center;
-    margin: 0;
-  }
-
-  .form-legal a {
-    color: var(--oceanic-teal);
-    text-decoration: none;
-  }
-
-  .form-legal a:hover {
-    text-decoration: underline;
-  }
-
-  .contact-sidebar {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-  }
-
-  :global(.info-card) {
-    padding: 24px;
-  }
-
-  :global(.info-card) h3 {
-    font-size: 1.1rem;
-    font-weight: 700;
-    color: var(--navy-900);
-    margin-bottom: 16px;
-  }
-
-  .expect-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-  }
-
-  .expect-list li {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 8px 0;
-    font-size: 15px;
-    color: var(--text-secondary);
-  }
-
-  .check {
-    color: var(--oceanic-teal);
-    font-weight: 600;
-    font-size: 14px;
-  }
-
-  .step-number {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 24px;
-    height: 24px;
-    background: var(--oceanic-teal);
-    color: white;
-    border-radius: 50%;
-    font-size: 12px;
-    font-weight: 700;
-    flex-shrink: 0;
-  }
-
-  .contact-method {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .method-icon {
-    width: 40px;
-    height: 40px;
-    background: var(--glass-teal);
-    border-radius: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--oceanic-teal);
-  }
-
-  .method-details {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .method-label {
-    font-size: 12px;
-    color: var(--text-muted);
-    font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-  }
-
-  .method-details a,
-  .method-details span:not(.method-label) {
-    font-size: 15px;
-    color: var(--navy-900);
-    font-weight: 500;
-  }
-
-  .method-details a {
-    text-decoration: none;
-    transition: color 0.2s;
-  }
-
-  .method-details a:hover {
-    color: var(--oceanic-teal);
-  }
-
-  /* Trust badges */
-  .trust-badges {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .trust-badge {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 14px;
-    color: var(--navy-900);
-    font-weight: 500;
-  }
-
-  .trust-badge svg {
-    color: var(--oceanic-teal);
-    flex-shrink: 0;
-  }
-
-  /* Enterprise Questions Card */
-  .enterprise-questions-card {
-    background: linear-gradient(135deg, var(--cream-200) 0%, rgba(255, 253, 245, 0.8) 100%);
-    border: 1px solid var(--copper-500);
-  }
-
-  .prep-text {
-    font-size: 14px;
-    color: var(--text-secondary);
-    margin-bottom: 12px;
-  }
-
-  .prep-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-  }
-
-  .prep-list li {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    font-size: 13px;
-    color: var(--text-secondary);
-    padding: 8px 0;
-    border-bottom: 1px solid var(--glass-border);
-  }
-
-  .prep-list li:last-child {
-    border-bottom: none;
-  }
-
-  .prep-list svg {
-    color: var(--copper-500);
-    flex-shrink: 0;
-    margin-top: 2px;
-  }
-
-  /* Not Ready Card */
-  .not-ready-card {
-    background: linear-gradient(135deg, rgba(0, 96, 100, 0.05) 0%, rgba(0, 96, 100, 0.02) 100%);
-    border: 1px dashed var(--oceanic-teal);
-  }
-
-  .not-ready-text {
-    font-size: 14px;
-    color: var(--text-secondary);
-    line-height: 1.5;
-    margin-bottom: 16px;
-  }
-
-  .alt-cta {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    width: 100%;
-    padding: 12px 16px;
-    background: var(--oceanic-teal);
-    color: white;
-    border-radius: 8px;
-    text-decoration: none;
-    font-size: 14px;
-    font-weight: 600;
-    transition: all 0.2s;
-    margin-bottom: 12px;
-  }
-
-  .alt-cta:hover {
-    background: var(--navy-900);
-  }
-
-  .alt-options {
-    display: flex;
-    gap: 12px;
-    justify-content: center;
-  }
-
-  .alt-link {
-    font-size: 13px;
-    color: var(--text-muted);
-    text-decoration: none;
-    transition: color 0.2s;
-  }
-
-  .alt-link:hover {
-    color: var(--oceanic-teal);
-  }
-
-  .faq-quick {
-    background: var(--spatial-glass);
-    border: 1px solid var(--glass-border);
-    border-radius: 20px;
-    padding: 40px;
-  }
-
-  .faq-quick h2 {
-    font-size: 1.25rem;
-    font-weight: 700;
-    color: var(--navy-900);
-    margin-bottom: 24px;
-    text-align: center;
-  }
-
-  .faq-links {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
-  }
-
-  .faq-link {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 16px 20px;
-    background: white;
-    border: 1px solid var(--glass-border);
-    border-radius: 12px;
-    text-decoration: none;
-    transition: all 0.2s;
-  }
-
-  .faq-link:hover {
-    border-color: var(--oceanic-teal);
-    transform: translateX(4px);
-  }
-
-  .faq-question {
-    font-size: 15px;
-    font-weight: 500;
-    color: var(--navy-900);
-  }
-
-  .faq-arrow {
-    color: var(--oceanic-teal);
-    font-weight: 600;
-    transition: transform 0.2s;
-  }
-
-  .faq-link:hover .faq-arrow {
-    transform: translateX(4px);
-  }
-
-  /* Post-submit state — hidden until form submits */
-  #post-submit-state[hidden] {
-    display: none;
-  }
-
-  /* Header row */
-  .ps-header {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    padding: 8px 0 20px;
-  }
-
-  .ps-check {
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 48px;
-    height: 48px;
-    background: var(--oceanic-teal);
-    color: white;
-    border-radius: 50%;
-  }
-
-  .ps-title {
-    font-size: 1.5rem;
-    font-weight: 800;
-    color: var(--navy-900);
-    margin: 0 0 2px;
-    line-height: 1.2;
-  }
-
-  .ps-subtitle {
-    font-size: 0.9rem;
-    color: var(--text-secondary);
-    margin: 0;
-  }
-
-  /* Steps */
-  .ps-steps {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    margin-bottom: 24px;
-  }
-
-  .ps-step {
-    display: flex;
-    align-items: flex-start;
-    gap: 14px;
-    padding: 14px 16px;
-    background: var(--spatial-glass, #f8fafa);
-    border: 1px solid var(--glass-border);
-    border-radius: 12px;
-  }
-
-  .ps-step-icon {
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 38px;
-    height: 38px;
-    border-radius: 10px;
-    margin-top: 1px;
-  }
-
-  .ps-step-icon--email {
-    background: rgba(0, 96, 100, 0.1);
-    color: var(--oceanic-teal);
-  }
-
-  .ps-step-icon--cal {
-    background: rgba(211, 175, 94, 0.15);
-    color: var(--copper-500, #b8860b);
-  }
-
-  .ps-step-body {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-  }
-
-  .ps-step-body strong {
-    font-size: 0.95rem;
-    font-weight: 700;
-    color: var(--navy-900);
-  }
-
-  .ps-step-body span {
-    font-size: 0.875rem;
-    color: var(--text-secondary);
-    line-height: 1.5;
-  }
-
-  /* Calendar label */
-  .ps-calendar-header {
-    margin-bottom: 12px;
-  }
-
-  .ps-cal-label {
-    font-size: 0.8rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--oceanic-teal);
-  }
-
-  /* HubSpot meetings iframe */
-  .meetings-wrapper {
-    margin-top: 8px;
-  }
-
   #meetings-iframe {
     width: 100%;
-    min-height: 700px;
-    border: none;
-    border-radius: 12px;
-    display: block;
+    height: 640px;
+    border: 0;
   }
-
-  /* Iframe load fallback */
-  #meetings-fallback {
-    text-align: center;
-    padding: 24px;
-    background: var(--glass-teal);
-    border-radius: 12px;
-    margin-top: 12px;
-  }
-
-  #meetings-fallback p {
-    margin: 0;
-    font-size: 15px;
-    color: var(--text-secondary);
-  }
-
-  #meetings-fallback a {
-    color: var(--oceanic-teal);
+  .field-error,
+  #cf-status {
+    color: #932817;
     font-weight: 600;
-    text-decoration: none;
   }
-
-  #meetings-fallback a:hover {
-    text-decoration: underline;
+  .form-field {
+    display: grid;
+    gap: 0.4rem;
   }
-
-  @media (max-width: 900px) {
-    .contact-grid {
-      grid-template-columns: 1fr;
-    }
-
-    .faq-links {
-      grid-template-columns: 1fr;
-    }
-
-    #meetings-iframe {
-      min-height: 800px;
-    }
-
-    .form-row {
-      grid-template-columns: 1fr;
-    }
+  .form-field input,
+  .form-field textarea,
+  .form-field select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #9aafab;
+    background: white;
+    color: #102e38;
+    font: inherit;
+    border-radius: 8px;
+  }
+  #contact-form {
+    display: grid;
+    gap: 14px;
+  }
+  #contact-form [hidden] {
+    display: none;
+  }
+  .form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+    gap: 14px;
+  }
+  .form-legal {
+    font-size: 0.85rem;
   }
 </style>
-
 <!-- Only a verified CRM receipt advances this form. -->
 <script is:inline>
-(function () {
-  const MEETINGS_URL = 'https://calendar.google.com/calendar/appointments/schedules/AcZssZ21kmAUBj4aZSq7DYPJ4jkhMAVh400vqdkedNXshigCOXwWVU87EvvK4as9dXOlAqZYOruIhLog';
-  const MEETINGS_FALLBACK_URL = '/book/discovery?src=contact';
-  function capture(name,properties) {
-    try {
-      if (leadSource() && window.posthog) window.posthog.capture(name, properties);
-    } catch { /* analytics cannot block contact */ }
-  }
-
-  // First-party lead source (src/utils/attribution.mjs). It loads after this
-  // script runs, so read it at call time. Missing (no tracking, or Global Privacy
-  // Control / Do Not Track) or failing, the form must still submit exactly as before.
-  // This script runs in the browser.
-  function leadSource() {
-    try {
-      const api = window.MyBCATLeadSource;
-      return api ? { api: api, flat: api.flat(), utm: api.utm() } : null;
-    } catch {
-      return null;
+  (function () {
+    const MEETINGS_URL =
+      'https://calendar.google.com/calendar/appointments/schedules/AcZssZ21kmAUBj4aZSq7DYPJ4jkhMAVh400vqdkedNXshigCOXwWVU87EvvK4as9dXOlAqZYOruIhLog';
+    const MEETINGS_FALLBACK_URL = '/book/discovery?src=contact';
+    function capture(name, properties) {
+      try {
+        if (leadSource() && window.posthog) window.posthog.capture(name, properties);
+      } catch {
+        /* analytics cannot block contact */
+      }
     }
-  }
 
-  // The cross-origin iframe is never evidence of a booking. No patient calendar access.
-  function confirmAppointment(ticket,lead) {
-    if(!ticket||!lead)return;
-    let checks=0;
-    const watch=async()=>{
-      if(++checks>20||!leadSource())return;
-      if(document.visibilityState==='visible'){
-        try {
-          const reply=await fetch('/api/book/status',{method:'POST',headers:{'Content-Type':'application/json'},
-            body:JSON.stringify({ticket}),cache:'no-store',redirect:'error'});
-          if(reply.status===403)return;
-          const body=await reply.json();
-          if(reply.ok&&body.confirmed===true&&/^[a-f0-9]{64}$/.test(body.receipt)){
-            const key='mybcat_confirmed_'+body.receipt;
-            try { if(sessionStorage.getItem(key))return; sessionStorage.setItem(key,'1'); }catch { /* Storage or analytics may be unavailable. */ }
-            const props=Object.assign({source:'contact_page'},lead.flat);
-            try { lead.api.push('mybcat_booking_confirmed',props); }catch { /* Storage or analytics may be unavailable. */ }
-            capture('discovery_call_scheduled',props);
-            return;
+    // First-party lead source (src/utils/attribution.mjs). It loads after this
+    // script runs, so read it at call time. Missing (no tracking, or Global Privacy
+    // Control / Do Not Track) or failing, the form must still submit exactly as before.
+    // This script runs in the browser.
+    function leadSource() {
+      try {
+        const api = window.MyBCATLeadSource;
+        return api ? { api: api, flat: api.flat(), utm: api.utm() } : null;
+      } catch {
+        return null;
+      }
+    }
+
+    // The cross-origin iframe is never evidence of a booking. No patient calendar access.
+    function confirmAppointment(ticket, lead) {
+      if (!ticket || !lead) return;
+      let checks = 0;
+      const watch = async () => {
+        if (++checks > 20 || !leadSource()) return;
+        if (document.visibilityState === 'visible') {
+          try {
+            const reply = await fetch('/api/book/status', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ ticket }),
+              cache: 'no-store',
+              redirect: 'error',
+            });
+            if (reply.status === 403) return;
+            const body = await reply.json();
+            if (reply.ok && body.confirmed === true && /^[a-f0-9]{64}$/.test(body.receipt)) {
+              const key = 'mybcat_confirmed_' + body.receipt;
+              try {
+                if (sessionStorage.getItem(key)) return;
+                sessionStorage.setItem(key, '1');
+              } catch {
+                /* Storage or analytics may be unavailable. */
+              }
+              const props = Object.assign({ source: 'contact_page' }, lead.flat);
+              try {
+                lead.api.push('mybcat_booking_confirmed', props);
+              } catch {
+                /* Storage or analytics may be unavailable. */
+              }
+              capture('discovery_call_scheduled', props);
+              return;
+            }
+          } catch {
+            /* a calendar timeout never changes the inquiry receipt */
           }
-        }catch{ /* a calendar timeout never changes the inquiry receipt */ }
-      }
-      setTimeout(watch,30000);
-    };
-    setTimeout(watch,30000);
-  }
-  function showPostSubmitState() {
-    const formContent = document.getElementById('form-content');
-    const postSubmit = document.getElementById('post-submit-state');
-    const iframe = document.getElementById('meetings-iframe');
-    const fallbackLink = document.getElementById('meetings-fallback-link');
-    if (!formContent || !postSubmit || !iframe || !fallbackLink) return;
-
-    iframe.src = MEETINGS_URL;
-    fallbackLink.href = MEETINGS_FALLBACK_URL;
-
-    formContent.hidden = true;
-    postSubmit.hidden = false;
-    const fallback = document.getElementById('meetings-fallback');
-    if (fallback) fallback.hidden = false;
-
-    // Scroll to top of the card so the header and calendar are both visible
-    postSubmit.scrollIntoView({ behavior: 'smooth', block: 'start' });
-
-    const lead = leadSource();
-    capture('calendar_opened', Object.assign({source:'contact_page'},lead ? lead.flat : {}));
-    // dataLayer: the calendar is shown, so this is a booking start for this lead
-    try {
-      if (lead) lead.api.trackBookingStart({ placement: 'contact_form', trigger: 'calendar_embed', posthog: false });
-    } catch { /* tracking must never block the booking step */ }
-  }
-
-  const sp = new URLSearchParams(location.search);
-  const interest = document.getElementById('cf-interest');
-  if (Array.from(interest.options).some(o=>o.value===sp.get('interest'))) interest.value=sp.get('interest');
-  const form = document.getElementById('contact-form');
-  if (!form) return;
-  const submit = document.getElementById('cf-submit');
-  const status = document.getElementById('cf-status');
-  const fallback = document.getElementById('cf-recovery');
-  let pending=false, saved=false, attempt=null;
-  form.addEventListener('focusin',function(){
-    capture('contact_form_started',{source:'contact_page'});
-  },{once:true});
-  form.addEventListener('submit', async function(e){
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    if (pending||saved) return;
-    // Clear errors
-    form.querySelectorAll('.invalid').forEach(function (el) { el.classList.remove('invalid'); });
-    form.querySelectorAll('.field-error').forEach(function (el) { el.textContent = ''; el.classList.remove('visible'); });
-
-    // Validate
-    let valid = true;
-    [
-      { id: 'cf-firstname', errId: 'err-firstname', msg: 'First name is required.' },
-      { id: 'cf-lastname',  errId: 'err-lastname',  msg: 'Last name is required.' },
-      { id: 'cf-email',     errId: 'err-email',     msg: 'A valid email address is required.' },
-      { id: 'cf-phone',     errId: 'err-phone',     msg: 'A mobile number is required.' }
-    ].forEach(function (f) {
-      const el = document.getElementById(f.id);
-      if (!el) return;
-      const val = el.value.trim();
-      const phoneDigits = f.id === 'cf-phone' ? val.replace(/\D/g, '') : '';
-      const bad = !val
-        || (el.type === 'email' && !/[^\s@]+@[^\s@]+\.[^\s@]+/.test(val))
-        || (f.id === 'cf-phone' && (phoneDigits.length < 10 || phoneDigits.length > 15));
-      if (bad) {
-        valid = false;
-        el.classList.add('invalid');
-        const err = document.getElementById(f.errId);
-        if (err) { err.textContent = f.msg; err.classList.add('visible'); }
-      }
-    });
-    if (!valid) return;
-
-    const fields=Object.fromEntries(new FormData(form));
-    const fax=fields.fax;
-    delete fields.fax;
-    const lead=leadSource();
-    const workflow=sp.get('workflow');
-    const ep=sp.get('episode');
-    const signature=JSON.stringify([fields,workflow]);
-    pending=true;
-    let bookingTicket;
-    const controls=Array.from(form.elements).filter(el=>!el.disabled);
-    controls.forEach(el=>el.disabled=true);
-    status.textContent='Sending your request…';
-    fallback.hidden=true;
-    const controller=new AbortController();
-    const timer=setTimeout(()=>controller.abort(),12000);
-    try {
-      if(!attempt || attempt.signature!==signature){
-        attempt={signature,payload:{
-          requestKey:crypto.randomUUID(),fax,fields,interest:fields.interest,workflow,
-          episode:lead && ep && /^\d{1,5}$/.test(ep)?Number(ep):null,
-          source:lead ? lead.api.get() : null
-        }};
-      }
-      const r=await fetch('/api/forms/contact',{method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify(attempt.payload),signal:controller.signal,redirect:'error'});
-      const result=await r.json();
-      if(!r.ok||result.status!=='saved'||result.requestKey!==attempt.payload.requestKey||
-          typeof result.receipt!=='string'||!result.receipt.trim()) throw Error('unconfirmed');
-      bookingTicket=result.ticket;
-      saved=true;
-    } catch {
-      controls.forEach(el=>el.disabled=false);
-      status.textContent='We couldn’t confirm delivery. Your details are still here. Please retry or contact us directly.';
-      submit.textContent='Try again';
-      fallback.hidden=false;
-      status.focus();
-      capture('contact_form_unconfirmed',{source:'contact_page'});
-      return;
-    } finally {
-      clearTimeout(timer);
-      pending=false;
+        }
+        setTimeout(watch, 30000);
+      };
+      setTimeout(watch, 30000);
     }
-    status.textContent='We received your request.';
-    const details=Object.assign({form_id:'contact',source:'contact_page',
-      number_of_locations:fields.number_of_locations || 'not_selected',
-      interest:fields.interest,utm_source:lead && lead.utm.utm_source},lead ? lead.flat : {});
-    capture('contact_form_submitted',details);
-    try { if(lead) lead.api.push('mybcat_contact_form_submitted',details); } catch { /* Storage or analytics may be unavailable. */ }
-    showPostSubmitState();
-    confirmAppointment(bookingTicket,lead);
-  },true);
-})();
+    function showPostSubmitState() {
+      const formContent = document.getElementById('form-content');
+      const postSubmit = document.getElementById('post-submit-state');
+      const iframe = document.getElementById('meetings-iframe');
+      const fallbackLink = document.getElementById('meetings-fallback-link');
+      if (!formContent || !postSubmit || !iframe || !fallbackLink) return;
+
+      iframe.src = MEETINGS_URL;
+      fallbackLink.href = MEETINGS_FALLBACK_URL;
+
+      formContent.hidden = true;
+      postSubmit.hidden = false;
+      const fallback = document.getElementById('meetings-fallback');
+      if (fallback) fallback.hidden = false;
+
+      // Scroll to top of the card so the header and calendar are both visible
+      postSubmit.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+      const lead = leadSource();
+      capture('calendar_opened', Object.assign({ source: 'contact_page' }, lead ? lead.flat : {}));
+      // dataLayer: the calendar is shown, so this is a booking start for this lead
+      try {
+        if (lead)
+          lead.api.trackBookingStart({
+            placement: 'contact_form',
+            trigger: 'calendar_embed',
+            posthog: false,
+          });
+      } catch {
+        /* tracking must never block the booking step */
+      }
+    }
+
+    const sp = new URLSearchParams(location.search);
+    const interest = document.getElementById('cf-interest');
+    if (Array.from(interest.options).some((o) => o.value === sp.get('interest')))
+      interest.value = sp.get('interest');
+    const form = document.getElementById('contact-form');
+    if (!form) return;
+    const submit = document.getElementById('cf-submit');
+    const status = document.getElementById('cf-status');
+    const fallback = document.getElementById('cf-recovery');
+    let pending = false,
+      saved = false,
+      attempt = null;
+    form.addEventListener(
+      'focusin',
+      function () {
+        capture('contact_form_started', { source: 'contact_page' });
+      },
+      { once: true },
+    );
+    form.addEventListener(
+      'submit',
+      async function (e) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (pending || saved) return;
+        // Clear errors
+        form.querySelectorAll('.invalid').forEach(function (el) {
+          el.classList.remove('invalid');
+        });
+        form.querySelectorAll('.field-error').forEach(function (el) {
+          el.textContent = '';
+          el.classList.remove('visible');
+        });
+
+        // Validate
+        let valid = true;
+        [
+          { id: 'cf-firstname', errId: 'err-firstname', msg: 'First name is required.' },
+          { id: 'cf-lastname', errId: 'err-lastname', msg: 'Last name is required.' },
+          { id: 'cf-email', errId: 'err-email', msg: 'A valid email address is required.' },
+          { id: 'cf-phone', errId: 'err-phone', msg: 'A mobile number is required.' },
+        ].forEach(function (f) {
+          const el = document.getElementById(f.id);
+          if (!el) return;
+          const val = el.value.trim();
+          const phoneDigits = f.id === 'cf-phone' ? val.replace(/\D/g, '') : '';
+          const bad =
+            !val ||
+            (el.type === 'email' && !/[^\s@]+@[^\s@]+\.[^\s@]+/.test(val)) ||
+            (f.id === 'cf-phone' && (phoneDigits.length < 10 || phoneDigits.length > 15));
+          if (bad) {
+            valid = false;
+            el.classList.add('invalid');
+            const err = document.getElementById(f.errId);
+            if (err) {
+              err.textContent = f.msg;
+              err.classList.add('visible');
+            }
+          }
+        });
+        if (!valid || !form.reportValidity()) return;
+
+        const fields = Object.fromEntries(new FormData(form));
+        const fax = fields.fax;
+        delete fields.fax;
+        const lead = leadSource();
+        const workflow = document.getElementById('workflowField').hidden
+          ? null
+          : document.getElementById('workflow').value;
+        const ep = sp.get('episode');
+        const signature = JSON.stringify([fields, workflow]);
+        pending = true;
+        let bookingTicket;
+        const controls = Array.from(form.elements).filter((el) => !el.disabled);
+        controls.forEach((el) => (el.disabled = true));
+        status.textContent = 'Sending your request…';
+        fallback.hidden = true;
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 12000);
+        try {
+          if (!attempt || attempt.signature !== signature) {
+            attempt = {
+              signature,
+              payload: {
+                requestKey: crypto.randomUUID(),
+                fax,
+                fields,
+                interest: fields.interest,
+                workflow,
+                episode: lead && ep && /^\d{1,5}$/.test(ep) ? Number(ep) : null,
+                source: lead ? lead.api.get() : null,
+              },
+            };
+          }
+          const r = await fetch('/api/forms/contact', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(attempt.payload),
+            signal: controller.signal,
+            redirect: 'error',
+          });
+          const result = await r.json();
+          if (
+            !r.ok ||
+            result.status !== 'saved' ||
+            result.requestKey !== attempt.payload.requestKey ||
+            typeof result.receipt !== 'string' ||
+            !result.receipt.trim()
+          )
+            throw Error('unconfirmed');
+          bookingTicket = result.ticket;
+          saved = true;
+        } catch {
+          controls.forEach((el) => (el.disabled = false));
+          status.textContent =
+            'We couldn’t confirm delivery. Your details are still here. Please retry or contact us directly.';
+          submit.textContent = 'Try again';
+          fallback.hidden = false;
+          status.focus();
+          capture('contact_form_unconfirmed', { source: 'contact_page' });
+          return;
+        } finally {
+          clearTimeout(timer);
+          pending = false;
+        }
+        status.textContent = 'We received your request.';
+        const details = Object.assign(
+          {
+            form_id: 'contact',
+            source: 'contact_page',
+            number_of_locations: fields.number_of_locations || 'not_selected',
+            interest: fields.interest,
+            utm_source: lead && lead.utm.utm_source,
+          },
+          lead ? lead.flat : {},
+        );
+        capture('contact_form_submitted', details);
+        try {
+          if (lead) lead.api.push('mybcat_contact_form_submitted', details);
+        } catch {
+          /* Storage or analytics may be unavailable. */
+        }
+        showPostSubmitState();
+        confirmAppointment(bookingTicket, lead);
+      },
+      true,
+    );
+  })();
 </script>

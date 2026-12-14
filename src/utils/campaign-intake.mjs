@@ -1,21 +1,38 @@
 import { campaigns } from './campaigns.mjs';
 import { parseInquiry } from './contact-intake.mjs';
 
-const metrics = ['monthly_call_volume','missed_call_rate','avg_appointment_value','conversion_rate',
-  'monthly_lost_revenue','annual_lost_revenue','monthly_recovery','annual_recovery',
-  'monthly_conversion_gain','missed_calls_per_month','lost_patients_per_month'];
+const metrics = [
+  'monthly_call_volume',
+  'missed_call_rate',
+  'avg_appointment_value',
+  'conversion_rate',
+  'monthly_lost_revenue',
+  'annual_lost_revenue',
+  'monthly_recovery',
+  'annual_recovery',
+  'monthly_conversion_gain',
+  'missed_calls_per_month',
+  'lost_patients_per_month',
+];
 
 export function parseCampaign(raw) {
   if (typeof raw.campaign !== 'string' || !Object.hasOwn(campaigns, raw.campaign)) return null;
   const route = campaigns[raw.campaign];
   const fields = raw.fields;
   if (!fields || typeof fields !== 'object') return null;
-  const {firstname, lastname, email, mobilephone, website, message, number_of_locations} = fields;
+  const { firstname, lastname, email, mobilephone, website, message, number_of_locations } = fields;
   const input = parseInquiry({
-    requestKey: raw.requestKey, fax: raw.fax, source: raw.source,
-    fields: { firstname, lastname, email, mobilephone,
-      ...(route.promo && {website, message, number_of_locations}),
-      ...(raw.campaign === 'roi-calculator' && {practice: fields.company, number_of_locations}) }
+    requestKey: raw.requestKey,
+    fax: raw.fax,
+    source: raw.source,
+    fields: {
+      firstname,
+      lastname,
+      email,
+      mobilephone,
+      ...(route.promo && { website, message, number_of_locations }),
+      ...(raw.campaign === 'roi-calculator' && { practice: fields.company, number_of_locations }),
+    },
   });
   if (!input?.contact.lastname || !input.contact.mobilephone) return null;
   const contact = input.contact;
@@ -23,12 +40,19 @@ export function parseCampaign(raw) {
     contact.promo_code = route.promo;
     contact.requested_meeting = 'Discovery';
     const utm = fields.utm_source;
-    contact.utm_source = route.source === 'idoc' && /^[a-z0-9_-]{1,64}$/i.test(utm || '') ? utm : route.source;
+    contact.utm_source =
+      route.source === 'idoc' && /^[a-z0-9_-]{1,64}$/i.test(utm || '') ? utm : route.source;
   } else if (route.variant) {
     contact.requested_meeting = 'IDOC kit';
     contact.variant = route.variant;
   } else {
-    if (!contact.practice || !['general','optometry','dental','veterinary','medspa','dermatology','urgent-care'].includes(fields.roi_calc_industry)) return null;
+    if (
+      !contact.practice ||
+      !['general', 'optometry', 'dental', 'veterinary', 'medspa', 'dermatology', 'urgent-care'].includes(
+        fields.roi_calc_industry,
+      )
+    )
+      return null;
     contact.company = contact.practice;
     delete contact.practice;
     contact.roi_calc_industry = fields.roi_calc_industry;
@@ -46,20 +70,49 @@ export function parseCampaign(raw) {
 
 // Enable only for a bridge which durably deduplicates requestKey and returns a receipt.
 export async function forwardCampaign(input, env, fetcher) {
-  const {requestKey, contact, source} = input;
+  const { requestKey, contact, source } = input;
   const url = new URL(env.CAMPAIGN_BRIDGE_URL);
-  if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash ||
-      !env.CAMPAIGN_BRIDGE_TOKEN || (env.VERCEL_ENV === 'preview' &&
-      url.hostname === 'estate-form-bridge.mybcat-estate.workers.dev')) throw Error('configuration');
+  if (
+    url.protocol !== 'https:' ||
+    url.username ||
+    url.password ||
+    url.search ||
+    url.hash ||
+    !env.CAMPAIGN_BRIDGE_TOKEN ||
+    (env.VERCEL_ENV === 'preview' && url.hostname === 'estate-form-bridge.mybcat-estate.workers.dev')
+  )
+    throw Error('configuration');
   const response = await fetcher(url, {
-    method: 'POST', redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(8500),
-    headers: {'Content-Type':'application/json', 'X-Forms-Token':env.CAMPAIGN_BRIDGE_TOKEN, 'Idempotency-Key':requestKey},
-    body: JSON.stringify({requestKey, fields: Object.entries(contact).map(([name,value])=>({name,value})),
-      context: {source:contact.source, pageName:contact.campaign, pageUri:new URL(contact.page, env.CONTACT_TEST_ORIGIN || 'https://mybcat.com').href, ...source}})
+    method: 'POST',
+    redirect: 'error',
+    cache: 'no-store',
+    signal: AbortSignal.timeout(8500),
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Forms-Token': env.CAMPAIGN_BRIDGE_TOKEN,
+      'Idempotency-Key': requestKey,
+    },
+    body: JSON.stringify({
+      requestKey,
+      fields: Object.entries(contact).map(([name, value]) => ({ name, value })),
+      context: {
+        source: contact.source,
+        pageName: contact.campaign,
+        pageUri: new URL(contact.page, env.CONTACT_TEST_ORIGIN || 'https://mybcat.com').href,
+        ...source,
+      },
+    }),
   });
   if (!response.ok) throw Error('receiver');
   const body = await response.json();
-  if (body?.status !== 'saved' || body.requestKey !== requestKey || typeof body.receipt !== 'string' ||
-      !body.receipt.trim() || body.errors?.length || body.error) throw Error('unconfirmed');
-  return {status:'saved', requestKey, receipt:body.receipt};
+  if (
+    body?.status !== 'saved' ||
+    body.requestKey !== requestKey ||
+    typeof body.receipt !== 'string' ||
+    !body.receipt.trim() ||
+    body.errors?.length ||
+    body.error
+  )
+    throw Error('unconfirmed');
+  return { status: 'saved', requestKey, receipt: body.receipt };
 }
