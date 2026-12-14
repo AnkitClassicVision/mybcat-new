@@ -1,0 +1,312 @@
+/* global window */
+// Run manually. Read the protected URL from a private pipe, never a CLI argument.
+// Local mode replaces the writer only. Readback always uses Twenty MCP.
+import { chromium } from 'playwright';
+import { randomUUID } from 'node:crypto';
+import { setTimeout as pause } from 'node:timers/promises';
+import { createInterface } from 'node:readline';
+import { campaigns } from '../src/utils/campaigns.mjs';
+import { contactHandler } from '../api/forms/contact.mjs';
+import { localWorkspace } from './local-twenty.mjs';
+import { McpCheckError, twentyReader } from './twenty-mcp.mjs';
+
+const mode = process.argv[2];
+const local = mode === '--isolated';
+const probe = mode === '--probe';
+const runId = randomUUID().slice(0, 8);
+let stage = 'initialization';
+function check(ok, message) {
+  if (!ok) {
+    stage = message;
+    throw Error('check failed');
+  }
+}
+
+async function loginUrl() {
+  check(!process.stdin.isTTY, 'Supply protected URL on stdin');
+  const input = createInterface({ input: process.stdin, terminal: false });
+  const url = await new Promise((resolve) => {
+    input.once('line', resolve);
+    input.once('close', () => resolve(''));
+  });
+  input.close();
+  const parsed = new URL(url.trim());
+  check(
+    /^https:\/\/mybcat-[a-z0-9]{9}-mybcat\.vercel\.app$/.test(parsed.origin) &&
+      !parsed.username &&
+      !parsed.password &&
+      parsed.pathname === '/' &&
+      parsed.searchParams.has('_vercel_share'),
+    'Expected a protected MyBCAT preview',
+  );
+  return parsed;
+}
+
+async function connect() {
+  try {
+    return await twentyReader(local ? 'isolated' : 'internal');
+  } catch (e) {
+    stage = /^Twenty MCP initialize HTTP \d{3}$/.test(e.message) ? e.message : 'Twenty MCP unavailable';
+    if (!probe) throw e;
+    console.log(stage);
+    return null;
+  }
+}
+
+async function main() {
+  check(['--probe', '--isolated', '--connected'].includes(mode), 'Choose --probe, --isolated or --connected');
+  check(local || !process.argv.includes('--local-inbox'), 'Inbox requires isolated mode');
+  const link = await loginUrl();
+  const origin = link.origin;
+  const crm = local
+    ? await localWorkspace({
+        TWENTY_GRAPHQL_URL: 'https://crm.example.org/graphql',
+        VERCEL_ENV: 'preview',
+        CONTACT_TEST_ORIGIN: origin,
+        CONTACT_ID_SECRET: randomUUID(),
+        CONTACT_SINK: 'twenty',
+        CAMPAIGN_SINK: 'twenty',
+      })
+    : null;
+  const reader = await connect();
+  stage = 'Chromium setup';
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
+  try {
+    const ctx = await browser.newContext({ serviceWorkers: 'block' });
+    await ctx.route('**/*', (route) => {
+      const req = route.request(),
+        url = new URL(req.url());
+      if (
+        url.origin !== origin ||
+        url.pathname.startsWith('/_vercel') ||
+        !['document', 'script', 'stylesheet', 'fetch', 'xhr'].includes(req.resourceType())
+      )
+        return route.abort();
+      // Valid submissions must pass the narrower page.route handler below.
+      const emptyProbe =
+        req.method() === 'POST' &&
+        req.postData() === '{}' &&
+        ['/api/forms/contact', '/api/book/status'].includes(url.pathname);
+      if (!['GET', 'HEAD'].includes(req.method()) && !emptyProbe) return route.abort();
+      return route.continue();
+    });
+    stage = 'protected preview sign-in';
+    const login = await ctx.newPage();
+    const access = await login.goto(link.href, { waitUntil: 'domcontentloaded' });
+    check(
+      access?.status() === 200 && new URL(login.url()).origin === origin,
+      'Preview authentication failed',
+    );
+    const [intake, booking] = await login.evaluate(async () =>
+      Promise.all(
+        ['/api/forms/contact', '/api/book/status'].map(async (path) => {
+          const r = await fetch(path, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: '{}',
+            redirect: 'error',
+          });
+          const data = await r.json();
+          return { code: r.status, status: data.status, confirmed: data.confirmed };
+        }),
+      ),
+    );
+    console.log('Protected empty POSTs', intake.code, booking.code);
+    check(booking.confirmed === false, 'Invalid calendar ticket accepted');
+    if (probe) {
+      // No valid form writes. An empty body cannot authorize a CRM mutation.
+      check(
+        intake.code === 400 && intake.status === 'invalid',
+        'Preview rejected origin before form validation',
+      );
+      check(reader, 'Twenty reader unavailable');
+      console.log('Preflight only. No submission attempted.');
+      return;
+    }
+    if (!local) {
+      check(process.env.TWENTY_QA_MCP_BEARER, 'Authenticated reader required');
+      check(intake.code === 400 && intake.status === 'invalid', 'Configured staging origin required');
+      check(process.env.TWENTY_QA_PREVIEW_ORIGIN === origin, 'Configured isolated preview required');
+    }
+    console.log(
+      local ? 'Preview UI, isolated writer and MCP' : 'Connected preview and internal MCP',
+      'run',
+      runId,
+    );
+    // The sign-in hit the homepage. Start each synthetic visitor with only the access cookie.
+    await login.close();
+    await ctx.addInitScript(() => {
+      window.localStorage.clear();
+      window.sessionStorage.clear();
+    });
+    let next = 0;
+    for (const width of [390, 1366]) {
+      for (const campaign of [...Object.keys(campaigns), 'contact']) {
+        if (Date.now() < next) await pause(next - Date.now());
+        // Both the writer and the independent reads use the disposable workspace's API budget.
+        next = Date.now() + 22500;
+        stage = campaign + ' page';
+        const page = await ctx.newPage();
+        page.setDefaultTimeout(18000);
+        await page.setViewportSize({ width, height: 850 });
+        const email = 'synthetic-' + runId + '-' + campaign + '-' + width + '@example.org';
+        const path = campaigns[campaign]?.path || '/contact/';
+        if (!local) {
+          stage = campaign + ' pre-submit MCP check';
+          check((await reader(email, campaign)) === null, 'Test identity already exists');
+        }
+        let attempts = 0,
+          key,
+          receipt;
+        let failure;
+        await page.route(origin + '/api/forms/contact', async (route) => {
+          try {
+            const req = route.request(),
+              body = req.postDataJSON();
+            check(
+              req.method() === 'POST' &&
+                body.fields.email === email &&
+                (body.campaign ?? 'contact') === campaign,
+              'Unexpected request',
+            );
+            key ??= body.requestKey;
+            check(key && body.requestKey === key && ++attempts <= 2, 'Unexpected replay');
+            let result;
+            if (local) {
+              result = await contactHandler(crm.settings, crm.transport)(
+                {
+                  method: 'POST',
+                  body,
+                  headers: { host: link.host, origin, 'content-type': 'application/json' },
+                },
+                {
+                  setHeader() {},
+                  status(status) {
+                    return { json: (json) => ({ status, json }) };
+                  },
+                },
+              );
+            } else {
+              const saved = await route.fetch({ maxRedirects: 0, timeout: 11500 });
+              result = { status: saved.status(), json: await saved.json() };
+            }
+            const answer = result.json;
+            check(
+              result.status === 200 &&
+                answer.status === 'saved' &&
+                answer.requestKey === key &&
+                answer.receipt,
+              'Unconfirmed receipt',
+            );
+            receipt ??= answer.receipt;
+            check(receipt === answer.receipt, 'Changed receipt on replay');
+            if (attempts === 1) return route.abort(); // Lose the first response only after a confirmed save.
+            await route.fulfill(result);
+          } catch (e) {
+            failure = e;
+            await route.abort();
+          }
+        });
+        await page.goto(origin + path + '?utm_source=partner&utm_medium=email', {
+          waitUntil: 'domcontentloaded',
+        });
+        await page.waitForFunction(() => !!window.MyBCATLeadSource);
+        await page.mouse.click(2, 2);
+        await fillAndSubmit(
+          page,
+          campaign,
+          email,
+          async () => {
+            if (failure) throw failure;
+            check(attempts === 1, 'Expected a lost response');
+            stage = campaign + ' first MCP read';
+            const ids = await reader(email, campaign);
+            check(ids, 'No matching person');
+            if (crm) {
+              stage = campaign + ' GraphQL and inbox verification';
+              await crm.readBack(email, campaign);
+            }
+            return ids;
+          },
+          async (ids) => {
+            if (failure) throw failure;
+            check(attempts === 2, 'Expected a single retry');
+            stage = campaign + ' retry MCP read';
+            const again = await reader(email, campaign);
+            check(again && ids.every((id, i) => id && id === again[i]), 'Changed CRM links');
+            if (crm) {
+              stage = campaign + ' GraphQL and inbox verification';
+              await crm.readBack(email, campaign);
+            }
+          },
+        );
+        console.log(width, campaign, 'same receipt, person, note, task and one inquiry event');
+        await page.close();
+      }
+    }
+  } finally {
+    await browser.close();
+  }
+}
+
+async function fillAndSubmit(page, campaign, email, read, verify) {
+  const roi = campaign === 'roi-calculator',
+    kit = campaign.startsWith('idoc-');
+  if (roi) {
+    stage = 'ROI hydration';
+    await page.locator('.calculate-btn').scrollIntoViewIfNeeded();
+    await page.waitForSelector('astro-island:not([ssr]) .calculate-btn');
+    await page.click('.calculate-btn');
+    const estimate = await page.innerText('.results-section');
+    check(
+      ['$28,350', '$26,950', '$2,100'].every((value) => estimate.includes(value)),
+      'Unexpected ROI estimate',
+    );
+  }
+  stage = campaign + ' fields';
+  const form = page.locator(roi ? 'form:has(#workEmail)' : kit ? '#idoc-kit-form' : '#contact-form');
+  for (const [name, id, value] of [
+    ['firstname', 'firstName', 'Fixture'],
+    ['lastname', 'lastName', 'Synthetic'],
+    ['email', 'workEmail', email],
+    ['mobilephone', 'mobilePhone', '2025550101'],
+  ])
+    await form.locator(roi ? '#' + id : '[name=' + name + ']').fill(value);
+  if (roi) await form.locator('#companyName').fill('Example Practice');
+  const submit = () => form.locator('[type=submit]').evaluate((b) => b.click());
+  const leads = () =>
+    page.evaluate(
+      () =>
+        window.dataLayer.filter((x) =>
+          ['mybcat_contact_form_submitted', 'mybcat_roi_calculator_email_submitted'].includes(x.event),
+        ).length,
+    );
+  stage = campaign + ' lost response';
+  await submit();
+  await form.getByText(/couldn’t confirm/).waitFor();
+  check(
+    (await leads()) === 0 && !(await page.locator('iframe#meetings-iframe[src]').count()),
+    'Premature conversion',
+  );
+  const ids = await read();
+  stage = campaign + ' resubmission';
+  await submit();
+  await page.locator(roi ? 'p[role=status]' : kit ? '#idoc-kit-thanks' : '#post-submit-state').waitFor();
+  check((await leads()) === 1, 'Missing or duplicate conversion');
+  check(
+    await page.evaluate(
+      () =>
+        !/Fixture|Synthetic|2025550101|@example|Example Practice|mybcat_booking_confirmed|discovery_call_scheduled/i.test(
+          JSON.stringify(window.dataLayer),
+        ),
+    ),
+    'Unexpected data layer values',
+  );
+  await verify(ids);
+}
+
+main().catch((error) => {
+  const detail = error instanceof McpCheckError && error.message !== stage ? error.message : '';
+  console.error('Stopped at', stage, detail);
+  process.exitCode = 1;
+});
