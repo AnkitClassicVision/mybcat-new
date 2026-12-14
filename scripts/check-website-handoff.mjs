@@ -20,6 +20,9 @@ function walk(sub=''){
     assert.equal(count('name="mybcat-attribution"'),excluded?0:1,'attribution '+path);
     assert.equal(count('posthog.init'),excluded?0:1,'PostHog '+path);
     if(!excluded)tagged++;
+    if(path==='/contact/'||path==='/resources/podcast/'||/^\/resources\/podcast\/(episode-\d+|trailer)\/$/.test(path)){
+      assert.equal((html.match(/<h1[\s>]/g)||[]).length,1,'single visible heading '+path);
+    }
     if(path.startsWith('/resources/podcast/share/'))assert.ok(!sitemap.includes('mybcat.com'+path+'</loc>'));
     if(/^\/resources\/podcast\/(episode-\d+|trailer)\/$/.test(path)){
       assert.ok(sitemap.includes('mybcat.com'+path+'</loc>'),path);

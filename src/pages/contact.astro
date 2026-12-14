@@ -27,7 +27,7 @@ import { discoveryBookingHref } from '@data/navigation';
   <!-- Prefetch Google appointments so the post-submit calendar loads fast -->
   <link rel="dns-prefetch" href="https://calendar.google.com" slot="head" />
   <!-- Organization schema with PostalAddress for local search visibility -->
-  <script type="application/ld+json" set:html={serializeSchema(generateOrganizationSchema())} slot="head" />
+  <script is:inline type="application/ld+json" set:html={serializeSchema(generateOrganizationSchema())} slot="head" />
   <div class="contact-page">
     <div class="contact-grid">
       <!-- Contact Form -->
@@ -121,7 +121,7 @@ import { discoveryBookingHref } from '@data/navigation';
                 </div>
                 <input type="text" name="fax" hidden tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none" />
                 <button type="submit" id="cf-submit">Send my request</button>
-                <div id="cf-status" role="status" aria-live="polite" tabIndex="-1"></div>
+                <div id="cf-status" role="status" aria-live="polite" tabindex="-1"></div>
                 <div id="cf-recovery" hidden><a href="mailto:hello@mybcat.com">Email us instead</a> or use the booking link above.</div>
                 <p class="form-legal">By submitting, you agree to our <a href="/privacy-policy/">Privacy Policy</a>. We use your details to respond to your request.</p>
               </form>

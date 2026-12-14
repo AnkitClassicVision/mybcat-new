@@ -12,7 +12,7 @@ const page=episode(Astro.props.record,catalog);
   breadcrumbs={[{name:'Home',url:'/'},{name:'Resources',url:'/resources/'},{name:'Podcast',url:'/resources/podcast/'},{name:Astro.props.record.title}]}>
   <Fragment slot="head">
     <link rel="stylesheet" href="/css/podcast.css" />
-    <script type="application/ld+json" set:html={serializeSchema(page.metadata)} />
+    <script is:inline type="application/ld+json" set:html={serializeSchema(page.metadata)} />
   </Fragment>
   <Fragment set:html={page.body} />
   <script is:inline defer src="/js/podcast.js"></script>
