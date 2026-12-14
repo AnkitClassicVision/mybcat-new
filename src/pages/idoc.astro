@@ -1,4 +1,5 @@
 ---
+import { bookingHref } from '@utils/booking.mjs';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Card from '@/components/Card.astro';
 import Button from '@/components/Button.astro';
@@ -51,7 +52,7 @@ const description = 'iDoc members book a MyBCAT discovery call and get $250 off 
             <p>Tell us where the staffing pressure is showing up. Then choose a time that works.</p>
 
             <noscript><p class="form-noscript">This form needs JavaScript. Please turn it on, or email us at <a href="mailto:hello@mybcat.com">hello@mybcat.com</a>.</p></noscript>
-            <form id="contact-form" data-source="idoc" method="post" action="javascript:void(0)" novalidate>
+            <form data-campaign="idoc" id="contact-form" data-source="idoc" method="post" action="javascript:void(0)" novalidate>
               <div class="field-row">
                 <div class="field">
                   <label for="cf-firstname">First name <span class="required-mark" aria-hidden="true">*</span></label>
@@ -91,20 +92,22 @@ const description = 'iDoc members book a MyBCAT discovery call and get $250 off 
               </div>
               <input type="hidden" name="promo_code" value="iDoc" />
               <input type="hidden" name="utm_source" id="cf-utm-source" />
-              <Button type="submit" variant="primary">Schedule Discovery Call</Button>
+              <Button type="submit" variant="primary">Send details and choose a time</Button>
               <p class="legal">Do not include patient information. See our <a href="/privacy-policy/">Privacy Policy</a>.</p>
+              <p class="intake-status" role="status" tabindex="-1" hidden></p>
             </form>
+            <p><a href={bookingHref('idoc-direct')}>Book directly without sending these details</a></p>
           </div>
 
           <div id="post-submit-state" class="post-submit-state" hidden aria-live="polite">
             <p class="form-kicker">One last step</p>
             <h2>Pick your Discovery time</h2>
             <p>Pick a 30 min Discovery call with My Business Care Team on Google Meet.</p>
-            <p id="intake-status" class="intake-status" aria-live="polite"></p>
+            <p class="intake-status">We received your details. Select a time to complete your booking.</p>
             <div class="calendar-wrap">
-              <iframe id="meetings-iframe" title="Schedule a Discovery call with MyBCAT"></iframe>
+              <iframe id="meetings-iframe" data-schedule="https://calendar.google.com/calendar/appointments/schedules/AcZssZ21kmAUBj4aZSq7DYPJ4jkhMAVh400vqdkedNXshigCOXwWVU87EvvK4as9dXOlAqZYOruIhLog" title="Schedule a Discovery call with MyBCAT"></iframe>
             </div>
-            <p class="calendar-fallback">Calendar trouble? <a href="https://mybcat.com/book/discovery">Open the booking page</a> or <a href="/contact/">contact our team</a>.</p>
+            <p class="calendar-fallback">Calendar trouble? <a href={bookingHref('idoc-calendar')}>Open the booking page</a> or <a href="/contact/">contact our team</a>.</p>
           </div>
           </Card>
         </div>
@@ -172,67 +175,10 @@ const description = 'iDoc members book a MyBCAT discovery call and get $250 off 
 </BaseLayout>
 
 <script>
-  const MEETINGS_URL = 'https://calendar.google.com/calendar/appointments/schedules/AcZssZ21kmAUBj4aZSq7DYPJ4jkhMAVh400vqdkedNXshigCOXwWVU87EvvK4as9dXOlAqZYOruIhLog';
-  const endpoint = 'https://estate-form-bridge.mybcat-estate.workers.dev';
-  const token = import.meta.env.PUBLIC_CUTOVER_FORMS_TOKEN || import.meta.env.PUBLIC_FORM_INTAKE_TOKEN || '';
-
-  const valueOf = (form: HTMLFormElement, name: string) => String(new FormData(form).get(name) || '').trim();
-
-  // The calendar loads without prefill: the visitor types their details into
-  // Google's own booking form. No name or email goes into the URL.
-  function showPostSubmitState() {
-    const formContent = document.getElementById('form-content');
-    const postSubmit = document.getElementById('post-submit-state');
-    const iframe = document.getElementById('meetings-iframe') as HTMLIFrameElement | null;
-    if (formContent) formContent.hidden = true;
-    if (postSubmit) postSubmit.hidden = false;
-    if (iframe) iframe.src = MEETINGS_URL;
-    postSubmit?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
-
-  const form = document.getElementById('contact-form') as HTMLFormElement | null;
-  form?.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const firstName = valueOf(form, 'firstname');
-    const lastName = valueOf(form, 'lastname');
-    const email = valueOf(form, 'email');
-    const phone = valueOf(form, 'mobilephone');
-    const phoneDigits = phone.replace(/\D/g, '');
-    const phoneError = document.getElementById('err-phone');
-    if (phoneError) phoneError.textContent = phoneDigits.length >= 10 ? '' : 'A mobile number is required';
-    if (!firstName || !lastName || !email || phoneDigits.length < 10 || !form.checkValidity()) {
-      form.reportValidity();
-      return;
-    }
-
-    showPostSubmitState();
-    const status = document.getElementById('intake-status');
-    if (!token) {
-      if (status) status.textContent = 'Intake token not set on this preview.';
-      return;
-    }
-
-    const formData = new FormData(form);
-    const fieldNames = ['firstname', 'lastname', 'email', 'mobilephone', 'website', 'number_of_locations', 'message', 'promo_code', 'utm_source'];
-    const fields = fieldNames
-      .map((name) => ({ name, value: String(formData.get(name) || '') }))
-      .filter(({ value, name }) => value || ['firstname', 'lastname', 'email', 'mobilephone', 'promo_code'].includes(name));
-    fields.push({ name: 'requested_meeting', value: 'Discovery' });
-    const payload = { fields, context: { pageUri: window.location.href, pageName: document.title, source: 'idoc' } };
-
-    fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Forms-Token': token },
-      body: JSON.stringify(payload),
-    }).then((res) => {
-      if (!res.ok) throw new Error(`Intake returned ${res.status}`);
-    }).catch(() => {
-      if (status) status.innerHTML = 'We could not send your details. Please email <a href="mailto:help@mybcat.com">help@mybcat.com</a>.';
-    });
-  });
-
-  const sourceInput = document.getElementById('cf-utm-source') as HTMLInputElement | null;
-  if (sourceInput) sourceInput.value = new URLSearchParams(window.location.search).get('utm_source') || '';
+  import { bindCampaign } from '@utils/campaign-client';
+  bindCampaign();
+  const source = document.querySelector<HTMLInputElement>('#cf-utm-source');
+  if (source) source.value = new URLSearchParams(location.search).get('utm_source') || 'idoc';
 </script>
 
 <style>

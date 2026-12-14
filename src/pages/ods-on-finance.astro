@@ -1,4 +1,5 @@
 ---
+import { bookingHref } from '@utils/booking.mjs';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Card from '@/components/Card.astro';
 import Button from '@/components/Button.astro';
@@ -61,7 +62,7 @@ const description = 'ODs on Finance members can book a MyBCAT discovery call and
             <p>Tell us about your practice. Your calendar opens next.</p>
 
             <noscript><p class="form-noscript">This form needs JavaScript. Please turn it on, or email us at <a href="mailto:hello@mybcat.com">hello@mybcat.com</a>.</p></noscript>
-            <form id="contact-form" method="post" action="javascript:void(0)" novalidate>
+            <form data-campaign="odof" id="contact-form" method="post" action="javascript:void(0)" novalidate>
               <div class="field-grid">
                 <label>First name <span class="required-mark" aria-hidden="true">*</span><input id="cf-firstname" name="firstname" autocomplete="given-name" required /></label>
                 <label>Last name <span class="required-mark" aria-hidden="true">*</span><input id="cf-lastname" name="lastname" autocomplete="family-name" required /></label>
@@ -80,17 +81,19 @@ const description = 'ODs on Finance members can book a MyBCAT discovery call and
               <input type="hidden" name="promo_code" value="ODF" />
               <input type="hidden" name="utm_source" value="odof" />
               <p class="legal">Do not include patient information. See our <a href="/privacy-policy/">Privacy Policy</a>.</p>
-              <Button type="submit" variant="primary">Schedule Discovery Call</Button>
+              <Button type="submit" variant="primary">Send details and choose a time</Button>
+              <p class="intake-status" role="status" tabindex="-1" hidden></p>
             </form>
+            <p><a href={bookingHref('odof-direct')}>Book directly without sending these details</a></p>
           </div>
 
           <div id="post-submit-state" class="post-submit-state" hidden>
             <p class="card-kicker">Choose your time</p>
             <h2>Pick a 30 min Discovery call</h2>
             <p>Meet with My Business Care Team on Google Meet.</p>
-            <p id="intake-status" class="intake-status" aria-live="polite"></p>
-            <iframe id="meetings-iframe" title="Schedule a MyBCAT Discovery call" loading="lazy"></iframe>
-            <p class="calendar-help">Calendar trouble? <a href="https://mybcat.com/book/discovery">Open the booking page</a> or <a href="/contact/">contact our team</a>.</p>
+            <p class="intake-status">We received your details. Select a time to complete your booking.</p>
+            <iframe id="meetings-iframe" data-schedule="https://calendar.google.com/calendar/appointments/schedules/AcZssZ21kmAUBj4aZSq7DYPJ4jkhMAVh400vqdkedNXshigCOXwWVU87EvvK4as9dXOlAqZYOruIhLog" title="Schedule a MyBCAT Discovery call" loading="lazy"></iframe>
+            <p class="calendar-help">Calendar trouble? <a href={bookingHref('odof-calendar')}>Open the booking page</a> or <a href="/contact/">contact our team</a>.</p>
           </div>
           </Card>
         </div>
@@ -164,83 +167,9 @@ const description = 'ODs on Finance members can book a MyBCAT discovery call and
   </main>
 
   <script>
-    const endpoint = 'https://estate-form-bridge.mybcat-estate.workers.dev';
-    const token = import.meta.env.PUBLIC_CUTOVER_FORMS_TOKEN || import.meta.env.PUBLIC_FORM_INTAKE_TOKEN || '';
-    // Every id below is rendered unconditionally by this page's own markup.
-    // The original code dereferenced each element directly, so the submit handler
-    // called preventDefault and then failed loudly if one were ever missing. A null
-    // guard here would instead let the browser post the form natively, which is a
-    // different outcome, so the lookups keep their original contract and only gain
-    // the concrete element types the handlers need.
-    const form = document.getElementById('contact-form') as HTMLFormElement;
-    const formContent = document.getElementById('form-content') as HTMLElement;
-    const postSubmitState = document.getElementById('post-submit-state') as HTMLElement;
-    const meetingsIframe = document.getElementById('meetings-iframe') as HTMLIFrameElement;
-    const phoneInput = document.getElementById('cf-phone') as HTMLInputElement;
-    const phoneError = document.getElementById('err-phone') as HTMLElement;
-    const intakeStatus = document.getElementById('intake-status') as HTMLElement;
-    const calendarUrl = 'https://calendar.google.com/calendar/appointments/schedules/AcZssZ21kmAUBj4aZSq7DYPJ4jkhMAVh400vqdkedNXshigCOXwWVU87EvvK4as9dXOlAqZYOruIhLog';
-
-    // The calendar loads without prefill: the visitor types their details into
-    // Google's own booking form. No name or email goes into the URL.
-    function showPostSubmitState() {
-      meetingsIframe.src = calendarUrl;
-      formContent.hidden = true;
-      postSubmitState.hidden = false;
-      postSubmitState.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
-    async function sendIntake(data: FormData) {
-      if (!token) {
-        intakeStatus.textContent = 'Intake token not set on this preview.';
-        intakeStatus.classList.add('is-error');
-        return;
-      }
-
-      const fieldNames = [
-        'firstname', 'lastname', 'email', 'mobilephone', 'website',
-        'number_of_locations', 'message', 'promo_code', 'utm_source'
-      ];
-      const fields = fieldNames.map((name) => ({ name, value: String(data.get(name) || '') }));
-      fields.push({ name: 'requested_meeting', value: 'Discovery' });
-      const payload = {
-        fields,
-        context: {
-          pageUri: window.location.href,
-          pageName: document.title,
-          source: 'odof'
-        }
-      };
-
-      try {
-        const res = await fetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'X-Forms-Token': token },
-          body: JSON.stringify(payload)
-        });
-        if (!res.ok) throw new Error(`Intake failed: ${res.status}`);
-        intakeStatus.textContent = 'Your details were received.';
-      } catch (error) {
-        console.error('ODF intake error', error);
-        intakeStatus.innerHTML = 'We could not send your details. Please email <a href="mailto:help@mybcat.com">help@mybcat.com</a>.';
-        intakeStatus.classList.add('is-error');
-      }
-    }
-
-    form.addEventListener('submit', (event) => {
-      event.preventDefault();
-      phoneError.textContent = '';
-      if (phoneInput.value.replace(/\D/g, '').length < 10) {
-        phoneError.textContent = 'A mobile number is required';
-        phoneInput.focus();
-        return;
-      }
-      if (!form.reportValidity()) return;
-      const data = new FormData(form);
-      showPostSubmitState();
-      void sendIntake(data);
-    });
-  </script>
+  import { bindCampaign } from '@utils/campaign-client';
+  bindCampaign();
+</script>
 </BaseLayout>
 
 <style>

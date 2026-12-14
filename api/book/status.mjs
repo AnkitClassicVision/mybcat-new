@@ -5,7 +5,7 @@ export default async function handler(req,res){
   const origin=req.headers.origin;
   if(req.method!=='POST'||!/^application\/json(?:\s*;|$)/i.test(req.headers['content-type']||'')||
      !['https://mybcat.com','https://www.mybcat.com',process.env.CONTACT_TEST_ORIGIN].filter(Boolean).includes(origin)||
-     origin!=='https://'+req.headers.host||!configured(process.env)||process.env.CONTACT_SINK!=='twenty'||
+     origin!=='https://'+req.headers.host||!configured(process.env)||(process.env.CONTACT_SINK!=='twenty'&&!['bridge','twenty'].includes(process.env.CAMPAIGN_SINK))||
      (process.env.VERCEL_ENV==='preview'&&origin!==process.env.CONTACT_TEST_ORIGIN))return no(403);
   try{
     const auth=verify(req.body?.ticket,process.env.CONTACT_ID_SECRET);

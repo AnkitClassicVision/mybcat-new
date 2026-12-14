@@ -2,6 +2,8 @@
 import {readFileSync as read,readdirSync} from 'node:fs';
 import {join} from 'node:path';
 import {strict as assert} from 'node:assert';
+import {BOOKING_PLACEMENTS} from '../src/utils/booking.mjs';
+const placements=new Set();
 const output='.vercel/output/static';
 const pages=new Set();
 const sitemap=read(join(output,'sitemap-0.xml'),'utf8');
@@ -14,6 +16,12 @@ function walk(sub=''){
     const path='/'+(sub?sub+'/':'');
     const html=read(join(output,sub,child.name),'utf8');
     pages.add(path);
+    for(const [,href] of html.matchAll(/<a\b[^>]*?href="([^"]*book\/discovery[^"]*)"/g)){
+      const url=new URL(href.replaceAll('&amp;','&'),'https://mybcat.com');
+      const src=url.searchParams.get('src');
+      assert.ok(BOOKING_PLACEMENTS.includes(src),'Missing or unknown booking src on '+path+' '+href);
+      placements.add(src);
+    }
     const excluded=expectedExclusions.some(prefix=>path.startsWith(prefix));
     const count=(needle)=>html.split(needle).length-1;
     assert.equal(count('GTM-MFK3VKPN'),excluded?0:2,'GTM loader + noscript '+path);
@@ -51,4 +59,4 @@ if(process.argv[2]){
   for(const path of urls)assert.ok(pages.has(path),'Missing baseline '+path);
   console.log(urls.length+' baseline routes preserved');
 }
-console.log({pages:pages.size,tagged,excluded:pages.size-tagged,redirects:rules.redirects.length,rewrites:rules.rewrites.length});
+console.log({bookingPlacements:placements.size,pages:pages.size,tagged,excluded:pages.size-tagged,redirects:rules.redirects.length,rewrites:rules.rewrites.length});

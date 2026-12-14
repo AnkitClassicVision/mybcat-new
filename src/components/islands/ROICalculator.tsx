@@ -1,3 +1,4 @@
+import { createSubmission, track, retryMessage } from '@utils/campaign-client';
 import { useState, useEffect } from 'react';
 
 interface CalculatorInputs {
@@ -14,6 +15,7 @@ interface CalculatorResults {
   annualLostRevenue: number;
   recoveredWithMybcat: number;
   annualRecovery: number;
+  conversionGain: number;
 }
 
 const industryDefaults: Record<string, Partial<CalculatorInputs>> = {
@@ -56,8 +58,8 @@ export default function ROICalculator() {
     conversionRate: 60,
   });
   const [results, setResults] = useState<CalculatorResults | null>(null);
-  const [showResults, setShowResults] = useState(false);
-  const [showEmailGate, setShowEmailGate] = useState(false);
+  const [submit] = useState(createSubmission);
+  const [pending, setPending] = useState(false);
   const [emailSubmitted, setEmailSubmitted] = useState(false);
   const [emailForm, setEmailForm] = useState({
     firstName: '',
@@ -81,6 +83,12 @@ export default function ROICalculator() {
     }
   }, [industry]);
 
+  // A changed assumption invalidates the prior estimate.
+  const updateInputs = (next: CalculatorInputs) => {
+    setResults(null);
+    setInputs(next);
+  };
+
   // Calculate results
   const calculateROI = () => {
     const missedCallsPerMonth = Math.round(
@@ -92,9 +100,11 @@ export default function ROICalculator() {
     const monthlyLostRevenue = lostPatientsPerMonth * inputs.avgAppointmentValue;
     const annualLostRevenue = monthlyLostRevenue * 12;
 
-    // mybcat recovery assumptions: 95% call answer rate, slight conversion improvement
+    // Compare rounded appointment counts on the same pool of answered calls.
     const recoveredCalls = Math.round(missedCallsPerMonth * 0.95);
-    const recoveredPatients = Math.round((recoveredCalls * (inputs.conversionRate + 5)) / 100);
+    const recoveredPatients = Math.round(recoveredCalls * inputs.conversionRate / 100);
+    const improvedPatients = Math.round(recoveredCalls * (inputs.conversionRate + 5) / 100);
+    const conversionGain = (improvedPatients - recoveredPatients) * inputs.avgAppointmentValue;
     const recoveredWithMybcat = recoveredPatients * inputs.avgAppointmentValue;
     const annualRecovery = recoveredWithMybcat * 12;
 
@@ -105,31 +115,24 @@ export default function ROICalculator() {
       annualLostRevenue,
       recoveredWithMybcat,
       annualRecovery,
+      conversionGain,
     });
 
-    // PostHog: user clicked Calculate — track inputs (no PII)
-    if (typeof window !== 'undefined' && (window as any).posthog) {
-      (window as any).posthog.capture('roi_calculator_completed', {
-        industry,
-        monthly_call_volume: inputs.monthlyCallVolume,
-        missed_call_percentage: inputs.missedCallPercentage,
-        avg_appointment_value: inputs.avgAppointmentValue,
-        conversion_rate: inputs.conversionRate,
-        monthly_lost_revenue: monthlyLostRevenue,
-        annual_lost_revenue: annualLostRevenue,
-        annual_recovery: annualRecovery,
-      });
-    }
-
-    if (emailSubmitted) {
-      setShowResults(true);
-    } else {
-      setShowEmailGate(true);
-    }
+    track('roi_calculator_completed', {
+      industry,
+      monthly_call_volume: inputs.monthlyCallVolume,
+      missed_call_percentage: inputs.missedCallPercentage,
+      avg_appointment_value: inputs.avgAppointmentValue,
+      conversion_rate: inputs.conversionRate,
+      monthly_lost_revenue: monthlyLostRevenue,
+      annual_lost_revenue: annualLostRevenue,
+      annual_recovery: annualRecovery,
+    });
   };
 
   const handleEmailSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!results || pending || emailSubmitted) return;
     setEmailFormError('');
 
     const phoneDigits = emailForm.mobilePhone.replace(/\D/g, '');
@@ -137,7 +140,7 @@ export default function ROICalculator() {
       !emailForm.firstName.trim()
       || !emailForm.lastName.trim()
       || !emailForm.workEmail.trim()
-      || phoneDigits.length < 10
+      || phoneDigits.length < 10 || phoneDigits.length > 15
       || !emailForm.companyName.trim()
     ) {
       setEmailFormError('Please fill in all required fields.');
@@ -158,64 +161,36 @@ export default function ROICalculator() {
       return;
     }
 
-    const token =
-      import.meta.env.PUBLIC_CUTOVER_FORMS_TOKEN || import.meta.env.PUBLIC_FORM_INTAKE_TOKEN || '';
-    const submissionData = {
-      fields: [
-        { name: 'firstname', value: emailForm.firstName },
-        { name: 'lastname', value: emailForm.lastName },
-        { name: 'email', value: emailForm.workEmail },
-        { name: 'mobilephone', value: emailForm.mobilePhone },
-        { name: 'company', value: emailForm.companyName },
-        { name: 'number_of_locations', value: emailForm.numberOfLocations },
-        { name: 'roi_calc_industry', value: industry },
-        { name: 'roi_calc_monthly_call_volume', value: String(inputs.monthlyCallVolume) },
-        { name: 'roi_calc_missed_call_rate', value: String(inputs.missedCallPercentage) },
-        { name: 'roi_calc_avg_appointment_value', value: String(inputs.avgAppointmentValue) },
-        { name: 'roi_calc_conversion_rate', value: String(inputs.conversionRate) },
-        { name: 'roi_calc_monthly_lost_revenue', value: String(results?.monthlyLostRevenue ?? 0) },
-        { name: 'roi_calc_annual_lost_revenue', value: String(results?.annualLostRevenue ?? 0) },
-        { name: 'roi_calc_monthly_recovery', value: String(results?.recoveredWithMybcat ?? 0) },
-        { name: 'roi_calc_annual_recovery', value: String(results?.annualRecovery ?? 0) },
-        { name: 'roi_calc_missed_calls_per_month', value: String(results?.missedCallsPerMonth ?? 0) },
-        { name: 'roi_calc_lost_patients_per_month', value: String(results?.lostPatientsPerMonth ?? 0) },
-      ],
-      context: {
-        pageUri: window.location.href,
-        pageName: 'ROI Calculator',
-        source: 'roi-calculator',
-      },
-    };
-
-    if (token) {
-      try {
-        const response = await fetch('https://estate-form-bridge.mybcat-estate.workers.dev', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'X-Forms-Token': token },
-          body: JSON.stringify(submissionData),
-        });
-        if (!response.ok) {
-          console.error('Owned intake submission failed:', response.status);
-        }
-      } catch (err) {
-        console.error('Owned intake submission error:', err);
-      }
-    }
-
-    // PostHog: user submitted email to unlock ROI results (no PII in event properties)
-    if (typeof window !== 'undefined' && (window as any).posthog) {
-      (window as any).posthog.capture('roi_calculator_email_submitted', {
-        industry,
-        number_of_locations: emailForm.numberOfLocations,
-        monthly_call_volume: inputs.monthlyCallVolume,
-        annual_lost_revenue: results?.annualLostRevenue ?? 0,
-        annual_recovery: results?.annualRecovery ?? 0,
-      });
-    }
-
-    setEmailSubmitted(true);
-    setShowEmailGate(false);
-    setShowResults(true);
+    setPending(true);
+    const received = await submit('roi-calculator', {
+      firstname: emailForm.firstName,
+      lastname: emailForm.lastName,
+      email: emailForm.workEmail,
+      mobilephone: emailForm.mobilePhone,
+      company: emailForm.companyName,
+      number_of_locations: emailForm.numberOfLocations,
+      roi_calc_industry: industry,
+      roi_calc_monthly_call_volume: String(inputs.monthlyCallVolume),
+      roi_calc_missed_call_rate: String(inputs.missedCallPercentage),
+      roi_calc_avg_appointment_value: String(inputs.avgAppointmentValue),
+      roi_calc_conversion_rate: String(inputs.conversionRate),
+      roi_calc_monthly_lost_revenue: String(results.monthlyLostRevenue),
+      roi_calc_annual_lost_revenue: String(results.annualLostRevenue),
+      roi_calc_monthly_recovery: String(results.recoveredWithMybcat),
+      roi_calc_annual_recovery: String(results.annualRecovery),
+      roi_calc_missed_calls_per_month: String(results.missedCallsPerMonth),
+      roi_calc_lost_patients_per_month: String(results.lostPatientsPerMonth),
+      roi_calc_monthly_conversion_gain: String(results.conversionGain),
+    }, {
+      industry,
+      number_of_locations: emailForm.numberOfLocations,
+      monthly_call_volume: inputs.monthlyCallVolume,
+      annual_lost_revenue: results.annualLostRevenue,
+      annual_recovery: results.annualRecovery,
+    });
+    setPending(false);
+    if (received) setEmailSubmitted(true);
+    else setEmailFormError(retryMessage);
   };
 
   const formatCurrency = (value: number) => {
@@ -228,13 +203,13 @@ export default function ROICalculator() {
 
   return (
     <div className="roi-calculator">
-      <div className="calculator-form">
+      <fieldset className="calculator-form" disabled={pending}>
         <div className="form-section">
           <label htmlFor="industry">Select Your Industry</label>
           <select
             id="industry"
             value={industry}
-            onChange={(e) => setIndustry(e.target.value)}
+            onChange={(e) => { setResults(null); setIndustry(e.target.value); }}
           >
             <option value="general">General Practice</option>
             <option value="optometry">Optometry</option>
@@ -257,7 +232,7 @@ export default function ROICalculator() {
               step="50"
               value={inputs.monthlyCallVolume}
               onChange={(e) =>
-                setInputs({ ...inputs, monthlyCallVolume: Number(e.target.value) })
+                updateInputs({ ...inputs, monthlyCallVolume: Number(e.target.value) })
               }
             />
             <span className="value-display">{inputs.monthlyCallVolume} calls</span>
@@ -278,7 +253,7 @@ export default function ROICalculator() {
               step="1"
               value={inputs.missedCallPercentage}
               onChange={(e) =>
-                setInputs({ ...inputs, missedCallPercentage: Number(e.target.value) })
+                updateInputs({ ...inputs, missedCallPercentage: Number(e.target.value) })
               }
             />
             <span className="value-display">{inputs.missedCallPercentage}%</span>
@@ -298,7 +273,7 @@ export default function ROICalculator() {
               step="25"
               value={inputs.avgAppointmentValue}
               onChange={(e) =>
-                setInputs({ ...inputs, avgAppointmentValue: Number(e.target.value) })
+                updateInputs({ ...inputs, avgAppointmentValue: Number(e.target.value) })
               }
             />
             <span className="value-display">{formatCurrency(inputs.avgAppointmentValue)}</span>
@@ -318,7 +293,7 @@ export default function ROICalculator() {
               step="5"
               value={inputs.conversionRate}
               onChange={(e) =>
-                setInputs({ ...inputs, conversionRate: Number(e.target.value) })
+                updateInputs({ ...inputs, conversionRate: Number(e.target.value) })
               }
             />
             <span className="value-display">{inputs.conversionRate}%</span>
@@ -328,21 +303,76 @@ export default function ROICalculator() {
         <button className="calculate-btn" onClick={calculateROI}>
           Calculate My Potential ROI
         </button>
-      </div>
+      </fieldset>
 
-      {showEmailGate && !emailSubmitted && (
+      {results && (
+        <div className="results-section" aria-live="polite">
+          <h3>Your Potential Revenue Impact</h3>
+
+          <div className="results-grid">
+            <div className="result-card problem">
+              <span className="result-label">Modeled missed-call loss</span>
+              <span className="result-value negative">
+                {formatCurrency(results.monthlyLostRevenue)}/mo
+              </span>
+              <span className="result-sublabel">
+                {formatCurrency(results.annualLostRevenue)} annually
+              </span>
+            </div>
+
+            <div className="result-card solution">
+              <span className="result-label">Missed-call recovery at your conversion rate</span>
+              <span className="result-value positive">
+                {formatCurrency(results.recoveredWithMybcat)}/mo
+              </span>
+              <span className="result-sublabel">
+                {formatCurrency(results.annualRecovery)} annually
+              </span>
+            </div>
+          </div>
+
+          <div className="breakdown">
+            <h4>How We Calculated This</h4>
+            <ul>
+              <li>
+                <span>Missed calls per month:</span>
+                <strong>{results.missedCallsPerMonth} calls</strong>
+              </li>
+              <li>
+                <span>Lost patient opportunities:</span>
+                <strong>{results.lostPatientsPerMonth} patients</strong>
+              </li>
+              <li>
+                <span>Monthly revenue loss:</span>
+                <strong>{formatCurrency(results.monthlyLostRevenue)}</strong>
+              </li>
+              <li>
+                <span>Additional monthly gain if conversion rises by 5 percentage points:</span>
+                <strong>{formatCurrency(results.conversionGain)}</strong>
+              </li>
+            </ul>
+            <p>We assume 95% of missed calls are answered and round calls and appointments to whole numbers. The conversion gain is separate from recovery. These estimates exclude service costs.</p>
+          </div>
+
+          <div className="cta-section">
+            <p>
+              Ready to recover this revenue? Talk to our team about how mybcat can help.
+            </p>
+            <a href="/contact/" className="cta-button">
+              Get a Custom Analysis
+            </a>
+          </div>
+        </div>
+      )}
+
+      {results && !emailSubmitted && (
         <div className="email-gate-section">
           <div className="email-gate-header">
-            <div className="email-gate-icon">
-              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#006064" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-              </svg>
-            </div>
-            <h3>Your Results Are Ready!</h3>
-            <p>Enter your details below to unlock your personalized ROI report.</p>
+            <h3>Want to discuss your estimate?</h3>
+            <p>Request a follow-up from our team. Your estimate is available above.</p>
           </div>
-          <form onSubmit={handleEmailSubmit} className="email-gate-form">
+          <form onSubmit={handleEmailSubmit} aria-busy={pending}>
+            <fieldset className="email-gate-form" disabled={pending}>
             <div className="gate-form-row">
               <div className="gate-form-field">
                 <label htmlFor="firstName">First Name *</label>
@@ -414,78 +444,27 @@ export default function ROICalculator() {
                 </select>
               </div>
             </div>
-            {emailFormError && <p className="gate-form-error">{emailFormError}</p>}
+            {emailFormError && <p role="alert" className="gate-form-error">{emailFormError}</p>}
             <button type="submit" className="gate-submit-btn">
-              Unlock My ROI Report
+              {pending ? 'Sending…' : 'Request a follow-up'}
             </button>
             <p className="gate-privacy">
               We use your details to respond to your request. See our <a href="/privacy-policy/">Privacy Policy</a>.
             </p>
+            </fieldset>
           </form>
         </div>
       )}
 
-      {showResults && results && (
-        <div className="results-section">
-          <h3>Your Potential Revenue Impact</h3>
-
-          <div className="results-grid">
-            <div className="result-card problem">
-              <span className="result-label">Current Lost Revenue</span>
-              <span className="result-value negative">
-                {formatCurrency(results.monthlyLostRevenue)}/mo
-              </span>
-              <span className="result-sublabel">
-                {formatCurrency(results.annualLostRevenue)} annually
-              </span>
-            </div>
-
-            <div className="result-card solution">
-              <span className="result-label">Potential Recovery with mybcat</span>
-              <span className="result-value positive">
-                {formatCurrency(results.recoveredWithMybcat)}/mo
-              </span>
-              <span className="result-sublabel">
-                {formatCurrency(results.annualRecovery)} annually
-              </span>
-            </div>
-          </div>
-
-          <div className="breakdown">
-            <h4>How We Calculated This</h4>
-            <ul>
-              <li>
-                <span>Missed calls per month:</span>
-                <strong>{results.missedCallsPerMonth} calls</strong>
-              </li>
-              <li>
-                <span>Lost patient opportunities:</span>
-                <strong>{results.lostPatientsPerMonth} patients</strong>
-              </li>
-              <li>
-                <span>Monthly revenue loss:</span>
-                <strong>{formatCurrency(results.monthlyLostRevenue)}</strong>
-              </li>
-            </ul>
-          </div>
-
-          <div className="cta-section">
-            <p>
-              Ready to recover this revenue? Talk to our team about how mybcat can help.
-            </p>
-            <a href="/contact/" className="cta-button">
-              Get a Custom Analysis
-            </a>
-          </div>
-        </div>
-      )}
+      {emailSubmitted && <p role="status">We received your follow-up request.</p>}
 
       <style>{`
         .roi-calculator {
           font-family: var(--font-sans, system-ui, sans-serif);
         }
 
-        .calculator-form {
+        .roi-calculator fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+        .roi-calculator .calculator-form {
           background: rgba(255, 255, 255, 0.8);
           border: 1px solid rgba(0, 0, 0, 0.1);
           border-radius: 20px;

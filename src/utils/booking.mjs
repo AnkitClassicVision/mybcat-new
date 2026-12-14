@@ -22,6 +22,10 @@ const SRC = /^[a-z0-9][a-z0-9-]{0,63}$/;
  */
 export const BOOKING_PLACEMENTS = Object.freeze([
   'header',
+  'idoc-direct', 'idoc-calendar', 'odof-direct', 'odof-calendar',
+  'idoc-qr', 'idoc-booth', 'idoc-followup',
+  'growth-hero', 'growth-social', 'growth-convert', 'growth-grow', 'growth-close',
+  'onboard-hero', 'onboard-summary', 'blog-body',
   'home-hero',
   'home-cta',
   'how-it-works',

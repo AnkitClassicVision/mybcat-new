@@ -1,3 +1,4 @@
+import {parseCampaign,forwardCampaign} from '../../src/utils/campaign-intake.mjs';
 import {configured,ticket} from '../../src/utils/calendar-confirmation.mjs';
 import {parseInquiry,saveInquiry,twentyTransport} from '../../src/utils/contact-intake.mjs';
 
@@ -15,13 +16,19 @@ export function contactHandler(env,fetcher=fetch){
     try{
       const raw=typeof req.body==='string'?req.body:JSON.stringify(req.body);
       if(Buffer.byteLength(raw)>16384)return fail(413);
-      input=parseInquiry(JSON.parse(raw));
+      const submission=JSON.parse(raw);
+      input=Object.hasOwn(submission,'campaign') ? parseCampaign(submission) : parseInquiry(submission);
     }catch{return fail(400)}
     if(!input)return fail(400);
-    if(env.CONTACT_SINK!=='twenty'||(env.VERCEL_ENV==='preview'&&origin!==env.CONTACT_TEST_ORIGIN))return fail(503);
+    const sink=input.contact.campaign ? env.CAMPAIGN_SINK : env.CONTACT_SINK;
+    if(env.VERCEL_ENV==='preview' && origin!==env.CONTACT_TEST_ORIGIN)return fail(503);
     try{
-      const query=twentyTransport(env,AbortSignal.timeout(8500),fetcher);
-      const result=await saveInquiry(input,env.CONTACT_ID_SECRET,query);
+      let result;
+      if(sink==='twenty'){
+        result=await saveInquiry(input,env.CONTACT_ID_SECRET,twentyTransport(env,AbortSignal.timeout(8500),fetcher));
+      }else if(input.contact.campaign && sink==='bridge'){
+        result=await forwardCampaign(input,env,fetcher);
+      }else return fail(503);
       if(configured(env)&&input.source.first_touch) result.ticket=ticket(input.contact.email,env.CONTACT_ID_SECRET);
       return res.status(200).json(result);
     }catch{return fail(503)}

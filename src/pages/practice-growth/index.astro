@@ -6,7 +6,7 @@
 import LandingLayout from '@/layouts/LandingLayout.astro';
 import Button from '@/components/Button.astro';
 
-const DISCOVERY_URL = 'https://mybcat.com/book/discovery';
+import { bookingHref } from '@utils/booking.mjs';
 const ONBOARD_URL = '/practice-growth/onboard/';
 
 const packages = [
@@ -89,7 +89,7 @@ const operatingLoop = [
         We run a portable practice growth system. The work is website, social, local search, and optional ads. It is not a virtual assistant shop.
       </p>
       <div class="hero-actions">
-        <Button href={DISCOVERY_URL} variant="primary">Book a discovery call</Button>
+        <Button href={bookingHref('growth-hero')} variant="primary">Book a discovery call</Button>
         <a class="secondary-cta" href={ONBOARD_URL}>Start practice onboard</a>
       </div>
       <p class="hero-note">Book discovery is the primary next step. Onboard is a practice brief only. It is not checkout. Pricing below is a starting monthly range, not a signed package.</p>
@@ -141,7 +141,7 @@ const operatingLoop = [
                 <li>{item}</li>
               ))}
             </ul>
-            <Button href={DISCOVERY_URL} variant={pkg.featured ? 'primary' : 'secondary'} size="sm">
+            <Button href={bookingHref('growth-' + pkg.name.toLowerCase())} variant={pkg.featured ? 'primary' : 'secondary'} size="sm">
               Book a discovery call
             </Button>
           </article>
@@ -188,7 +188,7 @@ const operatingLoop = [
       <h2 id="pg-close-title">Review the draft offer on a discovery call</h2>
       <p>Starting prices are listed so the conversation has a floor. Setup is TBD. Nothing bills from this page.</p>
       <div class="close-actions">
-        <Button href={DISCOVERY_URL} variant="primary">Book a discovery call</Button>
+        <Button href={bookingHref('growth-close')} variant="primary">Book a discovery call</Button>
         <a class="secondary-cta" href={ONBOARD_URL}>Start practice onboard</a>
       </div>
     </section>
