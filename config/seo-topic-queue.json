@@ -5366,6 +5366,99 @@
         "rule_id": "optometry-auto-release-v1",
         "approved_at": "2026-12-11T08:47:06.754Z"
       }
+    },
+    {
+      "id": "bookkeepers-for-optometrists",
+      "slot": 63,
+      "funnel": "service",
+      "buyer_stage": "consideration",
+      "content_cluster": "optometry",
+      "topic": "Bookkeepers for Optometrists: A Practical Hiring Guide",
+      "keyword": "bookkeepers for optometrists",
+      "suggested_title": "Bookkeepers for Optometrists: A Practical Hiring Guide",
+      "slug": "bookkeepers-for-optometrists",
+      "content_action": "scheduled-release",
+      "intended_crm_outcome": "operator-inquiry",
+      "cannibalization_note": "Automatic check of the target term and slug against 240 existing post slugs and titles: distinct. Closest: none. No manual study was run.",
+      "cannibalization_reviewed": true,
+      "cannibalization_check": {
+        "verdict": "distinct",
+        "method": "term_slug_title_token_containment.v2",
+        "threshold": 0.75,
+        "compared": 240,
+        "closest": [],
+        "overlapping": [],
+        "overlap_linked": {}
+      },
+      "geography": [
+        "GA",
+        "FL",
+        "AL",
+        "TN",
+        "SC",
+        "NC"
+      ],
+      "search_intent": "commercial",
+      "category": "Technology",
+      "word_count": 2171,
+      "pillar_url": "/industries/optometry/",
+      "cta_id": "talk-to-mybcat",
+      "status": "publish_ready",
+      "research_reviewed": true,
+      "research_reviewed_at": "2026-12-14T07:17:58.746Z",
+      "claims_reviewed": true,
+      "required_external_source_count": 5,
+      "evidence_set": [
+        {
+          "title": "www.irs.gov",
+          "publisher": "www.irs.gov",
+          "url": "https://www.irs.gov/businesses/small-businesses-self-employed/what-kind-of-records-should-i-keep",
+          "accessed_at": "2026-12-14",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "bookkeepers for optometrists"
+        },
+        {
+          "title": "www.aoa.org",
+          "publisher": "www.aoa.org",
+          "url": "https://www.aoa.org/practice/owning-a-practice/managing-practice-finances",
+          "accessed_at": "2026-12-14",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "bookkeepers for optometrists"
+        },
+        {
+          "title": "www.optometricmanagement.com",
+          "publisher": "www.optometricmanagement.com",
+          "url": "https://www.optometricmanagement.com/issues/2019/november/software-for-financial-health",
+          "accessed_at": "2026-12-14",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "bookkeepers for optometrists"
+        },
+        {
+          "title": "www.optometricmanagement.com",
+          "publisher": "www.optometricmanagement.com",
+          "url": "https://www.optometricmanagement.com/issues/2024/march/mini-refresh-part-2-strategies-for-optimizing-financial-success",
+          "accessed_at": "2026-12-14",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "bookkeepers for optometrists"
+        },
+        {
+          "title": "www.hhs.gov",
+          "publisher": "www.hhs.gov",
+          "url": "https://www.hhs.gov/hipaa/for-professionals/privacy/guidance/business-associates/index.html?rel=nofollow&target=blank",
+          "accessed_at": "2026-12-14",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "bookkeepers for optometrists"
+        }
+      ],
+      "evidence_packet": "scheduled-post:bookkeepers-for-optometrists",
+      "review_basis": "Automatic checks only (optometry scope, source count, term and slug overlap). No human review.",
+      "approval": {
+        "decision": "approved",
+        "mode": "automatic",
+        "owner": "standing-rule:optometry-auto-release-v1",
+        "rule_id": "optometry-auto-release-v1",
+        "approved_at": "2026-12-14T07:17:58.746Z"
+      }
     }
   ]
 }
