@@ -19,7 +19,9 @@ import { discoveryBookingHref } from '@data/navigation';
 import { BOOKING_LABEL } from '@utils/booking.mjs';
 
 export function getStaticPaths() {
-  return solutions.filter(item => !["front-desk-outsourcing", "medical-answering-service", "medical-virtual-assistant", "no-show-recovery", "optometry-virtual-assistant", "patient-recall"].includes(item.slug)).map(solution => ({
+  // Dedicated Studio pages own these slugs.
+  const studio = new Set(["front-desk-outsourcing", "medical-answering-service", "medical-virtual-assistant", "no-show-recovery", "optometry-virtual-assistant", "patient-recall"]);
+  return solutions.filter(item => !studio.has(item.slug)).map(solution => ({
     params: { slug: solution.slug },
     props: { solution }
   }));

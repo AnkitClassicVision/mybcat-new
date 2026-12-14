@@ -1,8 +1,10 @@
+/* global window, document, innerWidth */
 // Run after astro build. No live network or tracking. Use the real handler with a synthetic GraphQL transport.
 import { chromium } from 'playwright';
 import { strict as assert } from 'node:assert';
 import { randomUUID } from 'node:crypto';
 import { resolve, extname } from 'node:path';
+import { statusHandler } from '../api/book/status.mjs';
 import { contactHandler } from '../api/forms/contact.mjs';
 import { campaigns } from '../src/utils/campaigns.mjs';
 
@@ -15,6 +17,12 @@ const env = {
   VERCEL_ENV: 'preview',
   TWENTY_GRAPHQL_URL: 'https://crm.example.org/graphql',
   TWENTY_API_KEY: 'fixture',
+  DISCOVERY_CALENDAR_ID: 'test',
+  DISCOVERY_TITLE: 'Discovery',
+  DISCOVERY_ORGANIZER: 'host@example.org',
+  CALENDAR_CLIENT_ID: 'fixture',
+  CALENDAR_CLIENT_SECRET: 'fixture',
+  CALENDAR_REFRESH_TOKEN: 'fixture',
 };
 const errors = [];
 async function open(path, width, onSubmit) {
@@ -22,6 +30,11 @@ async function open(path, width, onSubmit) {
   page.setDefaultTimeout(4500);
   page.on('pageerror', (e) => errors.push([path, e.message]));
   await page.addInitScript(() => {
+    // Hold only the calendar poll until the test creates an appointment.
+    window.polls = [];
+    const schedule = window.setTimeout.bind(window);
+    window.setTimeout = (fn, ms, ...args) =>
+      ms === 30000 ? window.polls.push(fn) : schedule(fn, ms, ...args);
     window.captured = [];
     window.posthog = { capture: (event, props) => window.captured.push({ event, ...props }) };
   });
@@ -93,6 +106,28 @@ async function campaignTest(campaign, width) {
     if (requests.length === 6) await gate.promise;
     await route.fulfill(result);
   });
+  let appointment;
+  const calendar = statusHandler({ ...env, CAMPAIGN_SINK: 'twenty' }, async (url) =>
+    Response.json(
+      typeof url === 'string' ? { access_token: 'fixture' } : { items: appointment ? [appointment] : [] },
+    ),
+  );
+  await page.route(origin + '/api/book/status', async (route) => {
+    const result = await calendar(
+      {
+        method: 'POST',
+        body: route.request().postDataJSON(),
+        headers: { host: 'preview.example.org', origin, 'content-type': 'application/json' },
+      },
+      {
+        setHeader() {},
+        status(status) {
+          return { json: (json) => ({ status, json }) };
+        },
+      },
+    );
+    await route.fulfill(result);
+  });
   const roi = campaign === 'roi-calculator',
     kit = campaign.startsWith('idoc-');
   if (roi) {
@@ -153,7 +188,35 @@ async function campaignTest(campaign, width) {
     false,
     path + ' overflow',
   );
-  console.log(width, campaign, '6 requests, 1 person + linked note, 1 conversion per local collector');
+  const poll = () =>
+    page.evaluate(async () => {
+      await window.polls.shift()();
+    });
+  const bookings = () =>
+    page.evaluate(() => [
+      window.captured.filter((x) => x.event === 'discovery_call_scheduled').length,
+      window.dataLayer.filter((x) => x.event === 'mybcat_booking_confirmed').length,
+    ]);
+  await poll();
+  assert.deepEqual(await bookings(), [0, 0]);
+  appointment = {
+    id: 'synthetic',
+    status: 'confirmed',
+    created: new Date().toISOString(),
+    summary: 'Discovery',
+    organizer: { email: env.DISCOVERY_ORGANIZER },
+    attendees: [{ email }],
+    start: { dateTime: '2099-01-09T10:00:00-05:00' },
+    end: { dateTime: '2099-01-09T10:30:00-05:00' },
+  };
+  await poll();
+  assert.deepEqual(await bookings(), [1, 1]);
+  assert.equal(await page.evaluate(() => window.polls.length), 0);
+  console.log(
+    width,
+    campaign,
+    '6 requests, 1 person + linked note, 1 inquiry & 1 booking per local collector',
+  );
   await page.close();
 }
 try {

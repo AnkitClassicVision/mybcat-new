@@ -27,7 +27,9 @@ function getVerticalCaseStudies(verticalSlug: string) {
 }
 
 export const getStaticPaths: GetStaticPaths = async () => {
-  return enterpriseVerticals.filter(item => !["optometry-groups"].includes(item.slug)).map(vertical => ({
+  // Dedicated Studio pages own these slugs.
+  const studio = new Set(["optometry-groups"]);
+  return enterpriseVerticals.filter(item => !studio.has(item.slug)).map(vertical => ({
     params: { slug: vertical.slug },
     props: { vertical }
   }));

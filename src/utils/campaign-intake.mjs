@@ -1,3 +1,4 @@
+import { URL } from 'node:url';
 import { campaigns } from './campaigns.mjs';
 import { parseInquiry } from './contact-intake.mjs';
 
@@ -41,7 +42,9 @@ export function parseCampaign(raw) {
     contact.requested_meeting = 'Discovery';
     const utm = fields.utm_source;
     contact.utm_source =
-      route.source === 'idoc' && /^[a-z0-9_-]{1,64}$/i.test(utm || '') ? utm : route.source;
+      route.source === 'idoc' && typeof utm === 'string' && /^[a-z0-9_-]{1,64}$/i.test(utm)
+        ? utm
+        : route.source;
   } else if (route.variant) {
     contact.requested_meeting = 'IDOC kit';
     contact.variant = route.variant;
@@ -86,7 +89,7 @@ export async function forwardCampaign(input, env, fetcher) {
     method: 'POST',
     redirect: 'error',
     cache: 'no-store',
-    signal: AbortSignal.timeout(8500),
+    signal: globalThis.AbortSignal.timeout(8500),
     headers: {
       'Content-Type': 'application/json',
       'X-Forms-Token': env.CAMPAIGN_BRIDGE_TOKEN,

@@ -371,7 +371,7 @@ export default function ROICalculator() {
             <h3>Want to discuss your estimate?</h3>
             <p>Request a follow-up from our team. Your estimate is available above.</p>
           </div>
-          <form onSubmit={handleEmailSubmit} aria-busy={pending}>
+          <form className="ph-no-capture inspectletIgnore" onSubmit={handleEmailSubmit} aria-busy={pending}>
             <fieldset className="email-gate-form" disabled={pending}>
             <div className="gate-form-row">
               <div className="gate-form-field">

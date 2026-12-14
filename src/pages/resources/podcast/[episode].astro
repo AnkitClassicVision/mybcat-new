@@ -6,7 +6,12 @@ import { slug, episode } from '@/data/podcast/show.mjs';
 export function getStaticPaths() {
   return catalog.map((record) => ({ params: { episode: slug(record) }, props: { record } }));
 }
-const page = episode(Astro.props.record, catalog);
+// Only reviewed publisher text is served inline. New feed items retain the publisher link.
+const transcripts = import.meta.glob<string>('../../../data/podcast/transcripts/*.txt', {
+  query: '?raw', import: 'default', eager: true
+});
+const { record } = Astro.props;
+const page = episode(record, catalog, transcripts['../../../data/podcast/transcripts/' + record.n + '.txt']);
 ---
 
 <Studio title={page.title} description={page.desc} image="/images/podcast-cover.webp">
