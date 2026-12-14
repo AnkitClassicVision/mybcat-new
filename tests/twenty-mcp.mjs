@@ -1,10 +1,9 @@
 // Read-only integration checks. Never pass CRM results, headers or tokens to a logger.
+import { randomUUID } from 'node:crypto';
 import { campaigns } from '../src/utils/campaigns.mjs';
 
-const endpoints = {
-  isolated: 'http://127.0.0.1:4328/mcp',
-  internal: 'https://crm.mybcat.com/mcp',
-};
+const loopback = 'http://127.0.0.1:4328';
+const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 
 // Only fixed labels and status codes are safe to report. Never include provider text.
 export class McpCheckError extends Error {}
@@ -35,15 +34,16 @@ function parseReply(body, id) {
 }
 
 export async function twentyReader(mode) {
-  requireCheck(Object.hasOwn(endpoints, mode), 'Unknown target');
-  const token = mode === 'isolated' ? process.env.LOCAL_TWENTY_QA_TOKEN : process.env.TWENTY_QA_MCP_BEARER;
+  // Company API keys are for REST only. Keep MCP coverage on the disposable server.
+  requireCheck(mode === 'isolated', 'MCP requires loopback');
+  const token = process.env.LOCAL_TWENTY_QA_TOKEN;
   const headers = { 'content-type': 'application/json', accept: 'application/json, text/event-stream' };
   if (token) headers.authorization = 'Bearer ' + token;
   let sequence = 0;
   async function request(method, params) {
     const notification = method === 'notifications/initialized';
     const id = notification ? undefined : ++sequence;
-    const response = await fetch(endpoints[mode], {
+    const response = await fetch(loopback + '/mcp', {
       method: 'POST',
       headers,
       redirect: 'error',
@@ -88,12 +88,109 @@ export async function twentyReader(mode) {
     requireCheck(!hasNextPage && records.length <= 1, objectName + ' duplicate');
     return records[0];
   }
-  // No arbitrary email searches or general-purpose CRM operations.
+  return verifyRecords(find);
+}
+
+// An operational credential can only run a read-only probe at the fixed company
+// endpoint. Connected reads need their own QA credential and expected workspace.
+export async function restReader(mode) {
+  requireCheck(['isolated', 'probe', 'connected'].includes(mode), 'Unknown REST target');
+  const local = mode === 'isolated';
+  const probe = mode === 'probe';
+  const base = local
+    ? loopback + '/rest'
+    : probe
+      ? 'https://crm.mybcat.com/rest'
+      : process.env.TWENTY_QA_REST_URL;
+  const token = local
+    ? process.env.LOCAL_TWENTY_QA_TOKEN
+    : probe
+      ? process.env.TWENTY_REST_PROBE_BEARER
+      : process.env.TWENTY_QA_REST_BEARER;
+  requireCheck(token, probe ? 'REST probe credential required' : 'Dedicated REST reader required');
+  if (mode === 'connected') {
+    requireCheck(
+      /^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)*\.mybcat\.com\/rest$/.test(base),
+      'Expected company QA REST URL',
+    );
+    requireCheck(uuid.test(process.env.TWENTY_QA_WORKSPACE_ID), 'Expected QA workspace required');
+    requireCheck(token !== process.env.TWENTY_REST_PROBE_BEARER, 'Separate QA reader required');
+  }
+  async function get(path, params) {
+    const url = new URL(base + '/' + path);
+    url.search = new URLSearchParams(params).toString();
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: { authorization: 'Bearer ' + token, accept: 'application/json' },
+      cache: 'no-store',
+      redirect: 'error',
+      signal: AbortSignal.timeout(15000),
+    });
+    requireCheck(response.ok, 'Twenty REST HTTP ' + response.status);
+    const result = await response.json();
+    requireCheck(result.data && !result.errors?.length, 'REST request rejected');
+    return result;
+  }
+  const { data } = await get('metadata/objects', { limit: 200 });
+  const objects = Array.isArray(data) ? data : data.objects;
+  const workspaceId = objects?.[0]?.workspaceId;
+  requireCheck(
+    Array.isArray(objects) && uuid.test(workspaceId) && objects.every((o) => o.workspaceId === workspaceId),
+    'Unverified REST workspace',
+  );
+  if (mode === 'connected')
+    requireCheck(workspaceId === process.env.TWENTY_QA_WORKSPACE_ID, 'QA workspace mismatch');
+  const collections = {
+    person: 'people',
+    noteTarget: 'noteTargets',
+    taskTarget: 'taskTargets',
+    note: 'notes',
+    task: 'tasks',
+    opportunity: 'opportunities',
+  };
+  for (const collection of Object.values(collections))
+    requireCheck(
+      objects.some((o) => o.namePlural === collection && o.isActive !== false),
+      'Missing ' + collection,
+    );
+  async function find(objectName, filter) {
+    const collection = collections[objectName];
+    const field = objectName === 'person' ? 'emails.primaryEmail' : Object.keys(filter)[0];
+    const value = objectName === 'person' ? filter.emails.primaryEmail.eq : filter[field].eq;
+    requireCheck(objectName === 'person' || uuid.test(value), 'Invalid linked ID');
+    const result = await get(collection, { depth: 0, limit: 2, filter: field + '[eq]:"' + value + '"' });
+    const rows = result.data[collection];
+    requireCheck(
+      Array.isArray(rows) &&
+        rows.length <= 1 &&
+        result.totalCount === rows.length &&
+        result.pageInfo?.hasNextPage === false,
+      objectName + ' duplicate or incomplete result',
+    );
+    requireCheck(!rows.length || uuid.test(rows[0]?.id), 'Invalid record ID');
+    return rows[0];
+  }
+  if (probe) {
+    // Check permissions without fetching any business contact or relationship.
+    const missing = { eq: randomUUID() };
+    for (const [name, field] of [
+      ['noteTarget', 'targetPersonId'],
+      ['taskTarget', 'targetPersonId'],
+      ['note', 'id'],
+      ['task', 'id'],
+      ['opportunity', 'pointOfContactId'],
+    ])
+      requireCheck(!(await find(name, { [field]: missing })), 'Unexpected probe match');
+  }
+  return { workspaceId, read: verifyRecords(find) };
+}
+
+// Both transports enforce the same assertions. No arbitrary CRM searches.
+function verifyRecords(find) {
   return async (email, campaign) => {
     requireCheck(
       (Object.hasOwn(campaigns, campaign) || campaign === 'contact') &&
-        /^synthetic-[0-9a-f]{8}-[a-z-]+-(390|1366)@example\.org$/.test(email) &&
-        email.includes('-' + campaign + '-'),
+        /^synthetic-[0-9a-f]{8}-([a-z-]+)-(390|1366)@example\.org$/.exec(email)?.[1] === campaign,
       'Expected reserved test identity',
     );
     const person = await find('person', { emails: { primaryEmail: { eq: email } } }, ['id', 'emails']);
@@ -110,7 +207,12 @@ export async function twentyReader(mode) {
       'Missing linked record',
     );
     const note = await find('note', { id: { eq: noteLink.noteId } }, ['id', 'title', 'bodyV2']);
-    const task = await find('task', { id: { eq: taskLink.taskId } }, ['id', 'title', 'status', 'assigneeId']);
+    const task = await find('task', { id: { eq: taskLink.taskId } }, [
+      'id',
+      'title',
+      'status',
+      'assigneeId',
+    ]);
     requireCheck(
       note?.id === noteLink.noteId &&
         note.title?.startsWith('Website inquiry') &&

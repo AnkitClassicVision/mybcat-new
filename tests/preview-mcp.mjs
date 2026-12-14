@@ -1,6 +1,9 @@
 /* global window */
 // Run manually. Read the protected URL from a private pipe, never a CLI argument.
-// Local mode replaces the writer only. Readback always uses Twenty MCP.
+// --probe uses TWENTY_REST_PROBE_BEARER for GETs only at the company REST API.
+// --connected requires approved isolated destinations, TWENTY_QA_PREVIEW_ORIGIN,
+// TWENTY_QA_REST_URL, TWENTY_QA_WORKSPACE_ID and a read-only TWENTY_QA_REST_BEARER.
+// --isolated [--rest] [--local-inbox] runs the local handler and disposable services.
 import { chromium } from 'playwright';
 import { randomUUID } from 'node:crypto';
 import { setTimeout as pause } from 'node:timers/promises';
@@ -8,11 +11,12 @@ import { createInterface } from 'node:readline';
 import { campaigns } from '../src/utils/campaigns.mjs';
 import { contactHandler } from '../api/forms/contact.mjs';
 import { localWorkspace } from './local-twenty.mjs';
-import { McpCheckError, twentyReader } from './twenty-mcp.mjs';
+import { McpCheckError, restReader, twentyReader } from './twenty-mcp.mjs';
 
 const mode = process.argv[2];
 const local = mode === '--isolated';
 const probe = mode === '--probe';
+const rest = !local || process.argv.includes('--rest');
 const runId = randomUUID().slice(0, 8);
 let stage = 'initialization';
 function check(ok, message) {
@@ -42,19 +46,38 @@ async function loginUrl() {
   return parsed;
 }
 
-async function connect() {
-  try {
-    return await twentyReader(local ? 'isolated' : 'internal');
-  } catch (e) {
-    stage = /^Twenty MCP initialize HTTP \d{3}$/.test(e.message) ? e.message : 'Twenty MCP unavailable';
-    if (!probe) throw e;
-    console.log(stage);
-    return null;
+async function connect(crm) {
+  stage = 'Twenty reader';
+  if (!rest) return twentyReader('isolated');
+  const { workspaceId, read } = await restReader(mode.slice(2));
+  if (local) {
+    // Keep the independent GraphQL readback from localWorkspace. Only the writer
+    // uses this adapter, and its ephemeral credential can travel only to loopback.
+    const { TWENTY_GRAPHQL_URL, TWENTY_API_KEY, ...settings } = crm.settings;
+    const base = new URL(TWENTY_GRAPHQL_URL).origin;
+    crm.settings = {
+      ...settings,
+      TWENTY_QA_REST_URL: base + '/rest',
+      TWENTY_QA_WORKSPACE_ID: workspaceId,
+      TWENTY_QA_REST_KEY: TWENTY_API_KEY,
+    };
+    crm.transport = (url, init) => {
+      check(url.origin === base && url.pathname.startsWith('/rest/'), 'Unexpected local destination');
+      return fetch('http://127.0.0.1:4328' + url.pathname + url.search, { ...init, redirect: 'error' });
+    };
   }
+  return read;
 }
 
 async function main() {
-  check(['--probe', '--isolated', '--connected'].includes(mode), 'Choose --probe, --isolated or --connected');
+  check(
+    ['--probe', '--isolated', '--connected'].includes(mode),
+    'Choose --probe, --isolated or --connected',
+  );
+  check(
+    process.argv.slice(3).every((flag) => ['--rest', '--local-inbox'].includes(flag)),
+    'Unexpected option',
+  );
   check(local || !process.argv.includes('--local-inbox'), 'Inbox requires isolated mode');
   const link = await loginUrl();
   const origin = link.origin;
@@ -68,9 +91,14 @@ async function main() {
         CAMPAIGN_SINK: 'twenty',
       })
     : null;
-  const reader = await connect();
   stage = 'Chromium setup';
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
+  // Never pass the CRM credentials to Chromium or its subprocesses.
+  const env = Object.fromEntries(
+    ['PATH', 'HOME', 'LANG', 'TMPDIR', 'XDG_RUNTIME_DIR']
+      .filter((key) => process.env[key])
+      .map((key) => [key, process.env[key]]),
+  );
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, env });
   try {
     const ctx = await browser.newContext({ serviceWorkers: 'block' });
     await ctx.route('**/*', (route) => {
@@ -119,17 +147,25 @@ async function main() {
         intake.code === 400 && intake.status === 'invalid',
         'Preview rejected origin before form validation',
       );
-      check(reader, 'Twenty reader unavailable');
-      console.log('Preflight only. No submission attempted.');
+      const read = await connect(null);
+      check(
+        (await read('synthetic-' + runId + '-contact-390@example.org', 'contact')) === null,
+        'Probe identity already exists',
+      );
+      console.log(
+        'Twenty REST schema and reserved lookup passed. Preflight only. No submission attempted.',
+      );
       return;
     }
     if (!local) {
-      check(process.env.TWENTY_QA_MCP_BEARER, 'Authenticated reader required');
       check(intake.code === 400 && intake.status === 'invalid', 'Configured staging origin required');
       check(process.env.TWENTY_QA_PREVIEW_ORIGIN === origin, 'Configured isolated preview required');
     }
+    const reader = await connect(crm);
     console.log(
-      local ? 'Preview UI, isolated writer and MCP' : 'Connected preview and internal MCP',
+      local
+        ? 'Preview UI, isolated writer and ' + (rest ? 'REST' : 'MCP')
+        : 'Connected preview and QA REST',
       'run',
       runId,
     );
@@ -143,16 +179,16 @@ async function main() {
     for (const width of [390, 1366]) {
       for (const campaign of [...Object.keys(campaigns), 'contact']) {
         if (Date.now() < next) await pause(next - Date.now());
-        // Both the writer and the independent reads use the disposable workspace's API budget.
-        next = Date.now() + 22500;
+        // REST has separate task and link reads, plus workspace checks on both attempts.
+        next = Date.now() + (rest ? 30000 : 22500);
         stage = campaign + ' page';
         const page = await ctx.newPage();
         page.setDefaultTimeout(18000);
         await page.setViewportSize({ width, height: 850 });
         const email = 'synthetic-' + runId + '-' + campaign + '-' + width + '@example.org';
         const path = campaigns[campaign]?.path || '/contact/';
-        if (!local) {
-          stage = campaign + ' pre-submit MCP check';
+        if (!local || rest) {
+          stage = campaign + ' pre-submit identity check';
           check((await reader(email, campaign)) === null, 'Test identity already exists');
         }
         let attempts = 0,
@@ -219,7 +255,7 @@ async function main() {
           async () => {
             if (failure) throw failure;
             check(attempts === 1, 'Expected a lost response');
-            stage = campaign + ' first MCP read';
+            stage = campaign + ' first CRM read';
             const ids = await reader(email, campaign);
             check(ids, 'No matching person');
             if (crm) {
@@ -231,7 +267,7 @@ async function main() {
           async (ids) => {
             if (failure) throw failure;
             check(attempts === 2, 'Expected a single retry');
-            stage = campaign + ' retry MCP read';
+            stage = campaign + ' retry CRM read';
             const again = await reader(email, campaign);
             check(again && ids.every((id, i) => id && id === again[i]), 'Changed CRM links');
             if (crm) {

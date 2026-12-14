@@ -36,6 +36,8 @@ function id(secret,value){
   return [h.slice(0,8),h.slice(8,12),'4'+h.slice(13,16),'8'+h.slice(17,20),h.slice(20,32)].join('-');
 }
 export function twentyTransport(env,signal,fetcher=globalThis.fetch){
+  if (env.TWENTY_QA_REST_URL || env.TWENTY_QA_REST_KEY || env.TWENTY_QA_WORKSPACE_ID)
+    return previewRestStore(env, signal, fetcher);
   const url=new URL(env.TWENTY_GRAPHQL_URL);
   if(url.protocol!=='https:'||url.username||url.password||url.search||url.hash||url.pathname!=='/graphql'||
      !env.TWENTY_API_KEY||!env.CONTACT_ID_SECRET||env.CONTACT_ID_SECRET.length<32)throw Error('configuration');
@@ -55,49 +57,134 @@ export function twentyTransport(env,signal,fetcher=globalThis.fetch){
 const personQuery='query FindContact($email:String!){people(first:2,filter:{emails:{primaryEmail:{eq:$email}}}){edges{node{id emails{primaryEmail}}}}}';
 const lookup='query Receipt($id:UUID!){noteTargets(first:1,filter:{id:{eq:$id}}){edges{node{id noteId targetPersonId}}}}';
 const notes='query InquiryNote($id:UUID!){notes(first:1,filter:{id:{eq:$id}}){edges{node{id}}}}';
-export async function saveInquiry(input,secret,query,assigneeId){
+// Keep the existing GraphQL transport (also used by the independent local checks).
+// Both stores implement the same operations and use the same replay keys below.
+function graphStore(query) {
+  const first = (result) => result.edges[0]?.node;
+  return {
+    people: async (email) => (await query(personQuery, { email })).people.edges.map(({ node }) => node),
+    createPerson: async (data) =>
+      (await query('mutation NewContact($data:PersonCreateInput!){createPerson(data:$data){id}}', { data })).createPerson,
+    noteTarget: async (id) => first((await query(lookup, { id })).noteTargets),
+    note: async (id) => first((await query(notes, { id })).notes),
+    createNote: async (data) =>
+      (await query('mutation Inquiry($data:NoteCreateInput!){createNote(data:$data){id}}', { data })).createNote,
+    linkNote: async (data) =>
+      (await query('mutation Link($data:NoteTargetCreateInput!){createNoteTarget(data:$data){id}}', { data })).createNoteTarget,
+    async followUp(task, link) {
+      const result = await query(`query FollowUp($task:UUID!,$link:UUID!){
+        tasks(first:1,filter:{id:{eq:$task}}){edges{node{id}}}
+        taskTargets(first:1,filter:{id:{eq:$link}}){edges{node{id taskId targetPersonId}}}
+      }`, { task, link });
+      return { task: first(result.tasks), link: first(result.taskTargets) };
+    },
+    createTask: async (data) =>
+      (await query('mutation NewFollowUp($data:TaskCreateInput!){createTask(data:$data){id assigneeId}}', { data })).createTask,
+    linkTask: async (data) =>
+      (await query('mutation AssignPerson($data:TaskTargetCreateInput!){createTaskTarget(data:$data){id}}', { data })).createTaskTarget,
+  };
+}
+
+// Preview-only REST credentials are deliberately separate from the operational API key.
+// Verify the authenticated workspace before sending any inquiry fields or accepting a write.
+function previewRestStore(env, signal, fetcher) {
+  const { TWENTY_QA_REST_URL: base, TWENTY_QA_WORKSPACE_ID: workspace, TWENTY_QA_REST_KEY: key } = env;
+  const url = new URL(base);
+  if (env.VERCEL_ENV !== 'preview' || env.TWENTY_GRAPHQL_URL || env.TWENTY_API_KEY ||
+      url.protocol !== 'https:' || base !== url.origin + '/rest' ||
+      !uuid.test(workspace) || !key || !(env.CONTACT_ID_SECRET?.length >= 32))
+    throw Error('configuration');
+  const headers = { 'content-type': 'application/json', authorization: 'Bearer ' + key };
+  let verified = false;
+  async function request(path, data) {
+    if (!verified && path !== 'metadata/objects?limit=200') throw Error('workspace');
+    const response = await fetcher(new URL(base + '/' + path), {
+      method: data ? 'POST' : 'GET', headers, signal, redirect: 'error', cache: 'no-store',
+      body: data ? JSON.stringify(data) : undefined,
+    });
+    if (!response.ok) throw Error('receiver');
+    const result = await response.json();
+    if (!result.data || result.errors?.length) throw Error('receiver');
+    return result;
+  }
+  async function find(collection, field, value) {
+    const filter = encodeURIComponent(field + '[eq]:"' + value + '"');
+    const result = await request(collection + '?depth=0&limit=2&filter=' + filter);
+    const rows = result.data[collection];
+    if (!Array.isArray(rows) || result.totalCount !== rows.length || result.pageInfo?.hasNextPage !== false ||
+        rows.length > 1 || (rows.length && !uuid.test(rows[0]?.id))) throw Error('ambiguous');
+    return rows;
+  }
+  const one = async (collection, id) => (await find(collection, 'id', id))[0];
+  const create = (collection, operation) => async (data) => (await request(collection, data)).data[operation];
+  return {
+    async people(email) {
+      // Never put visitor data or user-controlled filter syntax in a REST query string.
+      if (!/^synthetic-[0-9a-f]{8}-[a-z-]+-(390|1366)@example\.org$/.test(email)) throw Error('identity');
+      const { data } = await request('metadata/objects?limit=200');
+      const objects = Array.isArray(data) ? data : data.objects;
+      const required = ['people', 'notes', 'noteTargets'];
+      if (env.TWENTY_FOLLOWUP_ASSIGNEE_ID) required.push('tasks', 'taskTargets');
+      if (!Array.isArray(objects) || !objects.every((o) => o.workspaceId === workspace) ||
+          !required.every((name) => objects.some((o) => o.namePlural === name && o.isActive !== false)))
+        throw Error('workspace');
+      verified = true;
+      return find('people', 'emails.primaryEmail', email);
+    },
+    createPerson: create('people', 'createPerson'),
+    noteTarget: (id) => one('noteTargets', id),
+    note: (id) => one('notes', id),
+    createNote: create('notes', 'createNote'),
+    linkNote: create('noteTargets', 'createNoteTarget'),
+    async followUp(taskId, linkId) {
+      const [task, link] = await Promise.all([one('tasks', taskId), one('taskTargets', linkId)]);
+      return { task, link };
+    },
+    createTask: create('tasks', 'createTask'),
+    linkTask: create('taskTargets', 'createTaskTarget'),
+  };
+}
+
+export async function saveInquiry(input,secret,transport,assigneeId){
   if(assigneeId && !uuid.test(assigneeId))throw Error('configuration');
+  const store = typeof transport === 'function' ? graphStore(transport) : transport;
   const {contact,requestKey,interest,workflow,source,episode}=input;
   const token=requestKey+JSON.stringify({contact,interest,workflow});
   const noteId=id(secret,'note:'+token),targetId=id(secret,'target:'+token);
-  const contacts=(await query(personQuery,{email:contact.email})).people.edges;
+  const contacts=await store.people(contact.email);
   if(contacts.length>1)throw Error('ambiguous');
-  let person=contacts[0]?.node;
+  let person=contacts[0];
   if(person){
     if(person.emails?.primaryEmail?.toLowerCase()!==contact.email||!uuid.test(person.id))throw Error('identity');
   }else{
     const personId=id(secret,'person:'+contact.email);
-    const result=await query('mutation NewContact($data:PersonCreateInput!){createPerson(data:$data){id}}',
-      {data:{id:personId,name:{firstName:contact.firstname,lastName:contact.lastname||''},emails:{primaryEmail:contact.email}}});
-    if(result.createPerson?.id!==personId)throw Error('person');
-    person=result.createPerson;
+    person=await store.createPerson({id:personId,name:{firstName:contact.firstname,lastName:contact.lastname||''},emails:{primaryEmail:contact.email}});
+    if(person?.id!==personId)throw Error('person');
   }
   const receipt=async()=>{
-    const edge=(await query(lookup,{id:targetId})).noteTargets.edges[0]?.node;
+    const edge=await store.noteTarget(targetId);
     if(!edge)return false;
     if(edge.id!==targetId||edge.noteId!==noteId||edge.targetPersonId!==person.id)throw Error('mismatch');
     return true;
   };
   if(!await receipt()){
-    const existing=(await query(notes,{id:noteId})).notes.edges;
-    if(!existing.length){
+    const existing=await store.note(noteId);
+    if(!existing){
       // Only plain text blocks. Form content cannot insert links, mentions or tracking markup.
       const meta=JSON.stringify({version:1,interest,workflow,source,episode});
       const lines=[...Object.entries(contact).map(([k,v])=>k+' — '+v),'MyBCAT source '+meta];
       const blocknote=JSON.stringify(lines.map((text,i)=>({id:id(secret,noteId+':'+i),type:'paragraph',
         props:{},content:[{type:'text',text,styles:{}}],children:[]})));
-      const result=await query('mutation Inquiry($data:NoteCreateInput!){createNote(data:$data){id}}',
-        {data:{id:noteId,title:'Website inquiry · '+interests[interest],bodyV2:{blocknote}}});
-      if(result.createNote?.id!==noteId)throw Error('note');
-    }else if(existing[0].node.id!==noteId)throw Error('note');
-    const result=await query('mutation Link($data:NoteTargetCreateInput!){createNoteTarget(data:$data){id}}',
-      {data:{id:targetId,noteId,targetPersonId:person.id}});
-    if(result.createNoteTarget?.id!==targetId||!await receipt())throw Error('receipt');
+      const result=await store.createNote({id:noteId,title:'Website inquiry · '+interests[interest],bodyV2:{blocknote}});
+      if(result?.id!==noteId)throw Error('note');
+    }else if(existing.id!==noteId)throw Error('note');
+    const result=await store.linkNote({id:targetId,noteId,targetPersonId:person.id});
+    if(result?.id!==targetId||!await receipt())throw Error('receipt');
   }
   if (assigneeId) {
     await ensureFollowUp({
       secret, noteId, personId: person.id, assigneeId, label: contact.campaign || interests[interest],
-    }, query);
+    }, store);
   }
   return {status:'saved',requestKey,receipt:id(secret,'public:'+targetId)};
 }
@@ -105,16 +192,11 @@ export async function saveInquiry(input,secret,query,assigneeId){
 // Optional for workspaces that do not already route new notes to sales.
 // Keep task IDs tied to the inquiry so retries repair an incomplete link and
 // never overwrite an agent's edits, reassignment or completion.
-async function ensureFollowUp({ secret, noteId, personId, assigneeId, label }, query) {
+async function ensureFollowUp({ secret, noteId, personId, assigneeId, label }, store) {
   const taskId = id(secret, 'follow-up:' + noteId);
   const linkId = id(secret, 'follow-up-link:' + noteId);
-  const read = () => query(`query FollowUp($task:UUID!,$link:UUID!){
-    tasks(first:1,filter:{id:{eq:$task}}){edges{node{id}}}
-    taskTargets(first:1,filter:{id:{eq:$link}}){edges{node{id taskId targetPersonId}}}
-  }`, { task: taskId, link: linkId });
-  function linked(state) {
-    const task = state.tasks.edges[0]?.node;
-    const link = state.taskTargets.edges[0]?.node;
+  const read = () => store.followUp(taskId, linkId);
+  function linked({ task, link }) {
     if (task && task.id !== taskId) throw Error('task');
     if (!link) return false;
     if (!task || link.id !== linkId || link.taskId !== taskId || link.targetPersonId !== personId)
@@ -123,17 +205,11 @@ async function ensureFollowUp({ secret, noteId, personId, assigneeId, label }, q
   }
   const existing = await read();
   if (linked(existing)) return;
-  if (!existing.tasks.edges.length) {
-    const task = await query(
-      'mutation NewFollowUp($data:TaskCreateInput!){createTask(data:$data){id assigneeId}}',
-      { data: { id: taskId, title: 'Website follow-up · ' + label, assigneeId } },
-    );
-    if (task.createTask?.id !== taskId || task.createTask.assigneeId !== assigneeId)
+  if (!existing.task) {
+    const task = await store.createTask({ id: taskId, title: 'Website follow-up · ' + label, assigneeId });
+    if (task?.id !== taskId || task.assigneeId !== assigneeId)
       throw Error('assignment');
   }
-  const link = await query(
-    'mutation AssignPerson($data:TaskTargetCreateInput!){createTaskTarget(data:$data){id}}',
-    { data: { id: linkId, taskId, targetPersonId: personId } },
-  );
-  if (link.createTaskTarget?.id !== linkId || !linked(await read())) throw Error('follow-up');
+  const link = await store.linkTask({ id: linkId, taskId, targetPersonId: personId });
+  if (link?.id !== linkId || !linked(await read())) throw Error('follow-up');
 }
