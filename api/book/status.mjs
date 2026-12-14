@@ -1,6 +1,8 @@
 import { configured, verify, confirmed } from '../../src/utils/calendar-confirmation.mjs';
+import { withPreviewOrigin } from '../../src/utils/preview-origin.mjs';
 
-export function statusHandler(env, fetcher = fetch) {
+export function statusHandler(settings, fetcher = fetch) {
+  const env = withPreviewOrigin(settings);
   return async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     const no = (code) => res.status(code).json({ confirmed: false });

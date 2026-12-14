@@ -1,9 +1,11 @@
 import { parseCampaign, forwardCampaign } from '../../src/utils/campaign-intake.mjs';
 import { configured, ticket } from '../../src/utils/calendar-confirmation.mjs';
 import { parseInquiry, saveInquiry, twentyTransport } from '../../src/utils/contact-intake.mjs';
+import { withPreviewOrigin } from '../../src/utils/preview-origin.mjs';
 
 // This route has one writer. Never fan out to both the old bridge and the CRM.
-export function contactHandler(env, fetcher = fetch) {
+export function contactHandler(settings, fetcher = fetch) {
+  const env = withPreviewOrigin(settings);
   return async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     const fail = (code) => res.status(code).json({ status: code === 400 ? 'invalid' : 'unconfirmed' });
