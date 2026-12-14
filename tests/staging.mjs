@@ -1,16 +1,20 @@
 /* global window, document, innerWidth */
-// Run after astro build. No live network or tracking. Use the real handler with a synthetic GraphQL transport.
+// Run after astro build. External requests are blocked. The optional local
+// services use only the fixed loopback endpoints in tests/local-*.
+import { localWorkspace } from './local-twenty.mjs';
+import { localTelemetry, previewHtml } from './local-telemetry.mjs';
 import { chromium } from 'playwright';
 import { strict as assert } from 'node:assert';
 import { randomUUID } from 'node:crypto';
+import { setTimeout as pause } from 'node:timers/promises';
 import { resolve, extname } from 'node:path';
 import { statusHandler } from '../api/book/status.mjs';
 import { contactHandler } from '../api/forms/contact.mjs';
 import { campaigns } from '../src/utils/campaigns.mjs';
 
+const sdk = process.argv.includes('--sdk');
 const origin = 'https://preview.example.org';
 const root = resolve('.vercel/output/static');
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 const env = {
   CONTACT_ID_SECRET: randomUUID(),
   CONTACT_TEST_ORIGIN: origin,
@@ -24,35 +28,68 @@ const env = {
   CALENDAR_CLIENT_SECRET: 'fixture',
   CALENDAR_REFRESH_TOKEN: 'fixture',
 };
+const crm = process.argv.includes('--local-twenty') ? await localWorkspace(env) : null;
+if (process.argv.includes('--local-inbox') && !crm) throw Error('--local-inbox requires --local-twenty');
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 const errors = [];
-async function open(path, width, onSubmit) {
+async function open(path, width, onSubmit, received) {
   const page = await browser.newPage({ viewport: { width, height: 850 } });
-  page.setDefaultTimeout(4500);
+  page.setDefaultTimeout(crm ? 15500 : 4500);
   page.on('pageerror', (e) => errors.push([path, e.message]));
-  await page.addInitScript(() => {
+  await page.addInitScript((useSdk) => {
     // Hold only the calendar poll until the test creates an appointment.
     window.polls = [];
     const schedule = window.setTimeout.bind(window);
     window.setTimeout = (fn, ms, ...args) =>
       ms === 30000 ? window.polls.push(fn) : schedule(fn, ms, ...args);
     window.captured = [];
-    window.posthog = { capture: (event, props) => window.captured.push({ event, ...props }) };
-  });
+    if (!useSdk)
+      window.posthog = {
+        capture: (event, props) => window.captured.push({ event, ...props }),
+      };
+  }, sdk);
   await page.route('**/*', async (route) => {
     const url = new URL(route.request().url());
-    if (url.origin !== origin) return route.abort();
+    if (url.origin !== origin) return sdk ? localTelemetry(route, received) : route.abort();
     if (url.pathname === '/api/forms/contact' && onSubmit) return onSubmit(route);
     const file = resolve(root, '.' + url.pathname + (url.pathname.endsWith('/') ? 'index.html' : ''));
     if (!file.startsWith(root + '/') || !extname(file)) return route.abort();
+    if (sdk && file.endsWith('.html'))
+      return route.fulfill({
+        contentType: 'text/html',
+        body: await previewHtml(file),
+      });
     await route.fulfill({ path: file }).catch(() => route.abort());
   });
   await page.goto(origin + path, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => !!window.MyBCATLeadSource);
+  if (sdk) {
+    await page.waitForFunction(() => !!window.posthog?.__loaded);
+    await page.evaluate(() => {
+      // Include automated browsers only in this offline SDK test.
+      window.posthog.set_config({ opt_out_useragent_filter: true });
+      window.posthog.on('eventCaptured', (event) => window.captured.push({ event: event.event }));
+    });
+  }
+  // Preserve the GTM interaction gate and forbid Ads user data before loading tags.
+  assert.equal(await page.evaluate(() => !!window.__gtmLoaded), false);
+  await page.mouse.click(2, 2);
+  assert.equal(
+    await page.evaluate(() => {
+      const data = window.dataLayer;
+      const consent = data.findIndex(
+        (x) => x[0] === 'consent' && x[1] === 'default' && x[2]?.ad_user_data === 'denied',
+      );
+      return consent >= 0 && consent < data.findIndex((x) => x.event === 'gtm.js');
+    }),
+    true,
+  );
   return page;
 }
 async function campaignTest(campaign, width) {
   const path = campaigns[campaign]?.path || '/contact/';
-  const requests = [],
+  const received = [],
+    requests = [],
     state = {};
   const gate = Promise.withResolvers();
   const transport = async (url, init) => {
@@ -66,7 +103,9 @@ async function campaignTest(campaign, width) {
       ['Receipt', 'noteTargets'],
     ]) {
       if (query.includes(op))
-        return Response.json({ data: { [key]: { edges: state[key] ? [{ node: state[key] }] : [] } } });
+        return Response.json({
+          data: { [key]: { edges: state[key] ? [{ node: state[key] }] : [] } },
+        });
     }
     for (const [op, key] of [
       ['createPerson', 'people'],
@@ -80,32 +119,53 @@ async function campaignTest(campaign, width) {
     }
     throw Error('unexpected operation');
   };
-  const page = await open(path + '?utm_source=partner&utm_medium=email', width, async (route) => {
-    const body = route.request().postDataJSON();
-    requests.push(body);
-    const settings =
-      requests.length === 1 ? env : { ...env, CONTACT_SINK: 'twenty', CAMPAIGN_SINK: 'twenty' };
-    if (requests.length === 2) return route.fulfill({ status: 422, json: { status: 'rejected' } });
-    if (requests.length === 3)
-      return route.fulfill({ json: { status: 'saved', requestKey: randomUUID(), receipt: 'wrong' } });
-    if (requests.length === 4) return route.abort();
-    const result = await contactHandler(settings, transport)(
-      {
-        method: 'POST',
-        body,
-        headers: { host: 'preview.example.org', origin, 'content-type': 'application/json' },
-      },
-      {
-        setHeader() {},
-        status(code) {
-          return { json: (json) => ({ status: code, json }) };
+  const page = await open(
+    path + '?utm_source=partner&utm_medium=email',
+    width,
+    async (route) => {
+      const body = route.request().postDataJSON();
+      requests.push(body);
+      const settings =
+        requests.length === 1
+          ? env
+          : {
+              ...(crm?.settings || env),
+              CONTACT_SINK: 'twenty',
+              CAMPAIGN_SINK: 'twenty',
+            };
+      if (requests.length === 2) return route.fulfill({ status: 422, json: { status: 'rejected' } });
+      if (requests.length === 3)
+        return route.fulfill({
+          json: { status: 'saved', requestKey: randomUUID(), receipt: 'wrong' },
+        });
+      if (requests.length === 4) return route.abort();
+      const result = await contactHandler(settings, crm?.transport || transport)(
+        {
+          method: 'POST',
+          body,
+          headers: {
+            host: 'preview.example.org',
+            origin,
+            'content-type': 'application/json',
+          },
         },
-      },
-    );
-    if (requests.length === 5) return route.abort(); // response lost after all three writes
-    if (requests.length === 6) await gate.promise;
-    await route.fulfill(result);
-  });
+        {
+          setHeader() {},
+          status(code) {
+            return { json: (json) => ({ status: code, json }) };
+          },
+        },
+      );
+      if (requests.length === 5) {
+        assert.equal(result.status, 200, 'save must succeed before dropping receipt');
+        if (crm) await crm.readBack(email, campaign);
+        return route.abort();
+      }
+      if (requests.length === 6) await gate.promise;
+      await route.fulfill(result);
+    },
+    received,
+  );
   let appointment;
   const calendar = statusHandler({ ...env, CAMPAIGN_SINK: 'twenty' }, async (url) =>
     Response.json(
@@ -117,7 +177,11 @@ async function campaignTest(campaign, width) {
       {
         method: 'POST',
         body: route.request().postDataJSON(),
-        headers: { host: 'preview.example.org', origin, 'content-type': 'application/json' },
+        headers: {
+          host: 'preview.example.org',
+          origin,
+          'content-type': 'application/json',
+        },
       },
       {
         setHeader() {},
@@ -138,7 +202,7 @@ async function campaignTest(campaign, width) {
     for (const n of ['$28,350', '$26,950', '$2,100']) assert.ok(estimate.includes(n), n);
   }
   const form = page.locator(roi ? 'form:has(#workEmail)' : kit ? '#idoc-kit-form' : '#contact-form');
-  const email = 'synthetic@example.org';
+  const email = crm?.identity(campaign, width) || 'synthetic@example.org';
   for (const [name, id, value] of [
     ['firstname', 'firstName', 'Fixture'],
     ['lastname', 'lastName', 'Synthetic'],
@@ -173,6 +237,7 @@ async function campaignTest(campaign, width) {
   await success.waitFor();
   assert.equal(requests.length, 6);
   for (const body of requests) assert.deepEqual(body, requests[0]);
+  if (crm) Object.assign(state, await crm.readBack(email, campaign));
   assert.equal(state.noteTargets.noteId, state.notes.id);
   assert.equal(state.noteTargets.targetPersonId, state.people.id);
   assert.ok(state.notes.bodyV2.blocknote.includes(campaign));
@@ -212,6 +277,17 @@ async function campaignTest(campaign, width) {
   await poll();
   assert.deepEqual(await bookings(), [1, 1]);
   assert.equal(await page.evaluate(() => window.polls.length), 0);
+  if (sdk) {
+    const matches = (name) => received.filter((e) => e.event === name).length;
+    for (let attempt = 0; attempt < 60 && !matches('discovery_call_scheduled'); attempt++)
+      await page.waitForTimeout(100);
+    assert.equal(matches(event), 1);
+    assert.equal(matches('discovery_call_scheduled'), 1);
+    assert.doesNotMatch(
+      JSON.stringify(received),
+      /Fixture|2025550101|@example|Example Practice|MyBCAT source/i,
+    );
+  }
   console.log(
     width,
     campaign,
@@ -220,8 +296,17 @@ async function campaignTest(campaign, width) {
   await page.close();
 }
 try {
+  let nextCase = 0;
   for (const width of [390, 1366]) {
-    for (const campaign of [...Object.keys(campaigns), 'contact']) await campaignTest(campaign, width);
+    for (const campaign of [...Object.keys(campaigns), 'contact']) {
+      // A full save, replay and two independent readbacks cost 20 requests.
+      // Leave headroom under the self-hosted default of 100 requests per minute.
+      if (crm) {
+        if (nextCase > Date.now()) await pause(nextCase - Date.now());
+        nextCase = Date.now() + 15500;
+      }
+      await campaignTest(campaign, width);
+    }
   }
   assert.deepEqual(errors, []);
 } finally {

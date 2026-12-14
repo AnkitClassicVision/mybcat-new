@@ -104,3 +104,40 @@ test('publisher URLs, archive, unique pages, escaped text and no speculative aud
   }
   assert.ok(!episode({...list[0],title:'<script>'},list).body.includes('<script>'));
 });
+
+test('optional follow-up repairs a partial assignment and leaves completed work alone', async () => {
+  const { query, state } = crm();
+  const assignee = randomUUID();
+  let task, link;
+  const withTasks = async (q, v) => {
+    const edges = (node) => ({ edges: node ? [{ node }] : [] });
+    if (q.includes('query FollowUp')) return { tasks: edges(task), taskTargets: edges(link) };
+    if (q.includes('NewFollowUp')) {
+      assert.equal(task, undefined);
+      task = v.data;
+      throw Error('lost after write');
+    }
+    if (q.includes('AssignPerson')) {
+      assert.equal(link, undefined);
+      link = v.data;
+      return { createTaskTarget: link };
+    }
+    return query(q, v);
+  };
+  await assert.rejects(saveInquiry(clean, key, withTasks, 'invalid'));
+  assert.equal(state.writes, 0);
+  await assert.rejects(saveInquiry(clean, key, withTasks, assignee), /lost after write/);
+  assert.equal(task.assigneeId, assignee);
+  assert.ok(!task.title.includes(clean.contact.email));
+  const saved = await saveInquiry(clean, key, withTasks, assignee);
+  assert.equal(link.taskId, task.id);
+  assert.equal(link.targetPersonId, state.person.id);
+  task.status = 'DONE';
+  task.assigneeId = randomUUID();
+  assert.deepEqual(await saveInquiry(clean, key, withTasks, assignee), saved);
+  assert.equal(task.status, 'DONE');
+  assert.notEqual(task.assigneeId, assignee);
+  assert.equal(state.writes, 3);
+  link.targetPersonId = randomUUID();
+  await assert.rejects(saveInquiry(clean, key, withTasks, assignee), /task link/);
+});

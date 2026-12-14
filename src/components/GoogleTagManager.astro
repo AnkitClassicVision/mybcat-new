@@ -7,16 +7,28 @@
  * GTM Container: GTM-MFK3VKPN
  */
 
+import { campaigns } from '../utils/campaigns.mjs';
+
+const path = Astro.url.pathname.replace(/\/?$/, '/');
+const protectLead = path === '/contact/' || Object.values(campaigns).some((route) => route.path === path);
 const GTM_ID = 'GTM-MFK3VKPN';
 ---
 
 <!-- Google Tag Manager - deferred until consent or meaningful interaction -->
-<script is:inline define:vars={{ GTM_ID }}>
+<script is:inline define:vars={{ GTM_ID, protectLead }}>
   function loadGTM() {
     if (window.__gtmLoaded) return;
     window.__gtmLoaded = true;
 
     window.dataLayer = window.dataLayer || [];
+    // Ads can automatically collect hashed form fields even on failed attempts.
+    // Restrict only user data on these forms before loading any Google tags.
+    if (protectLead) {
+      // Google expects the gtag Arguments object, not a nested array.
+      // eslint-disable-next-line prefer-rest-params
+      function setConsent() { window.dataLayer.push(arguments); }
+      setConsent('consent', 'default', { ad_user_data: 'denied' });
+    }
     window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
     const script = document.createElement('script');
     script.async = true;

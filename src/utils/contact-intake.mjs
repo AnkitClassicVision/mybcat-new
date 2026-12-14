@@ -55,7 +55,8 @@ export function twentyTransport(env,signal,fetcher=globalThis.fetch){
 const personQuery='query FindContact($email:String!){people(first:2,filter:{emails:{primaryEmail:{eq:$email}}}){edges{node{id emails{primaryEmail}}}}}';
 const lookup='query Receipt($id:UUID!){noteTargets(first:1,filter:{id:{eq:$id}}){edges{node{id noteId targetPersonId}}}}';
 const notes='query InquiryNote($id:UUID!){notes(first:1,filter:{id:{eq:$id}}){edges{node{id}}}}';
-export async function saveInquiry(input,secret,query){
+export async function saveInquiry(input,secret,query,assigneeId){
+  if(assigneeId && !uuid.test(assigneeId))throw Error('configuration');
   const {contact,requestKey,interest,workflow,source,episode}=input;
   const token=requestKey+JSON.stringify({contact,interest,workflow});
   const noteId=id(secret,'note:'+token),targetId=id(secret,'target:'+token);
@@ -93,5 +94,46 @@ export async function saveInquiry(input,secret,query){
       {data:{id:targetId,noteId,targetPersonId:person.id}});
     if(result.createNoteTarget?.id!==targetId||!await receipt())throw Error('receipt');
   }
+  if (assigneeId) {
+    await ensureFollowUp({
+      secret, noteId, personId: person.id, assigneeId, label: contact.campaign || interests[interest],
+    }, query);
+  }
   return {status:'saved',requestKey,receipt:id(secret,'public:'+targetId)};
+}
+
+// Optional for workspaces that do not already route new notes to sales.
+// Keep task IDs tied to the inquiry so retries repair an incomplete link and
+// never overwrite an agent's edits, reassignment or completion.
+async function ensureFollowUp({ secret, noteId, personId, assigneeId, label }, query) {
+  const taskId = id(secret, 'follow-up:' + noteId);
+  const linkId = id(secret, 'follow-up-link:' + noteId);
+  const read = () => query(`query FollowUp($task:UUID!,$link:UUID!){
+    tasks(first:1,filter:{id:{eq:$task}}){edges{node{id}}}
+    taskTargets(first:1,filter:{id:{eq:$link}}){edges{node{id taskId targetPersonId}}}
+  }`, { task: taskId, link: linkId });
+  function linked(state) {
+    const task = state.tasks.edges[0]?.node;
+    const link = state.taskTargets.edges[0]?.node;
+    if (task && task.id !== taskId) throw Error('task');
+    if (!link) return false;
+    if (!task || link.id !== linkId || link.taskId !== taskId || link.targetPersonId !== personId)
+      throw Error('task link');
+    return true;
+  }
+  const existing = await read();
+  if (linked(existing)) return;
+  if (!existing.tasks.edges.length) {
+    const task = await query(
+      'mutation NewFollowUp($data:TaskCreateInput!){createTask(data:$data){id assigneeId}}',
+      { data: { id: taskId, title: 'Website follow-up · ' + label, assigneeId } },
+    );
+    if (task.createTask?.id !== taskId || task.createTask.assigneeId !== assigneeId)
+      throw Error('assignment');
+  }
+  const link = await query(
+    'mutation AssignPerson($data:TaskTargetCreateInput!){createTaskTarget(data:$data){id}}',
+    { data: { id: linkId, taskId, targetPersonId: personId } },
+  );
+  if (link.createTaskTarget?.id !== linkId || !linked(await read())) throw Error('follow-up');
 }

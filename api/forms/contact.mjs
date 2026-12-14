@@ -39,6 +39,7 @@ export function contactHandler(env, fetcher = fetch) {
           input,
           env.CONTACT_ID_SECRET,
           twentyTransport(env, AbortSignal.timeout(8500), fetcher),
+          env.TWENTY_FOLLOWUP_ASSIGNEE_ID,
         );
       } else if (input.contact.campaign && sink === 'bridge') {
         result = await forwardCampaign(input, env, fetcher);
