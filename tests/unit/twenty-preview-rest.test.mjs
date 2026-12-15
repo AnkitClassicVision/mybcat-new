@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { contactHandler } from '../../api/forms/contact.mjs';
 import { twentyTransport } from '../../src/utils/contact-intake.mjs';
 import { withPreviewOrigin } from '../../src/utils/preview-origin.mjs';
-import { restReader, twentyReader } from '../twenty-mcp.mjs';
+import { isolatedRestRoles, restReader, twentyReader } from '../twenty-mcp.mjs';
 
 const host = 'mybcat-123456789-mybcat.vercel.app';
 const origin = 'https://' + host;
@@ -222,6 +222,10 @@ test('REST retries repair a lost task link and never repeat a completed write', 
 // Use generated fixtures only. No unit test can fall through to a real CRM fetch.
 function readerFixture(t) {
   const env = {
+    LOCAL_TWENTY_QA_TOKEN: randomUUID(),
+    LOCAL_TWENTY_QA_REST_KEY: randomUUID(),
+    LOCAL_TWENTY_QA_REST_BEARER: randomUUID(),
+    TWENTY_API_KEY: randomUUID(),
     TWENTY_QA_REST_BEARER: randomUUID(),
     TWENTY_REST_PROBE_BEARER: randomUUID(),
     TWENTY_QA_REST_KEY: randomUUID(),
@@ -249,8 +253,46 @@ function readerFixture(t) {
   return fixture;
 }
 
+test('isolated REST verifies distinct grants before any request and uses the reader only on loopback', async (t) => {
+  const { calls, env } = readerFixture(t);
+  const member = env.LOCAL_TWENTY_QA_TOKEN;
+  const writer = env.LOCAL_TWENTY_QA_REST_KEY;
+  const reader = env.LOCAL_TWENTY_QA_REST_BEARER;
+  assert.deepEqual(isolatedRestRoles(), { reader, writer });
+  for (const [name, values] of [
+    ['LOCAL_TWENTY_QA_REST_KEY', [undefined, '', reader, member, env.TWENTY_REST_KEY]],
+    ['LOCAL_TWENTY_QA_REST_BEARER', [undefined, ' ', writer, member, env.TWENTY_QA_REST_BEARER]],
+    ['LOCAL_TWENTY_QA_TOKEN', [undefined, reader, writer, env.TWENTY_REST_PROBE_BEARER]],
+  ]) {
+    for (const value of values) {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+      await assert.rejects(restReader('isolated'), /separate local REST/);
+    }
+    process.env[name] = env[name];
+  }
+  assert.equal(calls.length, 0);
+  const { read } = await restReader('isolated');
+  assert.equal(await read(email, 'contact'), null);
+  assert.equal(calls.length, 2);
+  for (const { url, init } of calls) {
+    assert.equal(url.origin, 'http://127.0.0.1:4328');
+    assert.equal(init.method, 'GET');
+    assert.equal(init.headers.authorization, 'Bearer ' + reader);
+  }
+  delete process.env.LOCAL_TWENTY_QA_REST_BEARER;
+  delete process.env.LOCAL_TWENTY_QA_REST_KEY;
+  assert.equal(isolatedRestRoles(), null);
+  await restReader('isolated');
+  assert.equal(calls.at(-1).init.headers.authorization, 'Bearer ' + member);
+});
+
 test('the operational probe only makes fixed-host GETs for metadata and reserved lookups', async (t) => {
   const { calls, env } = readerFixture(t);
+  process.env.TWENTY_REST_PROBE_BEARER = env.LOCAL_TWENTY_QA_REST_KEY;
+  await assert.rejects(restReader('probe'), /Separate QA reader/);
+  assert.equal(calls.length, 0);
+  process.env.TWENTY_REST_PROBE_BEARER = env.TWENTY_REST_PROBE_BEARER;
   const { read } = await restReader('probe');
   assert.equal(await read(email, 'contact'), null);
   assert.deepEqual(
@@ -292,7 +334,14 @@ test('connected readback enforces credential separation, pinned workspace and re
   await assert.rejects(restReader('connected'), /Dedicated REST reader/);
   process.env.TWENTY_QA_REST_BEARER = env.TWENTY_REST_PROBE_BEARER;
   await assert.rejects(restReader('connected'), /Separate QA reader/);
-  for (const key of [env.TWENTY_REST_KEY, env.TWENTY_QA_REST_KEY]) {
+  for (const key of [
+    env.TWENTY_REST_KEY,
+    env.TWENTY_API_KEY,
+    env.TWENTY_QA_REST_KEY,
+    env.LOCAL_TWENTY_QA_TOKEN,
+    env.LOCAL_TWENTY_QA_REST_KEY,
+    env.LOCAL_TWENTY_QA_REST_BEARER,
+  ]) {
     process.env.TWENTY_QA_REST_BEARER = key;
     await assert.rejects(restReader('connected'), /Separate QA reader/);
   }

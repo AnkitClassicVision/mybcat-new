@@ -91,6 +91,31 @@ export async function twentyReader(mode) {
   return verifyRecords(find);
 }
 
+// The original disposable fixture uses the member token for all three checks.
+// If either local API key is supplied, never fall back to that broader grant.
+export function isolatedRestRoles(env = process.env) {
+  const member = env.LOCAL_TWENTY_QA_TOKEN;
+  const reader = env.LOCAL_TWENTY_QA_REST_BEARER;
+  const writer = env.LOCAL_TWENTY_QA_REST_KEY;
+  const split = reader !== undefined || writer !== undefined;
+  const keys = split ? [member, reader, writer] : [member];
+  const hosted = [
+    env.TWENTY_REST_PROBE_BEARER,
+    env.TWENTY_REST_KEY,
+    env.TWENTY_QA_REST_KEY,
+    env.TWENTY_QA_REST_BEARER,
+    env.TWENTY_API_KEY,
+  ];
+  requireCheck(
+    keys.every((key) => typeof key === 'string' && /^\S+$/.test(key) && !hosted.includes(key)) &&
+      new Set(keys).size === keys.length,
+    split
+      ? 'Use a disposable member and separate local REST reader and writer keys'
+      : 'Disposable member token required',
+  );
+  return split ? { reader, writer } : null;
+}
+
 // An operational credential can only run a read-only probe at the fixed company
 // endpoint. Connected reads need their own QA credential and expected workspace.
 export async function restReader(mode) {
@@ -103,11 +128,20 @@ export async function restReader(mode) {
       ? 'https://crm.mybcat.com/rest'
       : process.env.TWENTY_QA_REST_URL;
   const token = local
-    ? process.env.LOCAL_TWENTY_QA_TOKEN
+    ? isolatedRestRoles()?.reader ?? process.env.LOCAL_TWENTY_QA_TOKEN
     : probe
       ? process.env.TWENTY_REST_PROBE_BEARER
       : process.env.TWENTY_QA_REST_BEARER;
   requireCheck(token, probe ? 'REST probe credential required' : 'Dedicated REST reader required');
+  if (!local)
+    requireCheck(
+      ![
+        process.env.LOCAL_TWENTY_QA_TOKEN,
+        process.env.LOCAL_TWENTY_QA_REST_KEY,
+        process.env.LOCAL_TWENTY_QA_REST_BEARER,
+      ].includes(token),
+      'Separate QA reader required for hosted requests',
+    );
   if (mode === 'connected') {
     requireCheck(
       /^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)*\.mybcat\.com\/rest$/.test(base),
@@ -119,6 +153,7 @@ export async function restReader(mode) {
         process.env.TWENTY_REST_PROBE_BEARER,
         process.env.TWENTY_REST_KEY,
         process.env.TWENTY_QA_REST_KEY,
+        process.env.TWENTY_API_KEY,
       ].includes(token),
       'Separate QA reader required',
     );

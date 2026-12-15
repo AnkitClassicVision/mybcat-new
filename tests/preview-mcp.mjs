@@ -4,6 +4,7 @@
 // --connected requires approved isolated destinations, TWENTY_QA_PREVIEW_ORIGIN,
 // TWENTY_QA_REST_URL, TWENTY_QA_WORKSPACE_ID and a read-only TWENTY_QA_REST_BEARER.
 // --isolated [--rest] [--local-inbox] runs the local handler and disposable services.
+// Optional LOCAL_TWENTY_QA_REST_KEY and LOCAL_TWENTY_QA_REST_BEARER must be supplied together.
 import { chromium } from 'playwright';
 import { randomUUID } from 'node:crypto';
 import { setTimeout as pause } from 'node:timers/promises';
@@ -11,7 +12,7 @@ import { createInterface } from 'node:readline';
 import { campaigns } from '../src/utils/campaigns.mjs';
 import { contactHandler } from '../api/forms/contact.mjs';
 import { localWorkspace, useLocalGmail } from './local-twenty.mjs';
-import { McpCheckError, restReader, twentyReader } from './twenty-mcp.mjs';
+import { isolatedRestRoles, McpCheckError, restReader, twentyReader } from './twenty-mcp.mjs';
 
 const mode = process.argv[2];
 const local = mode === '--isolated';
@@ -46,7 +47,7 @@ async function loginUrl() {
   return parsed;
 }
 
-async function connect(crm) {
+async function connect(crm, localRoles) {
   stage = 'Twenty reader';
   if (!rest) return twentyReader('isolated');
   const { workspaceId, read } = await restReader(mode.slice(2));
@@ -59,7 +60,7 @@ async function connect(crm) {
       ...settings,
       TWENTY_QA_REST_URL: base + '/rest',
       TWENTY_QA_WORKSPACE_ID: workspaceId,
-      TWENTY_QA_REST_KEY: TWENTY_API_KEY,
+      TWENTY_QA_REST_KEY: localRoles?.writer ?? TWENTY_API_KEY,
     };
     crm.transport = (url, init) => {
       check(url.origin === base && url.pathname.startsWith('/rest/'), 'Unexpected local destination');
@@ -77,6 +78,9 @@ async function main() {
     'Unexpected option',
   );
   check(local || !process.argv.includes('--local-inbox'), 'Inbox requires isolated mode');
+  // Validate local credentials before asking the disposable workspace for its member.
+  const localRoles = local ? isolatedRestRoles() : null;
+  check(!localRoles || rest, 'Local REST keys require --rest');
   const link = await loginUrl();
   const origin = link.origin;
   const crm = local
@@ -164,9 +168,10 @@ async function main() {
       check(!missing.length, 'Missing approved QA settings ' + missing.join(', '));
       check(process.env.TWENTY_QA_PREVIEW_ORIGIN === origin, 'Configured isolated preview required');
     }
-    const reader = await connect(crm);
+    const reader = await connect(crm, localRoles);
     console.log(
       local ? 'Preview UI, isolated writer and ' + (rest ? 'REST' : 'MCP') : 'Connected preview and QA REST',
+      ...(localRoles ? ['with separate API keys'] : []),
       'run',
       runId,
     );
