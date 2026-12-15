@@ -5,9 +5,8 @@ description: Explore AI insurance verification for optometry, including vision a
   medical coverage workflows, EHR integration, staff review, and patient communication.
 seoDescription: Explore AI insurance verification for optometry, including vision
   and medical coverage workflows, EHR integration, staff review, and patient communication.
-publishDate: '2026-12-10'
-status: scheduled
-scheduledDate: '2026-12-10'
+publishDate: '2026-12-15'
+status: published
 author: Ankit Patel
 category: Technology
 tags:
