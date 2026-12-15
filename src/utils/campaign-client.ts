@@ -8,6 +8,7 @@ declare global {
       get(): unknown;
       flat(): Properties;
       push(event: string, props: Properties): void;
+      claimBooking(receipt: string): Promise<boolean>;
       trackBookingStart(options: { placement: string; trigger: string; posthog: boolean }): void;
     };
     posthog?: { capture(event: string, props?: Record<string, unknown>): void };
@@ -105,13 +106,7 @@ export function watchBooking(ticket: string, source: string) {
         if (reply.status === 403) return;
         const body = await reply.json();
         if (reply.ok && body.confirmed === true && /^[a-f0-9]{64}$/.test(body.receipt)) {
-          const key = 'mybcat_confirmed_' + body.receipt;
-          try {
-            if (sessionStorage.getItem(key)) return;
-            sessionStorage.setItem(key, '1');
-          } catch {
-            /* Storage may be blocked. */
-          }
+          if (!(await window.MyBCATLeadSource.claimBooking(body.receipt))) return;
           track(
             'discovery_call_scheduled',
             { source, ...window.MyBCATLeadSource.flat() },

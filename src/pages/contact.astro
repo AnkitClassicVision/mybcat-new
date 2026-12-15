@@ -30,7 +30,7 @@ import Studio from '@/layouts/Studio.astro';
         </svg>
         Book a discovery call
       </a>
-      <p class="note">The calendar opens separately. You can also send a request below.</p>
+      <p class="note">The calendar opens separately. You can also send a request using this form.</p>
 
       <div class="adAgenda" hidden>
         <strong>Your call agenda</strong>
@@ -411,13 +411,7 @@ import Studio from '@/layouts/Studio.astro';
             if (reply.status === 403) return;
             const body = await reply.json();
             if (reply.ok && body.confirmed === true && /^[a-f0-9]{64}$/.test(body.receipt)) {
-              const key = 'mybcat_confirmed_' + body.receipt;
-              try {
-                if (sessionStorage.getItem(key)) return;
-                sessionStorage.setItem(key, '1');
-              } catch {
-                /* Storage or analytics may be unavailable. */
-              }
+              if (!(await lead.api.claimBooking(body.receipt))) return;
               const props = Object.assign({ source: 'contact_page' }, lead.flat);
               try {
                 lead.api.push('mybcat_booking_confirmed', props);
@@ -575,7 +569,9 @@ import Studio from '@/layouts/Studio.astro';
             result.status !== 'saved' ||
             result.requestKey !== attempt.payload.requestKey ||
             typeof result.receipt !== 'string' ||
-            !result.receipt.trim()
+            !result.receipt.trim() ||
+            result.error ||
+            result.errors?.length
           )
             throw Error('unconfirmed');
           bookingTicket = result.ticket;

@@ -10,7 +10,7 @@ import { setTimeout as pause } from 'node:timers/promises';
 import { createInterface } from 'node:readline';
 import { campaigns } from '../src/utils/campaigns.mjs';
 import { contactHandler } from '../api/forms/contact.mjs';
-import { localWorkspace } from './local-twenty.mjs';
+import { localWorkspace, useLocalGmail } from './local-twenty.mjs';
 import { McpCheckError, restReader, twentyReader } from './twenty-mcp.mjs';
 
 const mode = process.argv[2];
@@ -65,15 +65,13 @@ async function connect(crm) {
       check(url.origin === base && url.pathname.startsWith('/rest/'), 'Unexpected local destination');
       return fetch('http://127.0.0.1:4328' + url.pathname + url.search, { ...init, redirect: 'error' });
     };
+    if (process.argv.includes('--local-inbox')) useLocalGmail(crm);
   }
   return read;
 }
 
 async function main() {
-  check(
-    ['--probe', '--isolated', '--connected'].includes(mode),
-    'Choose --probe, --isolated or --connected',
-  );
+  check(['--probe', '--isolated', '--connected'].includes(mode), 'Choose --probe, --isolated or --connected');
   check(
     process.argv.slice(3).every((flag) => ['--rest', '--local-inbox'].includes(flag)),
     'Unexpected option',
@@ -152,20 +150,23 @@ async function main() {
         (await read('synthetic-' + runId + '-contact-390@example.org', 'contact')) === null,
         'Probe identity already exists',
       );
-      console.log(
-        'Twenty REST schema and reserved lookup passed. Preflight only. No submission attempted.',
-      );
+      console.log('Twenty REST schema and reserved lookup passed. Preflight only. No submission attempted.');
       return;
     }
     if (!local) {
       check(intake.code === 400 && intake.status === 'invalid', 'Configured staging origin required');
+      const missing = [
+        'TWENTY_QA_PREVIEW_ORIGIN',
+        'TWENTY_QA_REST_URL',
+        'TWENTY_QA_WORKSPACE_ID',
+        'TWENTY_QA_REST_BEARER',
+      ].filter((name) => !process.env[name]?.trim());
+      check(!missing.length, 'Missing approved QA settings ' + missing.join(', '));
       check(process.env.TWENTY_QA_PREVIEW_ORIGIN === origin, 'Configured isolated preview required');
     }
     const reader = await connect(crm);
     console.log(
-      local
-        ? 'Preview UI, isolated writer and ' + (rest ? 'REST' : 'MCP')
-        : 'Connected preview and QA REST',
+      local ? 'Preview UI, isolated writer and ' + (rest ? 'REST' : 'MCP') : 'Connected preview and QA REST',
       'run',
       runId,
     );
@@ -260,7 +261,7 @@ async function main() {
             check(ids, 'No matching person');
             if (crm) {
               stage = campaign + ' GraphQL and inbox verification';
-              await crm.readBack(email, campaign);
+              await crm.readBack(email, campaign, receipt);
             }
             return ids;
           },
@@ -272,7 +273,7 @@ async function main() {
             check(again && ids.every((id, i) => id && id === again[i]), 'Changed CRM links');
             if (crm) {
               stage = campaign + ' GraphQL and inbox verification';
-              await crm.readBack(email, campaign);
+              await crm.readBack(email, campaign, receipt);
             }
           },
         );
@@ -313,7 +314,7 @@ async function fillAndSubmit(page, campaign, email, read, verify) {
   const leads = () =>
     page.evaluate(
       () =>
-        window.dataLayer.filter((x) =>
+        (window.dataLayer || []).filter((x) =>
           ['mybcat_contact_form_submitted', 'mybcat_roi_calculator_email_submitted'].includes(x.event),
         ).length,
     );

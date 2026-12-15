@@ -199,6 +199,7 @@ const showInlineTestimonial = variant !== 'booth';
             <div class="form-embed">
               <noscript><p class="form-noscript">This form needs JavaScript. Please turn it on, or email us at <a href="mailto:hello@mybcat.com">hello@mybcat.com</a>.</p></noscript>
               <form class="ph-no-capture inspectletIgnore" data-campaign={'idoc-' + variant} id="idoc-kit-form" method="post" action="javascript:void(0)" novalidate>
+                <input type="text" name="fax" hidden tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none" />
                 <div class="kit-row">
                   <label>
                     First name <span class="required-mark" aria-hidden="true">*</span>

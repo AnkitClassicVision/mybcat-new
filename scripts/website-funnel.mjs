@@ -33,7 +33,12 @@ export function report({year,inquiries=[],meetings=[],contracts=[]}){
   for(const m of meetings){
     if(!m.eventId||m.test)continue;
     const prior=events.get(m.eventId);
-    if(!prior||time(m.updated)>=time(prior.updated))events.set(m.eventId,m);
+    const updated=time(m.updated);
+    // A replay in a different order must not revive a cancelled appointment.
+    // A tombstone may contain no start time. Keep it to suppress older rows.
+    if(!prior||updated>time(prior.updated)||
+       (updated===time(prior.updated)&&m.status==='cancelled')||
+       (!Number.isFinite(time(prior.updated))&&Number.isFinite(updated)))events.set(m.eventId,m);
   }
   const channelFor=(r,at)=>{
     const lead=leads.get(r.inquiryId);

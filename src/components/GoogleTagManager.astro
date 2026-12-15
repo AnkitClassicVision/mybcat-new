@@ -1,35 +1,52 @@
 ---
-/**
- * Google Tag Manager Component
- * Deferred analytics loading. The container loads only after explicit
- * analytics consent or a meaningful user interaction.
- *
- * GTM Container: GTM-MFK3VKPN
- */
+import { analyticsSettings, isLeadPage } from '../utils/analytics-settings.mjs';
 
-import { campaigns } from '../utils/campaigns.mjs';
-
-const path = Astro.url.pathname.replace(/\/?$/, '/');
-const protectLead = path === '/contact/' || Object.values(campaigns).some((route) => route.path === path);
-const GTM_ID = 'GTM-MFK3VKPN';
+const { container: GTM_ID } = analyticsSettings({ ...import.meta.env, VERCEL_ENV: process.env.VERCEL_ENV });
+const protectLead = isLeadPage(Astro.url.pathname);
+const contact = Astro.url.pathname.replace(/\/?$/, '/') === '/contact/';
 ---
 
-<!-- Google Tag Manager - deferred until consent or meaningful interaction -->
-<script is:inline define:vars={{ GTM_ID, protectLead }}>
+<!-- Google Tag Manager loads after consent or meaningful interaction. -->
+<script is:inline define:vars={{ GTM_ID, protectLead, contact }}>
+  // Ads can read the browser's full URL independently of GA4's page_location.
+  // Leave unrecognized or sensitive links intact and keep Google off those pages.
+  function safeLeadLink(href) {
+    if (!href) return true;
+    try {
+      const url = new URL(href);
+      if (url.username || url.password || /@|%|\d{7}/.test(url.pathname + url.hash)) return false;
+      for (const [key, value] of url.searchParams) {
+        if (/^(?:gclid|gbraid|wbraid|msclkid|fbclid)$/.test(key)) {
+          if (!/^[a-zA-Z0-9_~-]{1,256}$/.test(value) || /^\d{7,}$/.test(value)) return false;
+        } else if (
+          !/^(?:utm_(?:source|medium|campaign|content|term)|interest|workflow|episode|src|variant|promo|issue|mode)$/.test(key) ||
+          !/^[a-zA-Z0-9_.-]{1,64}$/.test(value) || value.replace(/\D/g, '').length >= 7
+        ) return false;
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  }
   function loadGTM() {
-    if (window.__gtmLoaded) return;
+    if (!GTM_ID || window.__gtmLoaded) return;
+    if (protectLead && (!safeLeadLink(location.href) || !safeLeadLink(document.referrer))) return;
     window.__gtmLoaded = true;
 
     window.dataLayer = window.dataLayer || [];
-    // Ads can automatically collect hashed form fields even on failed attempts.
-    // Restrict only user data on these forms before loading any Google tags.
     if (protectLead) {
-      // Google expects the gtag Arguments object, not a nested array.
+      // Queue the restrictions before any tag can inspect form fields.
+      // Google expects the gtag Arguments object.
       // eslint-disable-next-line prefer-rest-params
       function setConsent() { window.dataLayer.push(arguments); }
       setConsent('consent', 'default', { ad_user_data: 'denied' });
+      window.dataLayer.push({ 'gtm.blocklist': ['html', 'nonGoogleScripts', 'nonGooglePixels'] });
+      setConsent('set', { page_location: location.origin + location.pathname });
+      // The published container turns a Contact page_view into a conversion.
+      // Count generate_lead only after the server returns a matching receipt.
+      if (contact) setConsent('set', 'send_page_view', false);
     }
-    window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+    window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
     const script = document.createElement('script');
     script.async = true;
     script.src = 'https://www.googletagmanager.com/gtm.js?id=' + GTM_ID;

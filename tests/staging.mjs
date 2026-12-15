@@ -76,11 +76,23 @@ async function open(path, width, onSubmit, received) {
   await page.mouse.click(2, 2);
   assert.equal(
     await page.evaluate(() => {
-      const data = window.dataLayer;
+      const data = window.dataLayer || [];
+      const ga4 = document.querySelector('meta[name="mybcat-attribution"]').dataset.ga4;
+      if (!ga4 || window.location.search.includes('private-test'))
+        return !window.__gtmLoaded && !document.querySelector('script[src*="googletagmanager.com"]');
       const consent = data.findIndex(
         (x) => x[0] === 'consent' && x[1] === 'default' && x[2]?.ad_user_data === 'denied',
       );
-      return consent >= 0 && consent < data.findIndex((x) => x.event === 'gtm.js');
+      const start = data.findIndex((x) => x.event === 'gtm.js');
+      const block = data.findIndex((x) => x['gtm.blocklist']?.includes('nonGoogleScripts'));
+      const location = data.findIndex(
+        (x) => x[0] === 'set' && x[1]?.page_location === window.location.origin + window.location.pathname,
+      );
+      const off = data.findIndex((x) => x[0] === 'set' && x[1] === 'send_page_view' && x[2] === false);
+      return (
+        [consent, block, location].every((index) => index >= 0 && index < start) &&
+        (window.location.pathname === '/contact/' ? off >= 0 && off < start : off === -1)
+      );
     }),
     true,
   );
@@ -120,7 +132,12 @@ async function campaignTest(campaign, width) {
     throw Error('unexpected operation');
   };
   const page = await open(
-    path + '?utm_source=partner&utm_medium=email',
+    path +
+      '?utm_source=partner&utm_medium=email' +
+      (sdk
+        ? '&utm_campaign=private-test%40example.org&utm_term=private-test%40example.org' +
+          '&utm_content=private-test%40example.org&email=private-test%40example.org#private-test'
+        : ''),
     width,
     async (route) => {
       const body = route.request().postDataJSON();
@@ -138,7 +155,11 @@ async function campaignTest(campaign, width) {
         return route.fulfill({
           json: { status: 'saved', requestKey: randomUUID(), receipt: 'wrong' },
         });
-      if (requests.length === 4) return route.abort();
+      if (requests.length === 4)
+        return route.fulfill({
+          json: { status: 'saved', requestKey: body.requestKey, receipt: 'partial', errors: [{}] },
+        });
+      if (requests.length === 5) return route.abort();
       const result = await contactHandler(settings, crm?.transport || transport)(
         {
           method: 'POST',
@@ -156,12 +177,12 @@ async function campaignTest(campaign, width) {
           },
         },
       );
-      if (requests.length === 5) {
+      if (requests.length === 6) {
         assert.equal(result.status, 200, 'save must succeed before dropping receipt');
         if (crm) await crm.readBack(email, campaign);
         return route.abort();
       }
-      if (requests.length === 6) await gate.promise;
+      if (requests.length === 7) await gate.promise;
       await route.fulfill(result);
     },
     received,
@@ -202,6 +223,10 @@ async function campaignTest(campaign, width) {
     for (const n of ['$28,350', '$26,950', '$2,100']) assert.ok(estimate.includes(n), n);
   }
   const form = page.locator(roi ? 'form:has(#workEmail)' : kit ? '#idoc-kit-form' : '#contact-form');
+  const trap = form.locator('input[name=fax]');
+  assert.equal(await trap.count(), 1);
+  assert.equal(await trap.isVisible(), false);
+  assert.equal(await trap.getAttribute('tabindex'), '-1');
   const email = crm?.identity(campaign, width) || 'synthetic@example.org';
   for (const [name, id, value] of [
     ['firstname', 'firstName', 'Fixture'],
@@ -217,12 +242,19 @@ async function campaignTest(campaign, width) {
   const event = roi ? 'roi_calculator_email_submitted' : 'contact_form_submitted';
   const count = () =>
     page.evaluate((event) => window.captured.filter((r) => r.event === event).length, event);
-  for (let i = 1; i <= 5; i++) {
+  const conversions = () =>
+    page.evaluate(() =>
+      (window.dataLayer || [])
+        .filter((item) => item[0] === 'event' && item[1] === 'generate_lead')
+        .map((item) => item[2]),
+    );
+  for (let i = 1; i <= 6; i++) {
     await btn.evaluate((b) => b.click());
     await form.getByText(/couldn’t confirm/).waitFor();
     assert.equal(requests.length, i);
     assert.equal(await success.isVisible(), false);
     assert.equal(await count(), 0);
+    assert.deepEqual(await conversions(), []);
     assert.equal(await form.locator(roi ? '#workEmail' : '[name=email]').inputValue(), email);
     assert.equal(await page.locator('iframe#meetings-iframe[src]').count(), 0);
     if (roi) assert.ok(await page.locator('.results-section').isVisible());
@@ -235,7 +267,7 @@ async function campaignTest(campaign, width) {
   assert.equal(await success.isVisible(), false);
   gate.resolve();
   await success.waitFor();
-  assert.equal(requests.length, 6);
+  assert.equal(requests.length, 7);
   for (const body of requests) assert.deepEqual(body, requests[0]);
   if (crm) Object.assign(state, await crm.readBack(email, campaign));
   assert.equal(state.noteTargets.noteId, state.notes.id);
@@ -244,6 +276,8 @@ async function campaignTest(campaign, width) {
   assert.equal(await count(), 1);
   const tags = await page.evaluate(() => [window.captured, window.dataLayer]);
   assert.equal(tags[1].filter((e) => e.event === 'mybcat_' + event).length, 1);
+  const measurement = await page.locator('meta[name="mybcat-attribution"]').getAttribute('data-ga4');
+  assert.deepEqual(await conversions(), measurement ? [{ send_to: measurement, form_id: campaign }] : []);
   assert.doesNotMatch(
     JSON.stringify(tags),
     /Fixture|Synthetic|2025550101|@example|Example Practice|mybcat_booking_confirmed|discovery_call_scheduled/i,
@@ -285,13 +319,13 @@ async function campaignTest(campaign, width) {
     assert.equal(matches('discovery_call_scheduled'), 1);
     assert.doesNotMatch(
       JSON.stringify(received),
-      /Fixture|2025550101|@example|Example Practice|MyBCAT source/i,
+      /Fixture|2025550101|@example|Example Practice|MyBCAT source|private-test/i,
     );
   }
   console.log(
     width,
     campaign,
-    '6 requests, 1 person + linked note, 1 inquiry & 1 booking per local collector',
+    '7 requests, 1 person + linked note, 1 inquiry & 1 booking per local collector',
   );
   await page.close();
 }

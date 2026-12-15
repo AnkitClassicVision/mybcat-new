@@ -101,8 +101,14 @@
   object-position: 50% 30%;
   border-bottom-left-radius: 76px;
 }
-.finishDay .btn {
+.finishDay .actions {
   margin-top: 28px;
+}
+.finishDay .actions > a:not(.btn) {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  padding: 12px 0;
 }
 .readings .photoPosts {
   margin-bottom: 0;
@@ -209,7 +215,8 @@
     line-height: 1.47;
   }
   .hero .pitch .actions {
-    margin-top: 17px;
+    grid-row: 5;
+    margin: 4px 0 16px;
   }
   .hero .pitch .trust {
     margin-top: 15px;

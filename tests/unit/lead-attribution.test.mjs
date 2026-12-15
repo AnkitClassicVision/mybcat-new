@@ -687,3 +687,53 @@ test('the contact page can push its own events without PostHog', () => {
   assert.equal(win.dataLayer[1].booking_trigger, 'calendar_embed');
   assert.deepEqual(captured, []);
 });
+
+test('two tabs and a move can claim the same booking once, with no receipt in analytics', async () => {
+  const href = 'https://mybcat.com/contact/';
+  const a = fakeWindow({ href });
+  const b = fakeWindow({ href: 'https://mybcat.com/idoc/' });
+  b.localStorage = a.localStorage;
+  const first = initAttribution(a);
+  const second = initAttribution(b);
+  const original = 'a'.repeat(64);
+  assert.deepEqual(await Promise.all([first.claimBooking(original), second.claimBooking(original)]), [true, false]);
+  assert.equal(await second.claimBooking(original), false);
+  assert.equal(await second.claimBooking('not a receipt'), false);
+  assert.equal(await second.claimBooking('b'.repeat(64)), true);
+  assert.equal(a.dataLayer, undefined);
+  assert.equal(b.dataLayer, undefined);
+  const records = JSON.parse(a.localStorage.getItem('mybcat_booking_v1'));
+  assert.equal(records.length, 2);
+  assert.deepEqual(Object.keys(records[0]).sort(), ['receipt', 'until']);
+  const later = fakeWindow({ href });
+  later.localStorage = a.localStorage;
+  later.localStorage.setItem('mybcat_booking_v1', JSON.stringify([{ receipt: original, until: Date.now() - 1 }]));
+  initAttribution(later);
+  assert.equal(later.localStorage.getItem('mybcat_booking_v1'), null);
+});
+
+test('blocked storage and denied locks still suppress repeated confirmations on a page', async () => {
+  const win = fakeWindow({ href: SITE, navigator: { locks: { request() { throw Error('blocked'); } } } });
+  win.localStorage = null;
+  win.sessionStorage = null;
+  const api = initAttribution(win);
+  assert.equal(await api.claimBooking('c'.repeat(64)), true);
+  assert.equal(await api.claimBooking('c'.repeat(64)), false);
+  win.navigator.globalPrivacyControl = true;
+  assert.equal(await api.claimBooking('d'.repeat(64)), false);
+});
+
+test('only accepted form events queue a single minimal generate_lead command', () => {
+  const win = fakeWindow({ href: SITE });
+  win.document.querySelector = () => ({ dataset: { ga4: 'G-QATEST1234' } });
+  const api = initAttribution(win);
+  const lead = () => win.dataLayer.filter((entry) => entry[0] === 'event' && entry[1] === 'generate_lead');
+  api.push('mybcat_booking_confirmed', { form_id: 'contact' });
+  api.push('mybcat_contact_form_submitted', { form_id: 'unknown' });
+  api.push('mybcat_roi_calculator_email_submitted', { form_id: 'contact' });
+  assert.equal(lead().length, 0);
+  api.push('mybcat_contact_form_submitted', { form_id: 'contact', ...api.flat() });
+  api.push('mybcat_contact_form_submitted', { form_id: 'contact' });
+  assert.equal(lead().length, 1);
+  assert.deepEqual(lead()[0][2], { form_id: 'contact', send_to: 'G-QATEST1234' });
+});

@@ -3,39 +3,46 @@ import { test, expect } from '@playwright/test';
 const discoveryHref = (src: string) => `/book/discovery?src=${src}`;
 
 test.describe('Discovery booking CTAs', () => {
-  test('how-it-works schedule CTA points at discovery booking', async ({ page }) => {
+  test('how-it-works leads to discovery booking', async ({ page }) => {
     await page.goto('/how-it-works/');
-    await expect(page.getByRole('link', { name: 'Schedule Discovery Call' })).toHaveAttribute(
+    await expect(page.getByRole('main').getByRole('link', { name: 'Book a Discovery Call' })).toHaveAttribute(
       'href',
-      discoveryHref('how-it-works')
+      discoveryHref('how-it-works'),
     );
   });
 
-  test('pricing discovery CTAs keep their labels and point at booking', async ({ page }) => {
+  test('pricing actions keep distinct placement labels and preserve the written quote option', async ({
+    page,
+  }) => {
     await page.goto('/pricing/');
-    const clickToBook = page.getByRole('link', { name: 'Click to book' });
-    await expect(clickToBook).toHaveCount(4);
-    await expect(clickToBook.first()).toHaveAttribute('href', discoveryHref('pricing-callout'));
-    for (const link of (await clickToBook.all()).slice(1)) {
-      await expect(link).toHaveAttribute('href', discoveryHref('pricing-plans'));
-    }
-    await expect(page.getByRole('link', { name: 'Book Your Call' })).toHaveAttribute(
+    const main = page.getByRole('main');
+    await expect(main.locator('a[href^="/book/discovery"]')).toHaveCount(2);
+    await expect(main.getByRole('link', { name: 'Book a Discovery Call' })).toHaveAttribute(
       'href',
-      discoveryHref('pricing-cta')
+      discoveryHref('pricing-hero'),
     );
-    await expect(page.locator('main a.hero-book')).toHaveAttribute('href', discoveryHref('pricing-hero'));
+    const plans = main.getByRole('link', { name: 'Discuss pricing' });
+    await expect(plans).toHaveAttribute('href', discoveryHref('pricing-plans'));
+    await expect(plans).toHaveAttribute('rel', /noopener/);
+    await expect(main.getByRole('link', { name: 'Request a quote', exact: true })).toHaveAttribute(
+      'href',
+      '/contact/?interest=operations',
+    );
   });
 
-  test('contact page adds a book button above the form', async ({ page }) => {
+  test('contact offers a separate schedule before the form', async ({ page }) => {
     await page.goto('/contact/');
-    const bookNow = page.getByRole('link', { name: 'Book a 20-minute call now' });
-    await expect(bookNow).toBeVisible();
-    await expect(bookNow).toHaveAttribute('href', discoveryHref('contact'));
-    await expect(page.getByText("Or send a note and we'll reply.")).toBeVisible();
-    await expect(page.locator('#contact-form')).toBeVisible();
-
-    const bookNowBox = await bookNow.boundingBox();
-    const formBox = await page.locator('#contact-form').boundingBox();
-    expect(bookNowBox && formBox && bookNowBox.y < formBox.y).toBeTruthy();
+    const book = page.getByRole('main').getByRole('link', { name: 'Book a discovery call', exact: true });
+    const form = page.locator('#contact-form');
+    await expect(book).toBeVisible();
+    await expect(book).toHaveAttribute('href', discoveryHref('contact'));
+    await expect(book).toHaveAttribute('target', '_blank');
+    await expect(book).toHaveAttribute('rel', /noopener/);
+    await expect(page.getByText('You can also send a request using this form.')).toBeVisible();
+    await expect(form).toBeVisible();
+    const a = await book.boundingBox();
+    const b = await form.boundingBox();
+    expect(a && b && (a.y + a.height <= b.y || a.x + a.width <= b.x)).toBeTruthy();
+    await expect(page.locator('#meetings-iframe')).toBeHidden();
   });
 });

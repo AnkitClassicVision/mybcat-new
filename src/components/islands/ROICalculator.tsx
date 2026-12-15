@@ -130,7 +130,7 @@ export default function ROICalculator() {
     });
   };
 
-  const handleEmailSubmit = async (e: React.FormEvent) => {
+  const handleEmailSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!results || pending || emailSubmitted) return;
     setEmailFormError('');
@@ -161,8 +161,10 @@ export default function ROICalculator() {
       return;
     }
 
+    const fax = String(new FormData(e.currentTarget).get('fax') || '');
     setPending(true);
     const received = await submit('roi-calculator', {
+      fax,
       firstname: emailForm.firstName,
       lastname: emailForm.lastName,
       email: emailForm.workEmail,
@@ -373,6 +375,7 @@ export default function ROICalculator() {
           </div>
           <form className="ph-no-capture inspectletIgnore" onSubmit={handleEmailSubmit} aria-busy={pending}>
             <fieldset className="email-gate-form" disabled={pending}>
+            <input type="text" name="fax" hidden tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ display: 'none' }} />
             <div className="gate-form-row">
               <div className="gate-form-field">
                 <label htmlFor="firstName">First Name *</label>

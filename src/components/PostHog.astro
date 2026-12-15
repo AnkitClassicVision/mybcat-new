@@ -1,8 +1,9 @@
 ---
-// PostHog analytics snippet for client-side tracking
-// Uses is:inline to prevent Astro from processing the script (avoids TypeScript errors)
+import { analyticsSettings, isLeadPage } from '../utils/analytics-settings.mjs';
+const { token: apiKey, host: apiHost } = analyticsSettings({ ...import.meta.env, VERCEL_ENV: process.env.VERCEL_ENV });
+const leadPage = isLeadPage(Astro.url.pathname);
 ---
-<script is:inline define:vars={{ apiKey: import.meta.env.PUBLIC_POSTHOG_PROJECT_TOKEN, apiHost: import.meta.env.PUBLIC_POSTHOG_HOST }}>
+<script is:inline define:vars={{ apiKey, apiHost, leadPage }}>
   if (!apiKey) {
     // Development guard: warn when the PostHog token is not configured
     if (typeof window !== 'undefined' && window.location && window.location.hostname === 'localhost') {
@@ -56,6 +57,33 @@
       api_host: apiHost || 'https://us.i.posthog.com',
       ui_host: 'https://us.posthog.com',
       defaults: '2026-01-30',
+      // These pages report explicit events. Drop form autocapture, recordings and
+      // query strings before any batch leaves the browser.
+      ...(leadPage ? {
+        autocapture: false,
+        disable_session_recording: true,
+        disable_capture_url_hashes: true,
+        save_campaign_params: false,
+        save_referrer: false,
+        mask_personal_data_properties: true,
+        custom_personal_data_properties: Array.from(new URLSearchParams(window.location.search).keys()),
+        before_send: function(event) {
+          if (!event || !event.properties) return event;
+          // An earlier page can have populated session and person fields. Keep
+          // the validated first_touch_* and last_touch_* from attribution.mjs.
+          const props = event.properties;
+          for (const group of [props, props.$set, props.$set_once, event.$set, event.$set_once]) {
+            if (!group || typeof group !== 'object') continue;
+            for (const key of Object.keys(group)) {
+              const name = key.replace(/^\$(?:initial_|session_entry_)?/, '');
+              if (/^(?:utm_|gad_source|mc_cid|search_keyword)/.test(name)) delete group[key];
+              else if (['current_url', 'url', 'referrer'].includes(name) && typeof group[key] === 'string')
+                group[key] = group[key].split(/[?#]/)[0];
+            }
+          }
+          return event;
+        }
+      } : {}),
       // Automatically add X-POSTHOG-SESSION-ID and X-POSTHOG-DISTINCT-ID headers
       // to same-origin requests so server-side events join the same session.
       tracing_headers: [window.location.hostname],

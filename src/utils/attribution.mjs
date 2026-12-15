@@ -27,6 +27,8 @@
 
 export const FIRST_TOUCH_KEY = 'mybcat_first_touch_v1';
 export const LAST_TOUCH_KEY = 'mybcat_last_touch_v1';
+const BOOKING_KEY = 'mybcat_booking_v1';
+const bookingWindow = 15 * 60 * 1000;
 export const BOOKING_EVENT = 'mybcat_booking_click';
 export const CHANNELS = ['organic_search', 'social', 'podcast', 'email', 'ai_assistant', 'referral', 'paid', 'direct'];
 
@@ -363,6 +365,16 @@ function optedOut(win) {
   }
 }
 
+// The event receipt is a server HMAC, stable across a reschedule. Store no
+// calendar identifier or form fields. Expire entries with the polling ticket.
+function recentBookings(store) {
+  const now = Date.now();
+  const stored = readJson(store, BOOKING_KEY);
+  if (!Array.isArray(stored)) return [];
+  return stored.filter((row) => /^[a-f0-9]{64}$/.test(row?.receipt) &&
+    Number.isFinite(row.until) && row.until > now && row.until <= now + bookingWindow).slice(-8);
+}
+
 function closestLink(node) {
   let current = node;
   while (current) {
@@ -382,14 +394,21 @@ export function initAttribution(win) {
   if (!win || !win.document) return null;
   if (win.MyBCATLeadSource) return win.MyBCATLeadSource;
   const doc = win.document;
-  if (!doc.querySelector('meta[name="mybcat-attribution"]')) return null;
+  const marker = doc.querySelector('meta[name="mybcat-attribution"]');
+  if (!marker) return null;
+  const measurement = marker.dataset?.ga4;
 
   const local = getStore(win, 'localStorage');
   const session = getStore(win, 'sessionStorage');
   if (optedOut(win)) {
     removeKey(local, FIRST_TOUCH_KEY);
     removeKey(session, LAST_TOUCH_KEY);
+    removeKey(local, BOOKING_KEY);
+    removeKey(session, BOOKING_KEY);
     return null;
+  }
+  for (const store of [local, session]) {
+    if (!recentBookings(store).length) removeKey(store, BOOKING_KEY);
   }
 
   const loc = win.location;
@@ -402,6 +421,14 @@ export function initAttribution(win) {
 
   // One booking event per page view. The first one sets the trigger.
   let bookingCounted = false;
+  let leadCounted = false;
+  const seen = new Set();
+
+  // Only the form identifier can accompany a saved inquiry to GA4. Google
+  // reads gtag commands as Arguments objects on the shared queue.
+  function gtag() {
+    win.dataLayer.push(arguments);
+  }
 
   const api = {
     get() {
@@ -413,9 +440,40 @@ export function initAttribution(win) {
     utm() {
       return firstTouchUtm(merged);
     },
+    async claimBooking(receipt) {
+      if (typeof receipt !== 'string' || !/^[a-f0-9]{64}$/.test(receipt)) return false;
+      const claim = () => {
+        if (optedOut(win) || seen.has(receipt)) return false;
+        const recent = recentBookings(local);
+        if (recent.concat(recentBookings(session)).some((row) => row.receipt === receipt)) return false;
+        seen.add(receipt);
+        const entry = { receipt, until: Date.now() + bookingWindow };
+        writeJson(local, BOOKING_KEY, [...recent.slice(-7), entry]);
+        if (!recentBookings(local).some((row) => row.receipt === receipt)) {
+          writeJson(session, BOOKING_KEY, [...recentBookings(session).slice(-7), entry]);
+        }
+        return true;
+      };
+      try {
+        if (win.navigator?.locks) return await win.navigator.locks.request(BOOKING_KEY, claim);
+      } catch {
+        // Some private browsing modes deny locks. Still check browser storage.
+      }
+      return claim();
+    },
     push(event, props) {
+      if (optedOut(win)) return;
       win.dataLayer = win.dataLayer || [];
       win.dataLayer.push({ event, ...(props || {}) });
+      if (leadCounted || !/^G-[A-Z0-9]{6,16}$/.test(measurement)) return;
+      const id = props?.form_id;
+      const inquiry = event === 'mybcat_contact_form_submitted' &&
+        ['contact', 'idoc', 'odof', 'idoc-qr', 'idoc-booth', 'idoc-followup'].includes(id);
+      const estimate = event === 'mybcat_roi_calculator_email_submitted' && id === 'roi-calculator';
+      if (inquiry || estimate) {
+        leadCounted = true;
+        gtag('event', 'generate_lead', { send_to: measurement, form_id: id });
+      }
     },
     trackBookingStart(options = {}) {
       if (bookingCounted) return false;

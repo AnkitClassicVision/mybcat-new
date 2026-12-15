@@ -3,6 +3,8 @@ import { readFileSync as read, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { strict as assert } from 'node:assert';
 import { BOOKING_PLACEMENTS } from '../src/utils/booking.mjs';
+import { analyticsSettings, isLeadPage } from '../src/utils/analytics-settings.mjs';
+const tracking = analyticsSettings(process.env);
 const placements = new Set();
 let transcripts = 0;
 const output = '.vercel/output/static';
@@ -34,10 +36,29 @@ function walk(sub = '') {
     }
     const excluded = expectedExclusions.some((prefix) => path.startsWith(prefix));
     const count = (needle) => html.split(needle).length - 1;
-    assert.equal(count('GTM-MFK3VKPN'), excluded ? 0 : 2, 'GTM loader + noscript ' + path);
+    if (process.env.VERCEL_ENV === 'preview') {
+      for (const value of ['GTM-MFK3VKPN', 'G-J779GKEPNJ', process.env.PUBLIC_POSTHOG_PROJECT_TOKEN]) {
+        if (value) assert.ok(!html.includes(value), 'Business destination in preview ' + path);
+      }
+    }
+    if (tracking.container) {
+      assert.equal(count(tracking.container), excluded ? 0 : 2, 'GTM loader + noscript ' + path);
+      assert.equal(count(tracking.measurement), excluded ? 0 : 1, 'Lead measurement ' + path);
+    } else {
+      assert.equal(count('googletagmanager.com/ns.html'), 0, 'Unexpected fallback tag ' + path);
+      if (!excluded) assert.ok(html.includes('const GTM_ID = "";'), 'Preview must stay offline ' + path);
+    }
     assert.equal(count('name="mybcat-attribution"'), excluded ? 0 : 1, 'attribution ' + path);
     assert.equal(count('posthog.init'), excluded ? 0 : 1, 'PostHog ' + path);
     if (!excluded) tagged++;
+    if (isLeadPage(path)) {
+      assert.ok(html.includes('const protectLead = true;'), 'Missing lead protection ' + path);
+      assert.ok(html.includes('const leadPage = true;'), 'Form autocapture enabled ' + path);
+      assert.ok(
+        html.includes('const contact = ' + (path === '/contact/') + ';'),
+        'Contact page-view guard ' + path,
+      );
+    }
     if (
       path === '/contact/' ||
       path === '/resources/podcast/' ||
@@ -80,6 +101,8 @@ if (process.argv[2]) {
 }
 assert.ok(transcripts >= 28, 'Missing reviewed podcast transcripts');
 for (const src of [
+  'home-hero',
+  'home-cta',
   'blog-body',
   'idoc-qr',
   'idoc-booth',

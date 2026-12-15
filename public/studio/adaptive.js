@@ -137,7 +137,7 @@
         training ? '/ai-implementation/' : '#work',
         training ? 'Plan a custom AI setup' : 'Change task',
       );
-      link('#closing-time a', active ? request() : '/contact/?interest=operations');
+      link('#closing-time a[href^="/contact/"]', active ? request() : '/contact/?interest=operations');
       const strip = one('.adCurrent');
       strip.hidden = !active;
       strip.querySelector('span').textContent = name + ' · ' + labels[mode];

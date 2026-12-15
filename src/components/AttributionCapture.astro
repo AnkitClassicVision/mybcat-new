@@ -8,13 +8,16 @@
  * scripts that Astro merges into the same file.
  * Logic and tests: src/utils/attribution.mjs, tests/unit/lead-attribution.test.mjs
  */
+import { analyticsSettings } from '../utils/analytics-settings.mjs';
+
+const { measurement } = analyticsSettings({ ...import.meta.env, VERCEL_ENV: process.env.VERCEL_ENV });
 ---
-<meta name="mybcat-attribution" content="on" />
+<meta name="mybcat-attribution" content="on" data-ga4={measurement} />
 <script>
   import { initAttribution } from '@utils/attribution.mjs';
   try {
     initAttribution(window);
-  } catch (e) {
+  } catch {
     // Lead source capture is optional. Nothing here may break the page.
   }
 </script>

@@ -1,7 +1,7 @@
-"""Offline QA consumer. Delivers only synthetic Twenty fixtures to loopback Mailpit.
+"""Offline QA. Deliver only synthetic Twenty fixtures to loopback Mailpit.
 
-Exercise twice for the same saved note. The inbox is the test ledger here, not
-a production queue or a concurrency guarantee. No external relay is used.
+REST mode relays the application's exact MIME bytes and independently verifies
+each saved task's mail. The older GraphQL test uses a separate fixture consumer.
 """
 import hashlib
 import http.client
@@ -13,12 +13,14 @@ import time
 from email import policy
 from email.message import EmailMessage
 from email.parser import BytesParser
+from email.utils import parseaddr
 from pathlib import Path
 from contextlib import closing
 
 BASE = Path(__file__).resolve().parent.parent
 DECK = BASE / "public/presentations/ai-in-optometry-idoc-connections-2026.pdf"
 BOOK = BASE / "files/idoc/IDOC-Connections-Practice-Workbook.xlsx"
+INBOX = "qa-website@mybcat.com"
 
 
 def read_inbox(path):
@@ -33,6 +35,58 @@ def read_inbox(path):
 def matches(key):
     messages = json.loads(read_inbox("messages?limit=200"))["messages"]
     return [m["ID"] for m in messages if m["MessageID"].strip("<>") == key]
+
+
+def parse_application_mail(raw):
+    message = BytesParser(policy=policy.default).parsebytes(raw)
+    if (len(message.get_all("To", [])) != 1 or message["To"] != INBOX
+            or len(message.get_all("From", [])) != 1 or parseaddr(message["From"])[1] != INBOX
+            or "Cc" in message or "Bcc" in message or "Reply-To" in message
+            or not re.fullmatch(r"\[QA\] (Website follow-up - [a-z-]+|IDOC Connections practice kit)"
+                                r" \[[a-f\d]{8}-[a-f\d]{4}\]", message["Subject"] or "")):
+        raise ValueError("Unexpected QA mail headers")
+    return message
+
+
+def receive(raw):
+    # Every Gmail API call is delivered. A second call must fail the count check.
+    parse_application_mail(raw)
+    with smtplib.SMTP("127.0.0.1", 4330, timeout=5) as smtp:
+        if smtp.sendmail(INBOX, [INBOX], raw):
+            raise RuntimeError("Mailpit rejected the message")
+
+
+def verify(data):
+    ref = data["ref"]
+    campaign = data["campaign"]
+    if not re.fullmatch(r"[a-f\d]{8}-[a-f\d]{4}", ref) or not re.fullmatch(r"[a-z-]+", campaign):
+        raise ValueError("Invalid QA reference")
+    suffix = f" [{ref}]"
+    expected = {f"[QA] Website follow-up - {campaign}" + suffix:
+                (f"A website inquiry is ready in Twenty. Open the assigned task with reference {ref}.", [])}
+    if campaign in ("idoc-qr", "idoc-booth", "idoc-followup"):
+        expected["[QA] IDOC Connections practice kit" + suffix] = (
+            "Your IDOC Connections slides and practice workbook are attached.\n"
+            "Start with Snapshot for missed calls, then open Pilot for the 30-day plan.\n\nMyBCAT",
+            [DECK, BOOK])
+    for _ in range(25):
+        messages = json.loads(read_inbox("messages?limit=200"))["messages"]
+        found = [m for m in messages if m["Subject"].endswith(suffix)]
+        if len(found) >= len(expected):
+            break
+        time.sleep(0.1)
+    if sorted(m["Subject"] for m in found) != sorted(expected):
+        raise RuntimeError("Missing or duplicate application mail")
+    for item in found:
+        msg = parse_application_mail(read_inbox(f"message/{item['ID']}/raw"))
+        body, files = expected[msg["Subject"]]
+        parts = list(msg.iter_attachments())
+        if (msg.get_body().get_content().replace("\r\n", "\n").strip() != body or len(parts) != len(files)):
+            raise RuntimeError("Incorrect body or attachment count")
+        for part, file in zip(parts, files):
+            if (part.get_filename() != file.name
+                    or hashlib.sha256(part.get_payload(decode=True)).digest() != hashlib.sha256(file.read_bytes()).digest()):
+                raise RuntimeError("Incorrect attachment")
 
 
 def deliver(key, recipient, subject, body, attachments=()):
@@ -84,4 +138,11 @@ def check(data):
 
 
 if __name__ == "__main__":
-    check(json.load(sys.stdin))
+    if sys.argv[1:] == ["--receive"]:
+        receive(sys.stdin.buffer.read())
+    elif sys.argv[1:] == ["--verify"]:
+        verify(json.load(sys.stdin))
+    elif len(sys.argv) == 1:
+        check(json.load(sys.stdin))
+    else:
+        raise ValueError("Unknown test mode")

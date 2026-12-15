@@ -3,6 +3,7 @@
 import { execFileSync } from 'node:child_process';
 import { strict as assert } from 'node:assert';
 import { randomUUID } from 'node:crypto';
+import { Buffer } from 'node:buffer';
 import { noteMetadata } from '../scripts/website-funnel.mjs';
 import { twentyTransport } from '../src/utils/contact-intake.mjs';
 import { campaigns } from '../src/utils/campaigns.mjs';
@@ -10,6 +11,46 @@ import { campaigns } from '../src/utils/campaigns.mjs';
 function only({ edges }) {
   assert.equal(edges.length, 1);
   return edges[0].node;
+}
+
+function mailpit(mode, input) {
+  execFileSync('python3', ['-I', '-B', 'tests/local-inbox.py', mode], {
+    env: { PATH: process.env.PATH },
+    input,
+    timeout: 8000,
+    stdio: ['pipe', 'pipe', 'pipe'],
+  });
+}
+
+// Only the isolated REST runner installs this transport. The application
+// formats the real messages. No Gmail credentials or external calls are used.
+export function useLocalGmail(crm) {
+  assert.equal(crm.settings.TWENTY_QA_REST_URL, 'https://crm.example.org/rest');
+  assert.equal(crm.settings.VERCEL_ENV, 'preview');
+  const transport = crm.transport;
+  const token = randomUUID();
+  Object.assign(crm.settings, {
+    MAIL_SINK: 'gmail',
+    GMAIL_QA_FROM: 'qa-website@mybcat.com',
+    GMAIL_QA_CLIENT_ID: 'local',
+    GMAIL_QA_CLIENT_SECRET: randomUUID(),
+    GMAIL_QA_REFRESH_TOKEN: randomUUID(),
+  });
+  crm.transport = async (url, init) => {
+    if (typeof url !== 'string') return transport(url, init);
+    assert.equal(init.method, 'POST');
+    assert.equal(init.redirect, 'error');
+    assert.equal(init.cache, 'no-store');
+    if (url === 'https://oauth2.googleapis.com/token') {
+      assert.equal(init.body.get('grant_type'), 'refresh_token');
+      assert.equal(init.body.get('refresh_token'), crm.settings.GMAIL_QA_REFRESH_TOKEN);
+      return Response.json({ access_token: token, scope: 'https://www.googleapis.com/auth/gmail.send' });
+    }
+    assert.equal(url, 'https://gmail.googleapis.com/gmail/v1/users/me/messages/send');
+    assert.equal(init.headers.Authorization, 'Bearer ' + token);
+    mailpit('--receive', Buffer.from(JSON.parse(init.body).raw, 'base64url'));
+    return Response.json({ id: randomUUID() });
+  };
 }
 
 export async function localWorkspace(env) {
@@ -36,7 +77,7 @@ export async function localWorkspace(env) {
   const run = randomUUID().slice(0, 8);
   const identity = (campaign, width) => 'synthetic-' + run + '-' + campaign + '-' + width + '@example.org';
 
-  async function readBack(email, campaign) {
+  async function readBack(email, campaign, receipt) {
     const person = only(
       (
         await query(
@@ -85,7 +126,11 @@ export async function localWorkspace(env) {
         if (value) assert.ok(details.includes(key + ' — ' + value), key);
       }
     }
-    if (process.argv.includes('--local-inbox')) {
+    if (process.argv.includes('--local-inbox') && process.argv.includes('--rest')) {
+      const ref = receipt.slice(0, 13);
+      assert.ok(task.title.endsWith(' · ' + ref));
+      mailpit('--verify', JSON.stringify({ campaign, ref }));
+    } else if (process.argv.includes('--local-inbox')) {
       execFileSync('python3', ['tests/local-inbox.py'], {
         input: JSON.stringify({ campaign, email, noteId: note.id }),
         timeout: 20000,

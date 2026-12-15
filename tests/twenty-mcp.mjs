@@ -114,7 +114,18 @@ export async function restReader(mode) {
       'Expected company QA REST URL',
     );
     requireCheck(uuid.test(process.env.TWENTY_QA_WORKSPACE_ID), 'Expected QA workspace required');
-    requireCheck(token !== process.env.TWENTY_REST_PROBE_BEARER, 'Separate QA reader required');
+    requireCheck(
+      ![
+        process.env.TWENTY_REST_PROBE_BEARER,
+        process.env.TWENTY_REST_KEY,
+        process.env.TWENTY_QA_REST_KEY,
+      ].includes(token),
+      'Separate QA reader required',
+    );
+    requireCheck(
+      process.env.TWENTY_QA_WORKSPACE_ID !== process.env.TWENTY_WORKSPACE_ID,
+      'Separate QA workspace required',
+    );
   }
   async function get(path, params) {
     const url = new URL(base + '/' + path);
@@ -207,12 +218,7 @@ function verifyRecords(find) {
       'Missing linked record',
     );
     const note = await find('note', { id: { eq: noteLink.noteId } }, ['id', 'title', 'bodyV2']);
-    const task = await find('task', { id: { eq: taskLink.taskId } }, [
-      'id',
-      'title',
-      'status',
-      'assigneeId',
-    ]);
+    const task = await find('task', { id: { eq: taskLink.taskId } }, ['id', 'title', 'status', 'assigneeId']);
     requireCheck(
       note?.id === noteLink.noteId &&
         note.title?.startsWith('Website inquiry') &&

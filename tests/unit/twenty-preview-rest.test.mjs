@@ -224,6 +224,9 @@ function readerFixture(t) {
   const env = {
     TWENTY_QA_REST_BEARER: randomUUID(),
     TWENTY_REST_PROBE_BEARER: randomUUID(),
+    TWENTY_QA_REST_KEY: randomUUID(),
+    TWENTY_REST_KEY: randomUUID(),
+    TWENTY_WORKSPACE_ID: randomUUID(),
     TWENTY_QA_REST_URL: 'https://qa.mybcat.com/rest',
     TWENTY_QA_WORKSPACE_ID: workspace,
   };
@@ -289,6 +292,13 @@ test('connected readback enforces credential separation, pinned workspace and re
   await assert.rejects(restReader('connected'), /Dedicated REST reader/);
   process.env.TWENTY_QA_REST_BEARER = env.TWENTY_REST_PROBE_BEARER;
   await assert.rejects(restReader('connected'), /Separate QA reader/);
+  for (const key of [env.TWENTY_REST_KEY, env.TWENTY_QA_REST_KEY]) {
+    process.env.TWENTY_QA_REST_BEARER = key;
+    await assert.rejects(restReader('connected'), /Separate QA reader/);
+  }
+  process.env.TWENTY_QA_REST_BEARER = env.TWENTY_QA_REST_BEARER;
+  process.env.TWENTY_QA_WORKSPACE_ID = env.TWENTY_WORKSPACE_ID;
+  await assert.rejects(restReader('connected'), /Separate QA workspace/);
   assert.equal(calls.length, 0);
   process.env.TWENTY_QA_REST_BEARER = env.TWENTY_QA_REST_BEARER;
   process.env.TWENTY_QA_WORKSPACE_ID = randomUUID();
