@@ -10,6 +10,9 @@ import matter from 'gray-matter';
 import { execSync } from 'child_process';
 import rehypeA11y from './scripts/rehype-a11y.js';
 
+// Render date-only article metadata at UTC midnight on both local builds and Vercel.
+process.env.TZ = 'UTC';
+
 // Get non-published blog post slugs at build time
 function getNonPublishedSlugs() {
   const blogDir = path.join(process.cwd(), 'src/content/blog');

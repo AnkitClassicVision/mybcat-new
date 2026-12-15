@@ -1,12 +1,20 @@
 ---
+import { getImage } from 'astro:assets';
 import Studio from '@/layouts/Studio.astro';
+import clinicPhoto from '../../public/media/stories/clinic/after-the-last-exam.webp';
+
+const photo = await getImage({ src: clinicPhoto, width: 720, widths: [400, 720, 1080], format: 'webp' });
+const photoPath = '/media/stories/clinic/after-the-last-exam.webp';
+const photoSources = `${photo.srcSet.attribute}, ${photoPath} ${clinicPhoto.width}w`;
+const photoSizes = '(max-width: 820px) 90vw, min(43vw, 608px)';
 ---
 
 <Studio
   title="Optometry Practice Operations, Staffing and AI | MyBCAT"
   description="Get help with scheduling, recall, insurance, optical orders and billing. MyBCAT runs the work, shares it with your staff or equips your team with AI."
-  image="/media/stories/clinic/after-the-last-exam.webp"
+  image={photoPath}
 >
+  <link slot="head" rel="preload" as="image" imagesrcset={photoSources} imagesizes={photoSizes} fetchpriority="high" />
   <section class="hero">
     <div class="wrap heroGrid">
       <div class="pitch">
@@ -65,9 +73,11 @@ import Studio from '@/layouts/Studio.astro';
 
       <div class="visual">
         <img
-          src="/media/stories/clinic/after-the-last-exam.webp"
-          width="1448"
-          height="1086"
+          src={photoPath}
+          srcset={photoSources}
+          sizes={photoSizes}
+          width={clinicPhoto.width}
+          height={clinicPhoto.height}
           fetchpriority="high"
           alt="An optometrist in a white coat works alone at her laptop after dark."
         />
