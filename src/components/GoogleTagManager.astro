@@ -4,10 +4,11 @@ import { analyticsSettings, isLeadPage } from '../utils/analytics-settings.mjs';
 const { container: GTM_ID } = analyticsSettings({ ...import.meta.env, VERCEL_ENV: process.env.VERCEL_ENV });
 const protectLead = isLeadPage(Astro.url.pathname);
 const contact = Astro.url.pathname.replace(/\/?$/, '/') === '/contact/';
+const insightsPath = process.env.VERCEL_ENV === 'production' ? Astro.url.pathname : '';
 ---
 
 <!-- Google Tag Manager loads after consent or meaningful interaction. -->
-<script is:inline define:vars={{ GTM_ID, protectLead, contact }}>
+<script is:inline define:vars={{ GTM_ID, protectLead, contact, insightsPath }}>
   // Ads can read the browser's full URL independently of GA4's page_location.
   // Leave unrecognized or sensitive links intact and keep Google off those pages.
   function safeLeadLink(href) {
@@ -57,4 +58,26 @@ const contact = Astro.url.pathname.replace(/\/?$/, '/') === '/contact/';
   ['pointerdown', 'keydown', 'touchstart'].forEach(function(eventName) {
     document.addEventListener(eventName, loadGTM, { once: true, passive: true });
   });
+
+  // Vercel's automatic script includes the full URL. Check the referrer before
+  // requesting it, then send only the built page path, even after history changes.
+  function allowInsights() {
+    return (
+      insightsPath && location.pathname === insightsPath &&
+      ['https://mybcat.com', 'https://www.mybcat.com'].includes(location.origin) &&
+      !navigator.globalPrivacyControl && navigator.doNotTrack !== '1' && window.doNotTrack !== '1' &&
+      safeLeadLink(location.href) && safeLeadLink(document.referrer)
+    );
+  }
+  if (!window.va && allowInsights()) {
+    window.va = (...args) => (window.vaq = window.vaq || []).push(args);
+    window.va('beforeSend', (event) =>
+      allowInsights() ? { ...event, url: location.origin + insightsPath } : null,
+    );
+    const script = document.createElement('script');
+    script.defer = true;
+    script.referrerPolicy = 'no-referrer';
+    script.src = '/_vercel/insights/script.js';
+    document.head.appendChild(script);
+  }
 </script>

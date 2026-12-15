@@ -251,9 +251,8 @@ const defaultLastMod = '2025-01-01';
 export default defineConfig({
   site: 'https://mybcat.com',
   output: 'static',
-  adapter: vercel({
-    webAnalytics: { enabled: true },
-  }),
+  // Load Web Analytics only after checking the page URL and tracking preferences.
+  adapter: vercel(),
   integrations: [
     react(),
     mdx(),
