@@ -36,8 +36,10 @@ function id(secret,value){
   return [h.slice(0,8),h.slice(8,12),'4'+h.slice(13,16),'8'+h.slice(17,20),h.slice(20,32)].join('-');
 }
 export function twentyTransport(env,signal,fetcher=globalThis.fetch){
-  if (env.TWENTY_QA_REST_URL || env.TWENTY_QA_REST_KEY || env.TWENTY_QA_WORKSPACE_ID)
-    return previewRestStore(env, signal, fetcher);
+  const qa = env.TWENTY_QA_REST_URL || env.TWENTY_QA_REST_KEY || env.TWENTY_QA_WORKSPACE_ID;
+  const live = env.TWENTY_REST_URL || env.TWENTY_REST_KEY || env.TWENTY_WORKSPACE_ID;
+  if (qa && live) throw Error('configuration');
+  if (qa || live) return restStore(env, signal, fetcher, Boolean(qa));
   const url=new URL(env.TWENTY_GRAPHQL_URL);
   if(url.protocol!=='https:'||url.username||url.password||url.search||url.hash||url.pathname!=='/graphql'||
      !env.TWENTY_API_KEY||!env.CONTACT_ID_SECRET||env.CONTACT_ID_SECRET.length<32)throw Error('configuration');
@@ -55,7 +57,7 @@ export function twentyTransport(env,signal,fetcher=globalThis.fetch){
   };
 }
 const personQuery='query FindContact($email:String!){people(first:2,filter:{emails:{primaryEmail:{eq:$email}}}){edges{node{id emails{primaryEmail}}}}}';
-const lookup='query Receipt($id:UUID!){noteTargets(first:1,filter:{id:{eq:$id}}){edges{node{id noteId targetPersonId}}}}';
+const lookup='query Receipt($id:UUID!){noteTargets(first:1,filter:{id:{eq:$id}}){edges{node{id noteId targetPersonId createdAt}}}}';
 const notes='query InquiryNote($id:UUID!){notes(first:1,filter:{id:{eq:$id}}){edges{node{id}}}}';
 // Keep the existing GraphQL transport (also used by the independent local checks).
 // Both stores implement the same operations and use the same replay keys below.
@@ -85,13 +87,17 @@ function graphStore(query) {
   };
 }
 
-// Preview-only REST credentials are deliberately separate from the operational API key.
-// Verify the authenticated workspace before sending any inquiry fields or accepting a write.
-function previewRestStore(env, signal, fetcher) {
-  const { TWENTY_QA_REST_URL: base, TWENTY_QA_WORKSPACE_ID: workspace, TWENTY_QA_REST_KEY: key } = env;
+// Separate credentials for each deployment. All reads and writes stay on the
+// verified endpoint, including retries after an uncertain upstream result.
+function restStore(env, signal, fetcher, qa) {
+  const base = qa ? env.TWENTY_QA_REST_URL : env.TWENTY_REST_URL;
+  const workspace = qa ? env.TWENTY_QA_WORKSPACE_ID : env.TWENTY_WORKSPACE_ID;
+  const key = qa ? env.TWENTY_QA_REST_KEY : env.TWENTY_REST_KEY;
   const url = new URL(base);
-  if (env.VERCEL_ENV !== 'preview' || env.TWENTY_GRAPHQL_URL || env.TWENTY_API_KEY ||
+  if (env.VERCEL_ENV !== (qa ? 'preview' : 'production') || env.TWENTY_GRAPHQL_URL || env.TWENTY_API_KEY ||
       url.protocol !== 'https:' || base !== url.origin + '/rest' ||
+      (qa ? !/^(?:crm\.example\.org|[a-z0-9-]+(?:\.[a-z0-9-]+)*\.mybcat\.com)$/.test(url.host)
+          : base !== 'https://crm.mybcat.com/rest') ||
       !uuid.test(workspace) || !key || !(env.CONTACT_ID_SECRET?.length >= 32))
     throw Error('configuration');
   const headers = { 'content-type': 'application/json', authorization: 'Bearer ' + key };
@@ -120,7 +126,7 @@ function previewRestStore(env, signal, fetcher) {
   return {
     async people(email) {
       // Never put visitor data or user-controlled filter syntax in a REST query string.
-      if (!/^synthetic-[0-9a-f]{8}-[a-z-]+-(390|1366)@example\.org$/.test(email)) throw Error('identity');
+      if (qa && !/^synthetic-[0-9a-f]{8}-[a-z-]+-(390|1366)@example\.org$/.test(email)) throw Error('identity');
       const { data } = await request('metadata/objects?limit=200');
       const objects = Array.isArray(data) ? data : data.objects;
       const required = ['people', 'notes', 'noteTargets'];
@@ -128,8 +134,24 @@ function previewRestStore(env, signal, fetcher) {
       if (!Array.isArray(objects) || !objects.every((o) => o.workspaceId === workspace) ||
           !required.every((name) => objects.some((o) => o.namePlural === name && o.isActive !== false)))
         throw Error('workspace');
+      const person = objects.find((o) => o.namePlural === 'people');
+      // Twenty's duplicates endpoint takes the match in a JSON body. Do not create
+      // a contact if primary-email matching is disabled or the result is partial.
+      const matchEmail = person.duplicateCriteria?.some((c) =>
+        Array.isArray(c) && c.length === 1 && c[0] === 'emailsPrimaryEmail');
+      if (!qa && !matchEmail) throw Error('workspace');
       verified = true;
-      return find('people', 'emails.primaryEmail', email);
+      if (!matchEmail) return find('people', 'emails.primaryEmail', email); // Reserved QA fixtures only.
+      const duplicates = await request('people/duplicates?depth=0&fields=id,emails', {
+        data: [{ emails: { primaryEmail: email } }],
+      });
+      if (!Array.isArray(duplicates.data) || duplicates.data.length !== 1) throw Error('ambiguous');
+      const [result] = duplicates.data;
+      const rows = result?.personDuplicates;
+      if (!Array.isArray(rows) || rows.length > 1 ||
+          result.totalCount !== rows.length || result.pageInfo?.hasNextPage !== false)
+        throw Error('ambiguous');
+      return rows;
     },
     createPerson: create('people', 'createPerson'),
     noteTarget: (id) => one('noteTargets', id),
@@ -145,8 +167,8 @@ function previewRestStore(env, signal, fetcher) {
   };
 }
 
-export async function saveInquiry(input,secret,transport,assigneeId){
-  if(assigneeId && !uuid.test(assigneeId))throw Error('configuration');
+export async function saveInquiry(input,secret,transport,assigneeId,options={}){
+  if((assigneeId && !uuid.test(assigneeId)) || (options.notify && !assigneeId))throw Error('configuration');
   const store = typeof transport === 'function' ? graphStore(transport) : transport;
   const {contact,requestKey,interest,workflow,source,episode}=input;
   const token=requestKey+JSON.stringify({contact,interest,workflow});
@@ -161,10 +183,12 @@ export async function saveInquiry(input,secret,transport,assigneeId){
     person=await store.createPerson({id:personId,name:{firstName:contact.firstname,lastName:contact.lastname||''},emails:{primaryEmail:contact.email}});
     if(person?.id!==personId)throw Error('person');
   }
+  const publicId=id(secret,'public:'+targetId);
   const receipt=async()=>{
     const edge=await store.noteTarget(targetId);
     if(!edge)return false;
     if(edge.id!==targetId||edge.noteId!==noteId||edge.targetPersonId!==person.id)throw Error('mismatch');
+    options.linked?.(edge.createdAt);
     return true;
   };
   if(!await receipt()){
@@ -182,11 +206,16 @@ export async function saveInquiry(input,secret,transport,assigneeId){
     if(result?.id!==targetId||!await receipt())throw Error('receipt');
   }
   if (assigneeId) {
-    await ensureFollowUp({
-      secret, noteId, personId: person.id, assigneeId, label: contact.campaign || interests[interest],
+    const label = contact.campaign || interests[interest];
+    const assigned = await ensureFollowUp({
+      secret, noteId, personId: person.id, assigneeId,
+      label: options.notify ? label + ' · ' + publicId.slice(0, 13) : label,
     }, store);
+    // The unique task link is the durable send claim. A retry or concurrent
+    // loser must never re-send, including after an ambiguous provider response.
+    if (assigned && options.notify) await options.notify(publicId);
   }
-  return {status:'saved',requestKey,receipt:id(secret,'public:'+targetId)};
+  return {status:'saved',requestKey,receipt:publicId};
 }
 
 // Optional for workspaces that do not already route new notes to sales.
@@ -204,12 +233,15 @@ async function ensureFollowUp({ secret, noteId, personId, assigneeId, label }, s
     return true;
   }
   const existing = await read();
-  if (linked(existing)) return;
+  if (linked(existing)) return false;
   if (!existing.task) {
     const task = await store.createTask({ id: taskId, title: 'Website follow-up · ' + label, assigneeId });
     if (task?.id !== taskId || task.assigneeId !== assigneeId)
       throw Error('assignment');
   }
   const link = await store.linkTask({ id: linkId, taskId, targetPersonId: personId });
-  if (link?.id !== linkId || !linked(await read())) throw Error('follow-up');
+  if (link?.id !== linkId) throw Error('follow-up');
+  const saved = await read();
+  if (!linked(saved)) throw Error('follow-up');
+  return saved.task.assigneeId === assigneeId && saved.task.status === 'TODO';
 }
