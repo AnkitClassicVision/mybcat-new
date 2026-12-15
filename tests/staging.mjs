@@ -5,7 +5,7 @@ import { localWorkspace } from './local-twenty.mjs';
 import { localTelemetry, previewHtml } from './local-telemetry.mjs';
 import { chromium } from 'playwright';
 import { strict as assert } from 'node:assert';
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { setTimeout as pause } from 'node:timers/promises';
 import { resolve, extname } from 'node:path';
 import { statusHandler } from '../api/book/status.mjs';
@@ -32,6 +32,96 @@ const crm = process.argv.includes('--local-twenty') ? await localWorkspace(env) 
 if (process.argv.includes('--local-inbox') && !crm) throw Error('--local-inbox requires --local-twenty');
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 const errors = [];
+
+// Separate pages in one browser profile can receive confirmation of the same
+// event at the same instant. Test real cross-tab storage on the built pages.
+async function simultaneousBookingChecks() {
+  const context = await browser.newContext({ serviceWorkers: 'block' });
+  try {
+    await context.route('**/*', async (route) => {
+      const request = route.request();
+      const url = new URL(request.url());
+      if (url.origin !== origin || request.method() !== 'GET') return route.abort();
+      const file = resolve(root, '.' + url.pathname + (url.pathname.endsWith('/') ? 'index.html' : ''));
+      if (!file.startsWith(root + '/') || !extname(file)) return route.abort();
+      await route.fulfill({ path: file }).catch(() => route.abort());
+    });
+    const tabs = await Promise.all(
+      ['/contact/', '/idoc/', '/ods-on-finance/'].map(async (path) => {
+        const tab = await context.newPage();
+        await tab.goto(origin + path, { waitUntil: 'domcontentloaded' });
+        await tab.waitForFunction(() => !!window.MyBCATLeadSource?.claimBooking);
+        return tab;
+      }),
+    );
+    const claim = (tab, id) => tab.evaluate((key) => window.MyBCATLeadSource.claimBooking(key), id);
+    let receipt;
+    for (let count = 0; count < 20; count++) {
+      receipt = randomBytes(32).toString('hex');
+      const outcomes = await Promise.all(tabs.map((tab) => claim(tab, receipt)));
+      assert.equal(outcomes.filter(Boolean).length, 1, 'Only one tab may count each appointment');
+    }
+    const [first] = tabs;
+    await first.reload({ waitUntil: 'domcontentloaded' });
+    await first.waitForFunction(() => !!window.MyBCATLeadSource?.claimBooking);
+    assert.equal(await claim(first, receipt), false, 'A moved event must stay counted after a reload');
+    const minimal = await first.evaluate(
+      () =>
+        new Promise((resolve) => {
+          const check = window.indexedDB.open('mybcat_booking_v1');
+          check.onerror = () => resolve(false);
+          check.onsuccess = () => {
+            const db = check.result;
+            if (!db.objectStoreNames.contains('claims')) {
+              db.close();
+              return resolve(false);
+            }
+            const read = db.transaction('claims').objectStore('claims').get('recent');
+            db.close();
+            read.onerror = () => resolve(false);
+            read.onsuccess = () => {
+              const now = Date.now();
+              resolve(
+                read.result?.length === 8 &&
+                  read.result.every(
+                    (item) =>
+                      Object.keys(item).sort().join(',') === 'receipt,until' &&
+                      /^[a-f0-9]{64}$/.test(item.receipt) &&
+                      item.until > now &&
+                      item.until <= now + 901000,
+                  ),
+              );
+            };
+          };
+        }),
+    );
+    assert.equal(minimal, true, 'Keep only eight recent opaque receipts with short expirations');
+    await first.addInitScript(() => Object.defineProperty(navigator, 'globalPrivacyControl', { value: true }));
+    await first.reload();
+    const cleared = await first.evaluate(
+      () =>
+        new Promise((resolve) => {
+          if (window.MyBCATLeadSource || localStorage.getItem('mybcat_booking_v1')) return resolve(false);
+          const check = window.indexedDB.open('mybcat_booking_v1');
+          check.onupgradeneeded = () => {
+            // A new database would be needed. Abort without creating it.
+            check.transaction.abort();
+            resolve(true);
+          };
+          check.onsuccess = () => {
+            check.result.close();
+            resolve(false);
+          };
+          check.onerror = () => resolve(false);
+        }),
+    );
+    assert.equal(cleared, true, 'Privacy opt-out must clear stored booking claims');
+    console.log('20 simultaneous three-tab bookings counted once each, reload and privacy opt-out passed');
+  } finally {
+    await context.close();
+  }
+}
+
 async function open(path, width, onSubmit, received) {
   const page = await browser.newPage({ viewport: { width, height: 850 } });
   page.setDefaultTimeout(crm ? 15500 : 4500);
@@ -187,17 +277,19 @@ async function campaignTest(campaign, width) {
     },
     received,
   );
-  let appointment;
+  let appointment, bookingReceipt, bookingTicket;
   const calendar = statusHandler({ ...env, CAMPAIGN_SINK: 'twenty' }, async (url) =>
     Response.json(
       typeof url === 'string' ? { access_token: 'fixture' } : { items: appointment ? [appointment] : [] },
     ),
   );
   await page.route(origin + '/api/book/status', async (route) => {
+    const body = route.request().postDataJSON();
+    bookingTicket = body.ticket;
     const result = await calendar(
       {
         method: 'POST',
-        body: route.request().postDataJSON(),
+        body,
         headers: {
           host: 'preview.example.org',
           origin,
@@ -211,6 +303,7 @@ async function campaignTest(campaign, width) {
         },
       },
     );
+    if (result.json.confirmed) bookingReceipt = result.json.receipt;
     await route.fulfill(result);
   });
   const roi = campaign === 'roi-calculator',
@@ -322,6 +415,11 @@ async function campaignTest(campaign, width) {
       /Fixture|2025550101|@example|Example Practice|MyBCAT source|private-test/i,
     );
   }
+  const captured = await page.evaluate(() => [window.captured, window.dataLayer]);
+  const analytics = JSON.stringify([captured, received]);
+  for (const value of [bookingTicket, bookingReceipt]) {
+    assert.ok(value && !analytics.includes(value), 'Booking tokens must stay out of analytics');
+  }
   console.log(
     width,
     campaign,
@@ -330,6 +428,7 @@ async function campaignTest(campaign, width) {
   await page.close();
 }
 try {
+  await simultaneousBookingChecks();
   let nextCase = 0;
   for (const width of [390, 1366]) {
     for (const campaign of [...Object.keys(campaigns), 'contact']) {

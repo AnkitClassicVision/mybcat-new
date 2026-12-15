@@ -4,8 +4,8 @@
  *
  * Stores where a visitor came from so a form fill or a booking click can be
  * counted by source. Browser storage only: localStorage for the first touch,
- * sessionStorage for the last touch of the current session. No cookie, no
- * visitor id. A visitor who sends Global Privacy Control or Do Not Track gets
+ * sessionStorage for the last touch, IndexedDB for short-lived booking
+ * receipts. No cookie or visitor id. Global Privacy Control or Do Not Track gets
  * nothing stored, read or attached.
  *
  * Stored values follow an allow rule, not a block list. A value is kept only
@@ -367,12 +367,51 @@ function optedOut(win) {
 
 // The event receipt is a server HMAC, stable across a reschedule. Store no
 // calendar identifier or form fields. Expire entries with the polling ticket.
-function recentBookings(store) {
+function activeBookings(stored) {
   const now = Date.now();
-  const stored = readJson(store, BOOKING_KEY);
   if (!Array.isArray(stored)) return [];
+  // Clocks in separate tabs may round the same instant differently.
   return stored.filter((row) => /^[a-f0-9]{64}$/.test(row?.receipt) &&
-    Number.isFinite(row.until) && row.until > now && row.until <= now + bookingWindow).slice(-8);
+    Number.isFinite(row.until) && row.until > now && row.until <= now + bookingWindow + 1000).slice(-8);
+}
+
+function recentBookings(store) {
+  return activeBookings(readJson(store, BOOKING_KEY));
+}
+
+// A Web Lock alone can release before another process sees a localStorage
+// update. Read and write in one IndexedDB transaction across all tabs, then
+// allow the booking event only after the winning transaction commits.
+function claimInDatabase(win, receipt) {
+  return new Promise((resolve, reject) => {
+    const request = win.indexedDB.open(BOOKING_KEY, 1);
+    request.onupgradeneeded = () => request.result.createObjectStore('claims');
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      const db = request.result;
+      try {
+        if (optedOut(win)) return resolve(false);
+        const tx = db.transaction('claims', 'readwrite');
+        const store = tx.objectStore('claims');
+        let added = false;
+        tx.onabort = () => reject(tx.error);
+        tx.oncomplete = () => resolve(added && !optedOut(win));
+        const read = store.get('recent');
+        read.onsuccess = () => {
+          const recent = activeBookings(read.result);
+          if (optedOut(win) || recent.some((row) => row.receipt === receipt)) return;
+          store.put([...recent.slice(-7), { receipt, until: Date.now() + bookingWindow }], 'recent');
+          added = true;
+        };
+      } catch (error) {
+        reject(error);
+      } finally {
+        // Existing transactions may finish after close. No tab holds a
+        // connection open that could block removal on a later privacy opt-out.
+        db.close();
+      }
+    };
+  });
 }
 
 function closestLink(node) {
@@ -405,6 +444,11 @@ export function initAttribution(win) {
     removeKey(session, LAST_TOUCH_KEY);
     removeKey(local, BOOKING_KEY);
     removeKey(session, BOOKING_KEY);
+    try {
+      win.indexedDB?.deleteDatabase(BOOKING_KEY);
+    } catch {
+      // A browser may deny all storage access in private mode.
+    }
     return null;
   }
   for (const store of [local, session]) {
@@ -441,7 +485,17 @@ export function initAttribution(win) {
       return firstTouchUtm(merged);
     },
     async claimBooking(receipt) {
-      if (typeof receipt !== 'string' || !/^[a-f0-9]{64}$/.test(receipt)) return false;
+      if (typeof receipt !== 'string' || !/^[a-f0-9]{64}$/.test(receipt) ||
+          optedOut(win) || seen.has(receipt)) return false;
+      if (getStore(win, 'indexedDB')) {
+        try {
+          const added = await claimInDatabase(win, receipt);
+          seen.add(receipt);
+          return added;
+        } catch {
+          // Storage may be unavailable. Fall back to browser storage or memory.
+        }
+      }
       const claim = () => {
         if (optedOut(win) || seen.has(receipt)) return false;
         const recent = recentBookings(local);
