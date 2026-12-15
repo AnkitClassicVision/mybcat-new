@@ -1,6 +1,7 @@
 // Read-only integration checks. Never pass CRM results, headers or tokens to a logger.
-import { randomUUID } from 'node:crypto';
+import { openTwenty, TwentyError } from '../scripts/twenty-crm.mjs';
 import { campaigns } from '../src/utils/campaigns.mjs';
+import { isQaRestUrl, isSalesWorkspace } from '../src/utils/contact-intake.mjs';
 
 const loopback = 'http://127.0.0.1:4328';
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
@@ -121,18 +122,33 @@ export function isolatedRestRoles(env = process.env) {
 export async function restReader(mode) {
   requireCheck(['isolated', 'probe', 'connected'].includes(mode), 'Unknown REST target');
   const local = mode === 'isolated';
-  const probe = mode === 'probe';
-  const base = local
-    ? loopback + '/rest'
-    : probe
-      ? 'https://crm.mybcat.com/rest'
-      : process.env.TWENTY_QA_REST_URL;
+  const aws = process.env.TWENTY_REST_PROBE_AWS;
+  if (aws !== undefined)
+    requireCheck(mode === 'probe' && aws === '1' && process.env.TWENTY_REST_PROBE_BEARER === undefined,
+      'AWS is for a standalone sales probe only');
+  if (mode === 'probe') {
+    const bearer = process.env.TWENTY_REST_PROBE_BEARER;
+    requireCheck(aws || bearer, 'REST probe credential required');
+    if (!aws) requireCheck(![
+      process.env.LOCAL_TWENTY_QA_TOKEN,
+      process.env.LOCAL_TWENTY_QA_REST_KEY,
+      process.env.LOCAL_TWENTY_QA_REST_BEARER,
+      process.env.TWENTY_QA_REST_KEY,
+      process.env.TWENTY_QA_REST_BEARER,
+    ].includes(bearer), 'Separate QA reader required');
+    try {
+      const connection = await openTwenty({ bearer });
+      await connection.probe();
+      return { read: connection.read };
+    } catch (error) {
+      throw new McpCheckError(error instanceof TwentyError ? error.message : 'Sales probe failed');
+    }
+  }
+  const base = local ? loopback + '/rest' : process.env.TWENTY_QA_REST_URL;
   const token = local
     ? isolatedRestRoles()?.reader ?? process.env.LOCAL_TWENTY_QA_TOKEN
-    : probe
-      ? process.env.TWENTY_REST_PROBE_BEARER
-      : process.env.TWENTY_QA_REST_BEARER;
-  requireCheck(token, probe ? 'REST probe credential required' : 'Dedicated REST reader required');
+    : process.env.TWENTY_QA_REST_BEARER;
+  requireCheck(token, 'Dedicated REST reader required');
   if (!local)
     requireCheck(
       ![
@@ -143,10 +159,7 @@ export async function restReader(mode) {
       'Separate QA reader required for hosted requests',
     );
   if (mode === 'connected') {
-    requireCheck(
-      /^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)*\.mybcat\.com\/rest$/.test(base),
-      'Expected company QA REST URL',
-    );
+    requireCheck(isQaRestUrl(base), 'Expected company QA REST URL');
     requireCheck(uuid.test(process.env.TWENTY_QA_WORKSPACE_ID), 'Expected QA workspace required');
     requireCheck(
       ![
@@ -158,7 +171,8 @@ export async function restReader(mode) {
       'Separate QA reader required',
     );
     requireCheck(
-      process.env.TWENTY_QA_WORKSPACE_ID !== process.env.TWENTY_WORKSPACE_ID,
+      !isSalesWorkspace(process.env.TWENTY_QA_WORKSPACE_ID) &&
+        process.env.TWENTY_QA_WORKSPACE_ID.toLowerCase() !== process.env.TWENTY_WORKSPACE_ID?.toLowerCase(),
       'Separate QA workspace required',
     );
   }
@@ -215,18 +229,6 @@ export async function restReader(mode) {
     );
     requireCheck(!rows.length || uuid.test(rows[0]?.id), 'Invalid record ID');
     return rows[0];
-  }
-  if (probe) {
-    // Check permissions without fetching any business contact or relationship.
-    const missing = { eq: randomUUID() };
-    for (const [name, field] of [
-      ['noteTarget', 'targetPersonId'],
-      ['taskTarget', 'targetPersonId'],
-      ['note', 'id'],
-      ['task', 'id'],
-      ['opportunity', 'pointOfContactId'],
-    ])
-      requireCheck(!(await find(name, { [field]: missing })), 'Unexpected probe match');
   }
   return { workspaceId, read: verifyRecords(find) };
 }

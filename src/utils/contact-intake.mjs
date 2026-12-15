@@ -1,5 +1,5 @@
 import {URL} from 'node:url';
-import {createHmac} from 'node:crypto';
+import {createHash, createHmac} from 'node:crypto';
 import {normalizeTouch} from './attribution.mjs';
 
 export const interests = {
@@ -87,17 +87,29 @@ function graphStore(query) {
   };
 }
 
+// Pin the sales workspace independently of deployment variables. A DNS alias
+// or a copied workspace setting must not turn the sales account into QA.
+export const salesRestUrl = 'https://crm.mybcat.com/rest';
+export function isSalesWorkspace(value) {
+  return typeof value === 'string' && uuid.test(value) &&
+    createHash('sha256').update(value.toLowerCase()).digest('hex') ===
+      'd7e5babdf65b5b985dfcad1de7e4a2dc538ddbae0db134a48dc9f31ffe3f73fe';
+}
+
+export function isQaRestUrl(base) {
+  return typeof base === 'string' && base !== salesRestUrl &&
+    /^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)*\.mybcat\.com\/rest$/.test(base);
+}
+
 // Separate credentials for each deployment. All reads and writes stay on the
 // verified endpoint, including retries after an uncertain upstream result.
 function restStore(env, signal, fetcher, qa) {
   const base = qa ? env.TWENTY_QA_REST_URL : env.TWENTY_REST_URL;
   const workspace = qa ? env.TWENTY_QA_WORKSPACE_ID : env.TWENTY_WORKSPACE_ID;
   const key = qa ? env.TWENTY_QA_REST_KEY : env.TWENTY_REST_KEY;
-  const url = new URL(base);
   if (env.VERCEL_ENV !== (qa ? 'preview' : 'production') || env.TWENTY_GRAPHQL_URL || env.TWENTY_API_KEY ||
-      url.protocol !== 'https:' || base !== url.origin + '/rest' ||
-      (qa ? !/^(?:crm\.example\.org|[a-z0-9-]+(?:\.[a-z0-9-]+)*\.mybcat\.com)$/.test(url.host)
-          : base !== 'https://crm.mybcat.com/rest') ||
+      (qa ? (base !== 'https://crm.example.org/rest' && !isQaRestUrl(base)) || isSalesWorkspace(workspace)
+          : base !== salesRestUrl) ||
       !uuid.test(workspace) || !key || !(env.CONTACT_ID_SECRET?.length >= 32))
     throw Error('configuration');
   const headers = { 'content-type': 'application/json', authorization: 'Bearer ' + key };

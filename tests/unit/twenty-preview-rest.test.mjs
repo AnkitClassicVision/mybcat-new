@@ -5,6 +5,7 @@ import { contactHandler } from '../../api/forms/contact.mjs';
 import { twentyTransport } from '../../src/utils/contact-intake.mjs';
 import { withPreviewOrigin } from '../../src/utils/preview-origin.mjs';
 import { isolatedRestRoles, restReader, twentyReader } from '../twenty-mcp.mjs';
+import { openTwenty, runTwenty } from '../../scripts/twenty-crm.mjs';
 
 const host = 'mybcat-123456789-mybcat.vercel.app';
 const origin = 'https://' + host;
@@ -98,6 +99,9 @@ test('REST accepts only explicit preview settings and reserved identities before
     ...[
       '',
       'http://crm.example.org/rest',
+      'https://crm.mybcat.com/rest',
+      'https://CRM.mybcat.com/rest',
+      'https://crm.mybcat.com:443/rest',
       'https://crm.example.org/graphql',
       'https://user@crm.example.org/rest',
       base + '?x=1',
@@ -316,10 +320,137 @@ test('the operational probe only makes fixed-host GETs for metadata and reserved
   await assert.rejects(twentyReader('internal'), /loopback/);
 });
 
+test('the AWS connector reloads the current key without trusting ambient overrides or a changed workspace', async (t) => {
+  const { calls } = readerFixture(t);
+  const keys = [randomUUID(), randomUUID()];
+  let gets = 0;
+  const run = async (program, args, options) => {
+    assert.match(program, /\/\.local\/bin\/secret-get$/);
+    assert.deepEqual(args, ['mybcat/integrations/api-keys/twenty']);
+    assert.equal(options.env.AWS_PROFILE, 'mybcat-service-secrets');
+    assert.equal(options.env.AWS_REGION, 'us-east-1');
+    assert.equal(options.env.AWS_ENDPOINT_URL, undefined);
+    assert.equal(options.env.TWENTY_API_KEY, undefined);
+    assert.equal(options.env.AWS_IGNORE_CONFIGURED_ENDPOINT_URLS, 'true');
+    assert.ok(options.timeout > 0);
+    return { stdout: gets++ === 0 ? keys[0] + '\n' : JSON.stringify({ api_key: keys[1] }) };
+  };
+  for (const key of keys) {
+    await assert.rejects(openTwenty({ run }), /^Error: Unexpected sales workspace$/);
+    const { url, init } = calls.at(-1);
+    assert.equal(url.href, 'https://crm.mybcat.com/rest/metadata/objects?limit=200');
+    assert.equal(init.headers.authorization, 'Bearer ' + key);
+    assert.equal(init.redirect, 'error');
+  }
+  assert.equal(gets, 2);
+  assert.equal(calls.length, 2);
+});
+
+test('invalid credentials, provider replies and untrusted inputs stay out of diagnostics', async (t) => {
+  const { env, calls } = readerFixture(t);
+  const marker = randomUUID();
+  for (const stdout of ['', '{}', '{' + marker, JSON.stringify({ token: {} }), marker + '\nother']) {
+    await assert.rejects(openTwenty({ run: async () => ({ stdout }) }), {
+      message: 'AWS credential unavailable or invalid',
+    });
+  }
+  await assert.rejects(openTwenty({ run: async () => { throw Error(marker); } }),
+    { message: 'AWS credential unavailable or invalid' });
+  for (const args of [['get', '/people'], ['status', marker], ['check-run', '1234567?'], ['check-run', marker]]) {
+    await assert.rejects(runTwenty(args, () => assert.fail('connected for invalid input')), /twenty-crm status/);
+  }
+  assert.equal(calls.length, 0);
+  const bearer = env.TWENTY_REST_PROBE_BEARER;
+  globalThis.fetch.mock.mockImplementation(async () => new Response(marker, { status: 403 }));
+  await assert.rejects(openTwenty({ bearer }), { message: 'Twenty HTTP 403' });
+  globalThis.fetch.mock.mockImplementation(async () => { throw Error(marker); });
+  await assert.rejects(openTwenty({ bearer }), { message: 'Twenty unavailable or invalid reply' });
+});
+
+test('one transient read can recover, while schema drift keeps status from reporting success', async (t) => {
+  const { env } = readerFixture(t);
+  const bearer = env.TWENTY_REST_PROBE_BEARER;
+  const marker = randomUUID();
+  const liveShape = objects.map(object => ({ ...object, fields: [{ name: marker, type: 'TEXT' }] }));
+  liveShape[0].duplicateCriteria = [['emailsPrimaryEmail']];
+  let attempts = 0;
+  globalThis.fetch.mock.mockImplementation(async () => {
+    if (++attempts === 1) return new Response(marker, { status: 503 });
+    return Response.json({ data: { objects: liveShape } });
+  });
+  const crm = await openTwenty({ bearer });
+  assert.equal(attempts, 2);
+  const report = await runTwenty(['schema'], () => crm);
+  assert.equal(report.compatible, false);
+  assert.equal(report.primaryEmailMatching, true);
+  assert.deepEqual(report.fields.people.missing, ['id', 'name', 'emails']);
+  assert.ok(!JSON.stringify(report).includes(marker));
+  await assert.rejects(runTwenty(['status'], () => crm), /Unexpected website fields/);
+  assert.equal(attempts, 2);
+  globalThis.fetch.mock.mockImplementation(async () => {
+    attempts++;
+    return new Response(marker, { status: 503, headers: { 'Retry-After': '60' } });
+  });
+  await assert.rejects(openTwenty({ bearer }), { message: 'Twenty HTTP 503' });
+  assert.equal(attempts, 3);
+});
+
+test('a batch audit checks exactly fourteen reserved identities, counts duplicates and returns no records', async (t) => {
+  const fixture = readerFixture(t);
+  const { calls, env } = fixture;
+  const crm = await openTwenty({ bearer: env.TWENTY_REST_PROBE_BEARER });
+  for (const input of ['abcdefg1', 'abcdef01"not-a-filter', '', undefined])
+    await assert.rejects(crm.checkRun(input), /reserved/);
+  await assert.rejects(crm.read('other@example.org', 'contact'), /reserved/);
+  await assert.rejects(crm.read(email, 'idoc'), /reserved/);
+  assert.equal(calls.length, 1);
+  const seen = new Set();
+  const marker = randomUUID();
+  globalThis.fetch.mock.mockImplementation(async (url, options) => {
+    assert.equal(url.origin, 'https://crm.mybcat.com');
+    assert.equal(url.pathname, '/rest/people');
+    assert.equal(options.method, 'GET');
+    assert.equal(options.redirect, 'error');
+    assert.equal(url.searchParams.get('fields'), 'id');
+    assert.equal(url.searchParams.get('depth'), '0');
+    assert.equal(url.searchParams.get('limit'), '2');
+    const filter = url.searchParams.get('filter');
+    assert.match(filter, /^emails\.primaryEmail\[eq\]:"synthetic-01234567-[a-z-]+-(390|1366)@example\.org"$/);
+    seen.add(filter);
+    const rows = filter.includes(email) ? [{ id: randomUUID(), marker }, { id: randomUUID() }] : [];
+    return Response.json(list('people', rows));
+  });
+  const summary = await runTwenty(['check-run', '01234567'], () => crm);
+  assert.equal(seen.size, 14);
+  assert.deepEqual(summary, { checked: 14, matches: 2 });
+  await assert.rejects(crm.read(email, 'contact'), /Unexpected sales match/);
+  globalThis.fetch.mock.mockImplementation(async () => Response.json({ ...list('people', []), totalCount: 1 }));
+  await assert.rejects(crm.checkRun('01234567'), /Incomplete Twenty result/);
+});
+
+test('AWS opt-in cannot be combined with explicit probe, disposable, or connected credentials', async (t) => {
+  const { calls } = readerFixture(t);
+  const old = process.env.TWENTY_REST_PROBE_AWS;
+  t.after(() => {
+    if (old === undefined) delete process.env.TWENTY_REST_PROBE_AWS;
+    else process.env.TWENTY_REST_PROBE_AWS = old;
+  });
+  process.env.TWENTY_REST_PROBE_AWS = '1';
+  for (const mode of ['connected', 'isolated', 'probe'])
+    await assert.rejects(restReader(mode), /standalone sales probe/);
+  delete process.env.TWENTY_REST_PROBE_BEARER;
+  process.env.TWENTY_REST_PROBE_AWS = 'true';
+  await assert.rejects(restReader('probe'), /standalone sales probe/);
+  assert.equal(calls.length, 0);
+});
+
 test('connected readback enforces credential separation, pinned workspace and reserved filters', async (t) => {
   const fixture = readerFixture(t);
   const { calls, env } = fixture;
   for (const bad of [
+    'https://crm.mybcat.com/rest',
+    'https://CRM.mybcat.com/rest',
+    'https://crm.mybcat.com:443/rest',
     'http://qa.mybcat.com/rest',
     'https://qa.mybcat.com.evil.example/rest',
     'https://user@qa.mybcat.com/rest',
