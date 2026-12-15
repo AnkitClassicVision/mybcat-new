@@ -36,13 +36,14 @@ const sendScope = 'https://www.googleapis.com/auth/gmail.send';
 
 function submitWith(fetcher, config = settings) {
   const handler = contactHandler(config, fetcher);
+  const target = config.VERCEL_ENV === 'production' ? 'mybcat.com' : host;
   return (body = kit, headers = {}) =>
     handler(
       {
         method: 'POST',
         headers: {
-          host,
-          origin: settings.CONTACT_TEST_ORIGIN,
+          host: target,
+          origin: 'https://' + target,
           'content-type': 'application/json',
           ...headers,
         },
@@ -58,7 +59,18 @@ function submitWith(fetcher, config = settings) {
 }
 
 // A closed fixture with no default fetch path. Stores only generated test input.
-function fixture(t, { scope = sendScope, loseReply = false, loseLink = false, ambiguous = false } = {}) {
+function fixture(
+  t,
+  {
+    scope = sendScope,
+    loseReply,
+    loseLink,
+    ambiguous = false,
+    config = settings,
+    email = fields.email,
+    beforeLink,
+  } = {},
+) {
   const rows = {},
     messages = [],
     writes = [],
@@ -67,8 +79,10 @@ function fixture(t, { scope = sendScope, loseReply = false, loseLink = false, am
   t.mock.method(globalThis.console, 'info', (line) => logs.push(JSON.parse(line)));
   const objects = ['people', 'notes', 'noteTargets', 'tasks', 'taskTargets'].map((namePlural) => ({
     namePlural,
-    workspaceId: settings.TWENTY_QA_WORKSPACE_ID,
-    ...(namePlural === 'people' && { duplicateCriteria: [['emailsPrimaryEmail']] }),
+    workspaceId: config.TWENTY_QA_WORKSPACE_ID ?? config.TWENTY_WORKSPACE_ID,
+    ...(namePlural === 'people' && {
+      duplicateCriteria: [['emailsPrimaryEmail']],
+    }),
   }));
   const operations = {
     people: 'createPerson',
@@ -85,7 +99,10 @@ function fixture(t, { scope = sendScope, loseReply = false, loseLink = false, am
       assert.equal(init.method, 'POST');
       if (url === 'https://oauth2.googleapis.com/token') {
         tokens++;
-        assert.equal(init.body.get('refresh_token'), settings.GMAIL_QA_REFRESH_TOKEN);
+        assert.equal(
+          init.body.get('refresh_token'),
+          config.GMAIL_QA_REFRESH_TOKEN ?? config.GMAIL_REFRESH_TOKEN,
+        );
         return Response.json({ access_token: 'offline', scope });
       }
       assert.equal(url, 'https://gmail.googleapis.com/gmail/v1/users/me/messages/send');
@@ -94,16 +111,27 @@ function fixture(t, { scope = sendScope, loseReply = false, loseLink = false, am
       if (loseReply) throw Error('lost provider response');
       return Response.json({ id: randomUUID() });
     }
-    assert.equal(url.origin, 'https://crm.example.org');
-    assert.equal(init.headers.authorization, 'Bearer ' + settings.TWENTY_QA_REST_KEY);
+    assert.equal(
+      url.origin,
+      config.VERCEL_ENV === 'production' ? 'https://crm.mybcat.com' : 'https://crm.example.org',
+    );
+    assert.equal(
+      init.headers.authorization,
+      'Bearer ' + (config.TWENTY_QA_REST_KEY ?? config.TWENTY_REST_KEY),
+    );
+    assert.ok(!decodeURIComponent(url.search).includes(email));
     if (url.pathname === '/rest/metadata/objects') return Response.json({ data: { objects } });
     if (url.pathname === '/rest/people/duplicates') {
       assert.equal(init.method, 'POST');
-      assert.equal(JSON.parse(init.body).data[0].emails.primaryEmail, fields.email);
+      assert.equal(JSON.parse(init.body).data[0].emails.primaryEmail, email);
       const matches = rows.people ? [rows.people] : [];
       return Response.json({
         data: [
-          { personDuplicates: matches, totalCount: matches.length, pageInfo: { hasNextPage: ambiguous } },
+          {
+            personDuplicates: matches,
+            totalCount: matches.length,
+            pageInfo: { hasNextPage: ambiguous },
+          },
         ],
       });
     }
@@ -120,14 +148,21 @@ function fixture(t, { scope = sendScope, loseReply = false, loseLink = false, am
     }
     assert.equal(init.method, 'POST');
     writes.push(collection);
+    if (collection === 'taskTargets' && beforeLink) await beforeLink();
     if (rows[collection]) return Response.json({ errors: [{}] }, { status: 409 });
-    rows[collection] = { ...JSON.parse(init.body), createdAt: new Date(Date.now() - 2000).toISOString() };
+    rows[collection] = {
+      ...JSON.parse(init.body),
+      createdAt: new Date(Date.now() - 2000).toISOString(),
+    };
     if (collection === 'tasks') rows.tasks.status = 'TODO';
     if (collection === 'taskTargets' && loseLink) throw Error('lost link response');
-    return Response.json({ data: { [operations[collection]]: rows[collection] } });
+    return Response.json({
+      data: { [operations[collection]]: rows[collection] },
+    });
   };
   return {
-    submit: submitWith(fetcher),
+    submit: submitWith(fetcher, config),
+    submitFresh: (body) => submitWith(fetcher, config)(body),
     rows,
     writes,
     messages,
@@ -171,6 +206,85 @@ for (const loseReply of [false, true]) {
     },
   );
 }
+test(
+  'two workers racing to repair one missing task link can dispatch only once',
+  { timeout: 5000 },
+  async (t) => {
+    // Both retries must see the task before either worker can insert its link.
+    const barrier = Promise.withResolvers();
+    let attempts = 0;
+    const f = fixture(t, {
+      async beforeLink() {
+        attempts++;
+        if (attempts === 1) throw Error('interrupted before linking');
+        if (attempts === 3) barrier.resolve();
+        await barrier.promise;
+      },
+    });
+    assert.equal((await f.submit()).code, 503);
+    assert.equal(f.tokens, 0);
+    const results = await Promise.all([f.submitFresh(), f.submitFresh()]);
+    assert.deepEqual(results.map((r) => r.code).sort(), [200, 503]);
+    const saved = results.find((r) => r.code === 200);
+    assert.deepEqual(await f.submitFresh(), saved);
+    assert.equal(attempts, 3);
+    assert.equal(f.rows.taskTargets.taskId, f.rows.tasks.id);
+    assert.equal(f.rows.taskTargets.targetPersonId, f.rows.people.id);
+    assert.equal(f.tokens, 1);
+    assert.deepEqual(f.logs.map((x) => x.kind).sort(), ['kit', 'sales']);
+    assert.equal(f.messages.length, 2);
+  },
+);
+
+test('production configuration splits sales and kit recipients and survives a cold retry offline', async (t) => {
+  const config = {
+    VERCEL_ENV: 'production',
+    CONTACT_SINK: 'twenty',
+    CAMPAIGN_SINK: 'twenty',
+    CONTACT_ID_SECRET: randomUUID(),
+    TWENTY_REST_URL: 'https://crm.mybcat.com/rest',
+    TWENTY_WORKSPACE_ID: randomUUID(),
+    TWENTY_REST_KEY: randomUUID(),
+    TWENTY_FOLLOWUP_ASSIGNEE_ID: randomUUID(),
+    MAIL_SINK: 'gmail',
+    GMAIL_FROM: 'qa-from@mybcat.com',
+    LEAD_SALES_INBOX: 'qa-sales@mybcat.com',
+    GMAIL_CLIENT_ID: 'test',
+    GMAIL_CLIENT_SECRET: randomUUID(),
+    GMAIL_REFRESH_TOKEN: randomUUID(),
+  };
+  const email = 'visitor@fixture.localhost';
+  const input = { ...kit, fields: { ...fields, email } };
+  let calls = 0;
+  const deny = async () => {
+    calls++;
+    throw Error('unexpected network call');
+  };
+  for (const invalid of [
+    { VERCEL_ENV: 'production' },
+    { ...config, MAIL_SINK: '' },
+    { ...config, GMAIL_REFRESH_TOKEN: '' },
+    { ...config, TWENTY_QA_REST_KEY: randomUUID() },
+  ])
+    assert.equal((await submitWith(deny, invalid)(input)).code, 503);
+  assert.equal((await submitWith(deny, config)(kit)).code, 503);
+  assert.equal(calls, 0);
+  const f = fixture(t, { config, email });
+  const saved = await f.submit(input);
+  assert.equal(saved.code, 200);
+  assert.deepEqual(await f.submitFresh(input), saved);
+  assert.deepEqual(f.writes, ['people', 'notes', 'noteTargets', 'tasks', 'taskTargets']);
+  assert.equal(f.tokens, 1);
+  assert.equal(f.messages.length, 2);
+  for (const raw of f.messages) {
+    const isKit = raw.includes('IDOC Connections practice kit');
+    assert.ok(raw.includes('To: ' + (isKit ? email : config.LEAD_SALES_INBOX) + '\r\n'));
+    assert.doesNotMatch(raw, /^(Cc|Bcc|Reply-To):|\[QA\]/im);
+    assert.equal((raw.match(/Content-Disposition: attachment;/g) || []).length, isKit ? 2 : 0);
+  }
+  assert.deepEqual(f.logs.map((x) => x.kind).sort(), ['kit', 'sales']);
+});
+
 test('lost link acknowledgement cannot cause a duplicate send', async (t) => {
   const f = fixture(t, { loseLink: true });
   assert.equal((await f.submit()).code, 503);
@@ -226,8 +340,14 @@ test('spam traps, body limits, cross-site requests and throttled retries make no
   assert.equal(calls, 0);
 });
 test('preview never inherits business analytics or accepts mixed Google destinations', () => {
-  const live = analyticsSettings({ VERCEL_ENV: 'production', PUBLIC_POSTHOG_PROJECT_TOKEN: 'phc_live' });
-  const env = { VERCEL_ENV: 'preview', PUBLIC_POSTHOG_PROJECT_TOKEN: live.token };
+  const live = analyticsSettings({
+    VERCEL_ENV: 'production',
+    PUBLIC_POSTHOG_PROJECT_TOKEN: 'phc_live',
+  });
+  const env = {
+    VERCEL_ENV: 'preview',
+    PUBLIC_POSTHOG_PROJECT_TOKEN: live.token,
+  };
   const silent = { container: '', measurement: '', token: '', host: '' };
   const qa = {
     ...env,
