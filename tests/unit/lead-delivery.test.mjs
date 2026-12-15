@@ -69,6 +69,8 @@ function fixture(
     config = settings,
     email = fields.email,
     beforeLink,
+    beforeCreate,
+    conflictStatus = 409,
   } = {},
 ) {
   const rows = {},
@@ -149,7 +151,11 @@ function fixture(
     assert.equal(init.method, 'POST');
     writes.push(collection);
     if (collection === 'taskTargets' && beforeLink) await beforeLink();
-    if (rows[collection]) return Response.json({ errors: [{}] }, { status: 409 });
+    if (beforeCreate) {
+      const failure = await beforeCreate(collection, JSON.parse(init.body), rows);
+      if (failure) return new Response(null, { status: failure });
+    }
+    if (rows[collection]) return Response.json({ errors: [{}] }, { status: conflictStatus });
     rows[collection] = {
       ...JSON.parse(init.body),
       createdAt: new Date(Date.now() - 2000).toISOString(),
@@ -224,8 +230,9 @@ test(
     assert.equal((await f.submit()).code, 503);
     assert.equal(f.tokens, 0);
     const results = await Promise.all([f.submitFresh(), f.submitFresh()]);
-    assert.deepEqual(results.map((r) => r.code).sort(), [200, 503]);
-    const saved = results.find((r) => r.code === 200);
+    const [saved, concurrent] = results;
+    assert.equal(saved.code, 200);
+    assert.deepEqual(concurrent, saved);
     assert.deepEqual(await f.submitFresh(), saved);
     assert.equal(attempts, 3);
     assert.equal(f.rows.taskTargets.taskId, f.rows.tasks.id);
@@ -235,6 +242,42 @@ test(
     assert.equal(f.messages.length, 2);
   },
 );
+
+test('simultaneous REST submissions share one receipt and one delivery after a Twenty 400', async (t) => {
+  const f = fixture(t, { conflictStatus: 400 });
+  const [first, second] = await Promise.all([f.submit(), f.submitFresh()]);
+  assert.equal(f.writes.filter((collection) => collection === 'people').length, 2);
+  assert.equal(first.code, 200);
+  assert.deepEqual(second, first);
+  assert.deepEqual(await f.submitFresh(), first);
+  assert.equal(f.tokens, 1);
+  assert.equal(f.messages.length, 2);
+  assert.deepEqual(f.logs.map((x) => x.kind).sort(), ['kit', 'sales']);
+});
+
+test('a rejected create needs a matching record and never bypasses identity or link checks', async (t) => {
+  for (const [target, status, change] of [
+    ['people', 400, () => undefined],
+    ['people', 409, (row) => ({ ...row, emails: { primaryEmail: 'other@example.org' } })],
+    ['notes', 400, (row) => ({ ...row, id: randomUUID() })],
+    ['noteTargets', 409, (row) => ({ ...row, targetPersonId: randomUUID() })],
+    ['tasks', 400, (row) => ({ ...row, assigneeId: randomUUID() })],
+    ['taskTargets', 400, (row) => ({ ...row, taskId: randomUUID() })],
+    ['taskTargets', 403, (row) => row],
+    ['taskTargets', 503, (row) => row],
+  ]) {
+    const f = fixture(t, {
+      beforeCreate(collection, record, rows) {
+        if (collection !== target) return;
+        rows[collection] = change(record);
+        return status;
+      },
+    });
+    assert.equal((await f.submit()).code, 503, target);
+    assert.equal(f.writes.at(-1), target);
+    assert.equal(f.messages.length, 0);
+  }
+});
 
 test('production configuration splits sales and kit recipients and survives a cold retry offline', async (t) => {
   const config = {

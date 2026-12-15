@@ -114,12 +114,14 @@ function restStore(env, signal, fetcher, qa) {
     throw Error('configuration');
   const headers = { 'content-type': 'application/json', authorization: 'Bearer ' + key };
   let verified = false;
-  async function request(path, data) {
+  async function request(path, data, creating = false) {
     if (!verified && path !== 'metadata/objects?limit=200') throw Error('workspace');
     const response = await fetcher(new URL(base + '/' + path), {
       method: data ? 'POST' : 'GET', headers, signal, redirect: 'error', cache: 'no-store',
       body: data ? JSON.stringify(data) : undefined,
     });
+    // Twenty can report a duplicate insert as 400 or 409. Neither proves a save.
+    if (creating && (response.status === 400 || response.status === 409)) return null;
     if (!response.ok) throw Error('receiver');
     const result = await response.json();
     if (!result.data || result.errors?.length) throw Error('receiver');
@@ -134,8 +136,18 @@ function restStore(env, signal, fetcher, qa) {
     return rows;
   }
   const one = async (collection, id) => (await find(collection, 'id', id))[0];
-  const create = (collection, operation) => async (data) => (await request(collection, data)).data[operation];
-  return {
+  const create = (collection, operation) => async (data) => {
+    const result = await request(collection, data, true);
+    if (result) return result.data[operation];
+    // Reconcile only the exact deterministic insert. Reuse the body-only
+    // email lookup and the normal receipt, assignment and link checks below.
+    const email = data.emails?.primaryEmail;
+    const row = collection === 'people' ? (await store.people(email))[0] : await one(collection, data.id);
+    if (row?.id !== data.id || (email && row.emails?.primaryEmail?.toLowerCase() !== email))
+      throw Error('conflict');
+    return { id: row.id, assigneeId: row.assigneeId, existing: true };
+  };
+  const store = {
     async people(email) {
       // Never put visitor data or user-controlled filter syntax in a REST query string.
       if (qa && !/^synthetic-[0-9a-f]{8}-[a-z-]+-(390|1366)@example\.org$/.test(email)) throw Error('identity');
@@ -177,6 +189,7 @@ function restStore(env, signal, fetcher, qa) {
     createTask: create('tasks', 'createTask'),
     linkTask: create('taskTargets', 'createTaskTarget'),
   };
+  return store;
 }
 
 export async function saveInquiry(input,secret,transport,assigneeId,options={}){
@@ -255,5 +268,5 @@ async function ensureFollowUp({ secret, noteId, personId, assigneeId, label }, s
   if (link?.id !== linkId) throw Error('follow-up');
   const saved = await read();
   if (!linked(saved)) throw Error('follow-up');
-  return saved.task.assigneeId === assigneeId && saved.task.status === 'TODO';
+  return !link.existing && saved.task.assigneeId === assigneeId && saved.task.status === 'TODO';
 }
