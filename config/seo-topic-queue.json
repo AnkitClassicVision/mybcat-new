@@ -5459,6 +5459,112 @@
         "rule_id": "optometry-auto-release-v1",
         "approved_at": "2026-12-14T07:17:58.746Z"
       }
+    },
+    {
+      "id": "optometry-insurance-verification-outsourcing",
+      "slot": 64,
+      "funnel": "service",
+      "buyer_stage": "consideration",
+      "content_cluster": "bpo-outsourcing",
+      "topic": "Optometry Insurance Verification Outsourcing",
+      "keyword": "optometry insurance verification outsourcing",
+      "suggested_title": "Optometry Insurance Verification Outsourcing",
+      "slug": "optometry-insurance-verification-outsourcing",
+      "content_action": "scheduled-release",
+      "intended_crm_outcome": "operator-inquiry",
+      "cannibalization_note": "Automatic check of the target term and slug against 241 existing post slugs and titles: distinct. Closest: ai-insurance-verification-for-optometry (0.667), insurance-verification-before-scheduling-patient-access-2 (0.667), optometry-credentialing-checklist-insurance-panels (0.333). No manual study was run.",
+      "cannibalization_reviewed": true,
+      "cannibalization_check": {
+        "verdict": "distinct",
+        "method": "term_slug_title_token_containment.v2",
+        "threshold": 0.75,
+        "compared": 241,
+        "closest": [
+          {
+            "slug": "ai-insurance-verification-for-optometry",
+            "score": 0.667
+          },
+          {
+            "slug": "insurance-verification-before-scheduling-patient-access-2",
+            "score": 0.667
+          },
+          {
+            "slug": "optometry-credentialing-checklist-insurance-panels",
+            "score": 0.333
+          }
+        ],
+        "overlapping": [],
+        "overlap_linked": {}
+      },
+      "geography": [
+        "GA",
+        "FL",
+        "AL",
+        "TN",
+        "SC",
+        "NC"
+      ],
+      "search_intent": "commercial",
+      "category": "Operations",
+      "word_count": 2356,
+      "pillar_url": "/industries/optometry/",
+      "cta_id": "talk-to-mybcat",
+      "status": "publish_ready",
+      "research_reviewed": true,
+      "research_reviewed_at": "2026-12-15T13:32:37.357Z",
+      "claims_reviewed": true,
+      "required_external_source_count": 5,
+      "evidence_set": [
+        {
+          "title": "optometricmanagement.com",
+          "publisher": "optometricmanagement.com",
+          "url": "https://optometricmanagement.com/issues/2018/december/10-steps-to-an-efficient-accounts-receivable",
+          "accessed_at": "2026-12-15",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "optometry insurance verification outsourcing"
+        },
+        {
+          "title": "www.aoa.org",
+          "publisher": "www.aoa.org",
+          "url": "https://www.aoa.org/AOA/Documents/Practice%20Management/practice%20resources/coding-committee-resource_v13.pdf",
+          "accessed_at": "2026-12-15",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "optometry insurance verification outsourcing"
+        },
+        {
+          "title": "www.aoa.org",
+          "publisher": "www.aoa.org",
+          "url": "https://www.aoa.org/news/practice-management/billing-and-coding/coordination-of-benefits-3-takeaways-for-optometric-billing-practices",
+          "accessed_at": "2026-12-15",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "optometry insurance verification outsourcing"
+        },
+        {
+          "title": "www.cms.gov",
+          "publisher": "www.cms.gov",
+          "url": "https://www.cms.gov/priorities/key-initiatives/burden-reduction/administrative-simplification/transactions/health-plan-eligibility-benefit-inquiry-response",
+          "accessed_at": "2026-12-15",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "optometry insurance verification outsourcing"
+        },
+        {
+          "title": "www.aoa.org",
+          "publisher": "www.aoa.org",
+          "url": "https://www.aoa.org/news/practice-management/perfect-your-practice/patient-intake-coding-for-medical-diagnoses",
+          "accessed_at": "2026-12-15",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "optometry insurance verification outsourcing"
+        }
+      ],
+      "evidence_packet": "scheduled-post:optometry-insurance-verification-outsourcing",
+      "review_basis": "Automatic checks only (optometry scope, source count, term and slug overlap). No human review.",
+      "approval": {
+        "decision": "approved",
+        "mode": "automatic",
+        "owner": "standing-rule:optometry-auto-release-v1",
+        "rule_id": "optometry-auto-release-v1",
+        "approved_at": "2026-12-15T13:32:37.357Z"
+      }
     }
   ]
 }
