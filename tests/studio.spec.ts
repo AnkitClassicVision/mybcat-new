@@ -65,6 +65,28 @@ test('existing bookmarks reveal the right price details and keep written quote l
   }
 });
 
+test('a phone loads a small lens and leaves the partner logos at low priority', async ({ browser, baseURL }) => {
+  const page = await browser.newPage({ baseURL, viewport: { width: 375, height: 667 }, deviceScaleFactor: 2 });
+  try {
+    await page.goto('/');
+    const rim = page.locator('.practiceLens .rim');
+    await expect(rim).toHaveAttribute('loading', 'eager');
+    await expect(rim).toHaveAttribute('fetchpriority', 'high');
+    const size = await rim.evaluate(async (image: HTMLImageElement) => {
+      await image.decode();
+      const source = new Image();
+      source.src = image.currentSrc;
+      await source.decode();
+      return source.naturalWidth;
+    });
+    expect(size).toBeGreaterThanOrEqual(540);
+    expect(size).toBeLessThanOrEqual(640);
+    await expect(page.locator('.partners img[loading=lazy][fetchpriority=low]')).toHaveCount(6);
+  } finally {
+    await page.close();
+  }
+});
+
 test('the lens changes scenes without animation when reduced motion is on', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');

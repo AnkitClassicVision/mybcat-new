@@ -87,9 +87,7 @@
 .adTotals dt,
 .adTools,
 .adCurrent {
-  font:
-    600 0.91rem/1.45 Inter,
-    sans-serif;
+  font: 600 0.91rem/1.45 var(--title);
   color: var(--copy);
 }
 .adCheck strong,

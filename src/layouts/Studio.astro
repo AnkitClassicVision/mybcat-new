@@ -1,4 +1,10 @@
 ---
+import '../../public/studio/design.css';
+import '../../public/studio/growth.css';
+import '../../public/studio/operations.css';
+import '../../public/studio/adaptive.css';
+import '../../public/studio/photography.css';
+import '../../public/studio/optics.css';
 import GoogleTagManager from '@/components/GoogleTagManager.astro';
 import GoogleTagManagerNoScript from '@/components/GoogleTagManagerNoScript.astro';
 import PostHog from '@/components/PostHog.astro';
@@ -36,9 +42,6 @@ const share = new URL(image, canonical).href;
     <link rel="icon" href="/media/logo.webp" />
     <link rel="preload" href="/media/newsreader.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/media/manrope.woff2" as="font" type="font/woff2" crossorigin />
-    {['design', 'growth', 'operations', 'adaptive', 'photography', 'optics'].map((file) => (
-      <link rel="stylesheet" href={'/studio/' + file + '.css'} />
-    ))}
     {(path === '/' || path === '/contact/') && (
       <script is:inline type="application/ld+json" set:html={serializeSchema(generateOrganizationSchema())} />
     )}

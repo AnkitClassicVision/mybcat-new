@@ -1,10 +1,11 @@
 ---
-import { getImage } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import staying from '../../public/media/stories/clinic/after-the-last-exam.webp';
 import leaving from '../../public/media/stories/clinic/leaving-on-time.webp';
+import rim from '../../public/media/trial-lens.webp';
 
 const scenes = await Promise.all([leaving, staying].map(async (src) =>
-  getImage({ src, width: 720, widths: [400, 720, 1080], format: 'webp' })));
+  getImage({ src, width: 720, widths: [360, 480, 600, 720, 1080], quality: 76, format: 'webp' })));
 ---
 <figure class="practiceLens" aria-label="Two ways to end a day at the practice">
   <div class="instrument" aria-hidden="true">
@@ -14,15 +15,25 @@ const scenes = await Promise.all([leaving, staying].map(async (src) =>
           class={i ? 'late' : 'home'}
           src={scene.src}
           srcset={scene.srcSet.attribute}
-          sizes="(max-width: 760px) 88vw, min(50vw, 680px)"
+          sizes="(max-width: 760px) min(59vw, 288px), min(38vw, 443px)"
           width={scene.attributes.width}
           height={scene.attributes.height}
+          loading={i ? 'lazy' : 'eager'}
           fetchpriority={i ? 'low' : 'high'}
           alt=""
         />
       ))}
     </div>
-    <img class="rim" src="/media/trial-lens.webp" width="1360" height="1360" fetchpriority="high" alt="" />
+    <Image
+      class="rim"
+      src={rim}
+      widths={[360, 600, 780, 1080, 1360]}
+      sizes="(max-width: 760px) min(72vw, 355px), min(46vw, 546px)"
+      quality={84}
+      loading="eager"
+      fetchpriority="high"
+      alt=""
+    />
     <div class="scale"></div>
   </div>
   <fieldset>

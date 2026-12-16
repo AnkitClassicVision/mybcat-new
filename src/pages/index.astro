@@ -1,11 +1,27 @@
 ---
+import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
+import classic from '../../public/media/classic-logo.webp';
+import rlk from '../../public/media/rlk.webp';
+import eyeCare505 from '../../public/media/505-logo.webp';
+import family from '../../public/media/fec_logo.webp';
+import idoc from '../../public/media/idoc.webp';
+import ods from '../../public/media/ODonFinance-Logo.webp';
 import { isPostVisible } from '@utils/blog';
 import { calculateReadingTime } from '@utils/formatting';
 import PracticeLens from '@/components/PracticeLens.astro';
 import PracticeExamples from '@/components/PracticeExamples.astro';
 import PracticeInterview from '@/components/PracticeInterview.astro';
 import Studio from '@/layouts/Studio.astro';
+
+const partners = [
+  { src: classic, alt: 'Classic Vision Care' },
+  { src: rlk, alt: 'RLK Eye Associates' },
+  { src: eyeCare505, alt: '505 Eyecare' },
+  { src: family, alt: 'Family Eye Clinic' },
+  { src: idoc, alt: 'iDoc' },
+  { src: ods, alt: 'ODs on Finance' },
+];
 
 const articles = [
   ['optometry-appointment-fill-rate', 'Phones & scheduling', 'open-exam-slot'],
@@ -52,12 +68,15 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
     <div class="wrap">
       <div class="caption">Eye care practices &amp; partners</div>
       <div class="logos">
-        <img alt="Classic Vision Care" src="/media/classic-logo.webp" />
-        <img alt="RLK Eye Associates" src="/media/rlk.webp" />
-        <img alt="505 Eyecare" src="/media/505-logo.webp" />
-        <img alt="Family Eye Clinic" src="/media/fec_logo.webp" />
-        <img alt="iDoc" src="/media/idoc.webp" />
-        <img alt="ODs on Finance" src="/media/ODonFinance-Logo.webp" />
+        {partners.map(({ src, alt }) => (
+          <Image
+            src={src}
+            alt={alt}
+            width={Math.min(src.width, 360, Math.round(112 * src.width / src.height))}
+            loading="lazy"
+            fetchpriority="low"
+          />
+        ))}
       </div>
     </div>
   </section>
