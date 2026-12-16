@@ -101,6 +101,18 @@ test('no source file in the booking set links straight to the calendar', () => {
   for (const file of SOURCES) assert.doesNotMatch(read(file), CALENDAR, file);
 });
 
+test('kit booking links keep the confirmation page open while the visitor schedules', (t) => {
+  if (!fs.existsSync(path.join(built, 'index.html'))) return t.skip('run astro build first');
+  for (const [folder, campaign] of [['', 'idoc-qr'], ['booth', 'idoc-booth'], ['follow-up', 'idoc-followup']]) {
+    const html = fs.readFileSync(path.join(built, 'idoc-connections-2026', folder, 'index.html'), 'utf8');
+    const thanks = html.match(/<p\b[^>]*\bid="idoc-kit-thanks"[^>]*>([\s\S]*?)<\/p>/)?.[1];
+    const link = thanks?.match(/<a\b[^>]*>/)?.[0];
+    assert.ok(link?.includes(`href="${bookingHref(campaign)}"`), campaign);
+    assert.match(link, /\btarget="_blank"/, campaign);
+    assert.match(link, /\brel="[^"]*\bnoopener\b/, campaign);
+  }
+});
+
 test('built pages: one first-screen booking CTA with the shared label, and no bypass', (t) => {
   if (!fs.existsSync(path.join(built, 'index.html'))) {
     t.skip('no build output; run astro build first');
