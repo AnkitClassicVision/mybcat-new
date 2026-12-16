@@ -7,7 +7,6 @@ import { withPreviewOrigin } from '../../src/utils/preview-origin.mjs';
 
 // This route has one writer. Never fan out to both the old bridge and the CRM.
 export function contactHandler(settings, fetcher = fetch) {
-  const env = withPreviewOrigin(settings);
   const requests = windowLimit(30, 60000);
   const inquiries = windowLimit(4, 15 * 60000);
   return async (req, res) => {
@@ -22,6 +21,7 @@ export function contactHandler(settings, fetcher = fetch) {
       return fail(429);
     };
     const origin = req.headers.origin;
+    const env = withPreviewOrigin(settings, origin);
     if (
       !['https://mybcat.com', 'https://www.mybcat.com', env.CONTACT_TEST_ORIGIN]
         .filter(Boolean)

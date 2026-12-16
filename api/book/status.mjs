@@ -3,13 +3,13 @@ import { requester, windowLimit } from '../../src/utils/intake-limit.mjs';
 import { withPreviewOrigin } from '../../src/utils/preview-origin.mjs';
 
 export function statusHandler(settings, fetcher = fetch) {
-  const env = withPreviewOrigin(settings);
   const requests = windowLimit(90, 60000);
   const polls = windowLimit(6, 60000);
   return async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     const no = (code) => res.status(code).json({ confirmed: false });
     const origin = req.headers.origin;
+    const env = withPreviewOrigin(settings, origin);
     if (
       req.method !== 'POST' ||
       !/^application\/json(?:\s*;|$)/i.test(req.headers['content-type'] || '') ||

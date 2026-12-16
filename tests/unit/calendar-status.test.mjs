@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import test from 'node:test';
 import { statusHandler } from '../../api/book/status.mjs';
+import { contactHandler } from '../../api/forms/contact.mjs';
 import { appointment, ticket, verify, confirmed } from '../../src/utils/calendar-confirmation.mjs';
 import { requester, windowLimit } from '../../src/utils/intake-limit.mjs';
 
@@ -33,6 +34,136 @@ const event = {
   end: { dateTime: date(5400000) },
 };
 const moved = { ...event, start: { dateTime: date(7200000) }, end: { dateTime: date(9000000) } };
+
+const project = 'prj_R0iHVn4L3vU6hjlJE7Uvg3Inqkcs';
+const sha = 'a'.repeat(40);
+const preview = {
+  VERCEL_ENV: 'preview',
+  VERCEL_GIT_COMMIT_REF: 'codex/mybcat-lead-podcast-handoff',
+  VERCEL_PROJECT_ID: project,
+  VERCEL_GIT_COMMIT_SHA: sha,
+  VERCEL_URL: 'mybcat-123456789-mybcat.vercel.app',
+  VERCEL_BRANCH_URL: 'mybcat-new-git-codex-mybcat-lead-podcast-handoff-mybcat.vercel.app',
+  CONTACT_TEST_REVISION: project + ':' + sha,
+  CONTACT_ID_SECRET: key,
+  CONTACT_SINK: 'twenty',
+  DISCOVERY_TITLE: 'Discovery',
+  DISCOVERY_ORGANIZER: host,
+  DISCOVERY_CALENDAR_ID: 'studio@group.calendar.google.com',
+  CALENDAR_QA_PROJECT_NUMBER: '1234567890',
+  CALENDAR_QA_READER: 'mybcat-pr182-cal-read@mybcat-example.iam.gserviceaccount.com',
+};
+const identity = randomUUID();
+const branchHeaders = {
+  host: preview.VERCEL_BRANCH_URL,
+  origin: 'https://' + preview.VERCEL_BRANCH_URL,
+  'content-type': 'application/json',
+  'x-vercel-oidc-token': identity,
+};
+function post(handler, body, headers = branchHeaders) {
+  return handler({ method: 'POST', headers, body }, {
+    setHeader() {},
+    status(code) {
+      return { json: (data) => ({ code, data }) };
+    },
+  });
+}
+
+test('only the pinned deployment and its exact branch alias accept same-origin forms', async () => {
+  const form = contactHandler(preview);
+  for (const name of [preview.VERCEL_URL, preview.VERCEL_BRANCH_URL]) {
+    const headers = { ...branchHeaders, host: name, origin: 'https://' + name };
+    assert.equal((await post(form, {}, headers)).code, 400);
+  }
+  for (const override of [
+    { VERCEL_ENV: 'production' },
+    { VERCEL_GIT_COMMIT_REF: 'other' },
+    { VERCEL_GIT_COMMIT_SHA: 'b'.repeat(40) },
+    { VERCEL_PROJECT_ID: 'prj_other', CONTACT_TEST_REVISION: 'prj_other:' + sha },
+    { VERCEL_URL: '' },
+    { VERCEL_BRANCH_URL: undefined },
+    { VERCEL_BRANCH_URL: preview.VERCEL_BRANCH_URL + '.example.org' },
+    { CONTACT_TEST_ORIGIN: 'https://' + preview.VERCEL_URL },
+  ]) assert.equal((await post(contactHandler({ ...preview, ...override }), {})).code, 403);
+  const other = preview.VERCEL_BRANCH_URL + '.example.org';
+  for (const headers of [
+    { ...branchHeaders, host: preview.VERCEL_URL },
+    { ...branchHeaders, origin: 'https://' + preview.VERCEL_URL },
+    { ...branchHeaders, origin: 'https://' + other, host: other, 'x-forwarded-host': preview.VERCEL_BRANCH_URL },
+  ]) assert.equal((await post(form, {}, headers)).code, 403);
+});
+
+test('invalid credentials, preview context or ticket cannot reach the Google APIs', async () => {
+  let calls = 0;
+  const deny = () => { calls++; throw Error('unexpected call'); };
+  const body = { ticket: value };
+  for (const override of [
+    { VERCEL_ENV: 'production' },
+    { VERCEL_GIT_COMMIT_REF: 'main' },
+    { CONTACT_TEST_REVISION: '' },
+    { DISCOVERY_CALENDAR_ID: 'primary' },
+    { CALENDAR_QA_READER: 'someone@example.org' },
+    { CALENDAR_QA_PROJECT_NUMBER: '../project' },
+    { CALENDAR_CLIENT_ID: 'mixed' },
+    { CALENDAR_CLIENT_SECRET: 'mixed' },
+    { CALENDAR_REFRESH_TOKEN: 'mixed' },
+  ]) assert.equal((await post(statusHandler({ ...preview, ...override }, deny), body)).code, 403);
+  const read = statusHandler(preview, deny);
+  assert.equal((await post(read, { ticket: 'invalid' })).code, 403);
+  const missing = { ...branchHeaders, 'x-vercel-oidc-token': undefined };
+  assert.deepEqual(await post(read, body, missing), { code: 503, data: { confirmed: false } });
+  assert.equal(calls, 0);
+});
+
+test('the protected reader exchanges a fresh identity for five minutes of read-only events', async () => {
+  const grant = randomUUID();
+  const access = randomUUID();
+  async function probe(items, fail) {
+    let calls = 0;
+    const fetcher = async (url, options) => {
+      assert.equal(options.redirect, 'error');
+      assert.equal(options.cache, 'no-store');
+      if (++calls === fail) return new Response(null, { status: 403 });
+      if (calls === 1) {
+        assert.equal(url, 'https://sts.googleapis.com/v1/token');
+        assert.equal(options.body.get('subject_token'), identity);
+        assert.equal(options.body.get('audience'),
+          '//iam.googleapis.com/projects/1234567890/locations/global/workloadIdentityPools/mybcat-web-pr182-qa/providers/vercel-preview');
+        return Response.json({ access_token: grant });
+      }
+      if (calls === 2) {
+        assert.equal(decodeURIComponent(url), 'https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/' +
+          preview.CALENDAR_QA_READER + ':generateAccessToken');
+        assert.equal(options.headers.Authorization, 'Bearer ' + grant);
+        assert.deepEqual(JSON.parse(options.body),
+          { scope: ['https://www.googleapis.com/auth/calendar.events.readonly'], lifetime: '300s' });
+        return Response.json({ accessToken: access });
+      }
+      assert.equal(options.headers.Authorization, 'Bearer ' + access);
+      assert.equal(options.method ?? 'GET', 'GET');
+      assert.equal(url.origin, 'https://www.googleapis.com');
+      assert.equal(decodeURIComponent(url.pathname), '/calendar/v3/calendars/' + preview.DISCOVERY_CALENDAR_ID + '/events');
+      assert.ok(!url.href.includes('synthetic'));
+      return Response.json({ items });
+    };
+    const result = await post(statusHandler(preview, fetcher), { ticket: value });
+    assert.equal(calls, fail ?? 3);
+    for (const secret of [identity, grant, access, value, email])
+      assert.ok(!JSON.stringify(result).includes(secret));
+    return result;
+  }
+  for (const fail of [1, 2, 3])
+    assert.deepEqual(await probe([], fail), { code: 503, data: { confirmed: false } });
+  const absent = { code: 200, data: { confirmed: false } };
+  assert.deepEqual(await probe([]), absent);
+  const saved = await probe([event]);
+  assert.equal(saved.code, 200);
+  assert.equal(saved.data.confirmed, true);
+  assert.match(saved.data.receipt, /^[a-f0-9]{64}$/);
+  assert.deepEqual(await probe([moved]), saved);
+  assert.deepEqual(await probe([{ ...event, attendees: [] }]), absent);
+  assert.deepEqual(await probe([{ ...event, status: 'cancelled' }]), absent);
+});
 
 function calendar(...pages) {
   const calls = [];

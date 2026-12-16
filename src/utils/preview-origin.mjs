@@ -1,7 +1,11 @@
 // A new Vercel deployment gets a new hostname, even on a redeploy of the same commit.
 // Opt in for one project and revision with CONTACT_TEST_REVISION=<project id>:<full git SHA>.
-// Never derive an allowed origin from the incoming Origin, Host or forwarding headers.
-export function withPreviewOrigin(env) {
+// A request may select one of the two verified Vercel names. Never construct
+// an allowed origin from request headers, including forwarded headers.
+export const qaBranch = 'codex/mybcat-lead-podcast-handoff';
+const branchHost = 'mybcat-new-git-codex-mybcat-lead-podcast-handoff-mybcat.vercel.app';
+
+export function withPreviewOrigin(env, requestedOrigin) {
   if (env.VERCEL_ENV !== 'preview' || env.CONTACT_TEST_ORIGIN || !env.CONTACT_TEST_REVISION)
     return env;
 
@@ -14,5 +18,10 @@ export function withPreviewOrigin(env) {
   )
     return env;
 
-  return { ...env, CONTACT_TEST_ORIGIN: 'https://' + host };
+  const useBranch =
+    project === 'prj_R0iHVn4L3vU6hjlJE7Uvg3Inqkcs' &&
+    env.VERCEL_GIT_COMMIT_REF === qaBranch &&
+    env.VERCEL_BRANCH_URL === branchHost &&
+    requestedOrigin === 'https://' + branchHost;
+  return { ...env, CONTACT_TEST_ORIGIN: 'https://' + (useBranch ? branchHost : host) };
 }

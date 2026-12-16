@@ -1,6 +1,7 @@
 import { Buffer } from 'node:buffer';
 import { URL, URLSearchParams } from 'node:url';
 import { createHmac, timingSafeEqual } from 'node:crypto';
+import { qaBranch } from './preview-origin.mjs';
 const sign = (key, text) => createHmac('sha256', key).update(text).digest('hex');
 const address = (key, email) => sign(key, 'attendee:' + email.trim().toLowerCase());
 const ttl = 15 * 60 * 1000;
@@ -11,7 +12,7 @@ export function configured(env) {
   const oauth = [env.CALENDAR_CLIENT_ID, env.CALENDAR_CLIENT_SECRET, env.CALENDAR_REFRESH_TOKEN];
   if (!federated(env)) return oauth.every(Boolean);
   return env.VERCEL_ENV === 'preview' && !oauth.some(Boolean) &&
-    env.VERCEL_GIT_COMMIT_REF === 'codex/mybcat-lead-podcast-handoff' &&
+    env.VERCEL_GIT_COMMIT_REF === qaBranch &&
     /^[0-9]{6,20}$/.test(env.CALENDAR_QA_PROJECT_NUMBER) &&
     /^mybcat-pr182-cal-read@[a-z][a-z0-9-]{4,29}\.iam\.gserviceaccount\.com$/.test(env.CALENDAR_QA_READER) &&
     /^[a-z0-9_-]+@group\.calendar\.google\.com$/.test(env.DISCOVERY_CALENDAR_ID);
