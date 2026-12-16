@@ -5,9 +5,8 @@ description: Choose a first AI project for an optometry practice with a focused 
   clear staff oversight, privacy review, and a practical plan for testing.
 seoDescription: Choose a first AI project for an optometry practice with a focused
   workflow, clear staff oversight, privacy review, and a practical plan for testing.
-publishDate: '2026-12-11'
-status: scheduled
-scheduledDate: '2026-12-11'
+publishDate: '2026-12-16'
+status: published
 author: Ankit Patel
 category: Technology
 tags:
