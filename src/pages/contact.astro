@@ -40,8 +40,7 @@ import Studio from '@/layouts/Studio.astro';
         </button>{' '}
         <span role="status"></span>
         <p class="note">
-          Paste this into the booking notes if space is available. The calendar opens separately. Your
-          selections stay here.
+          You can paste this into your booking notes.
         </p>
       </div>
       <div class="direct">
@@ -79,7 +78,7 @@ import Studio from '@/layouts/Studio.astro';
           <div class="form-row">
             <div class="form-field">
               <label for="cf-firstname">
-                First Name{' '}
+                First name{' '}
                 <span class="required-mark" aria-hidden="true">
                   *
                 </span>
@@ -98,7 +97,7 @@ import Studio from '@/layouts/Studio.astro';
 
             <div class="form-field">
               <label for="cf-lastname">
-                Last Name{' '}
+                Last name{' '}
                 <span class="required-mark" aria-hidden="true">
                   *
                 </span>
@@ -118,7 +117,7 @@ import Studio from '@/layouts/Studio.astro';
 
           <div class="form-field">
             <label for="cf-email">
-              Work Email{' '}
+              Work email{' '}
               <span class="required-mark" aria-hidden="true">
                 *
               </span>
@@ -137,7 +136,7 @@ import Studio from '@/layouts/Studio.astro';
 
           <div class="form-field">
             <label for="cf-phone">
-              Phone Number{' '}
+              Phone number{' '}
               <span class="required-mark" aria-hidden="true">
                 *
               </span>
@@ -155,47 +154,18 @@ import Studio from '@/layouts/Studio.astro';
           </div>
 
           <div class="form-field">
-            <label for="cf-website">Company Website</label>
-            <input
-              type="text"
-              id="cf-website"
-              name="website"
-              maxlength="200"
-              autocomplete="url"
-              placeholder="https://yourpractice.com"
-            />
-          </div>
-
-          <div class="form-field">
-            <label for="cf-locations">Number of Locations</label>
-            <select id="cf-locations" name="number_of_locations">
-              <option value="">Select...</option>
-              <option value="1 Location">1 Location</option>
-              <option value="2-4 Locations">2–4 Locations</option>
-              <option value="5-20 Locations">5–20 Locations</option>
-              <option value="20+ Locations">20+ Locations</option>
-              <option value="Other">Other</option>
-            </select>
-          </div>
-
-          <div class="form-field">
-            <label for="cf-practice">Practice name (optional)</label>
-            <input type="text" id="cf-practice" name="practice" maxlength="120" autocomplete="organization" />
-          </div>
-
-          <div class="form-field">
             <label for="cf-interest">What would help?</label>
             <select id="cf-interest" name="interest">
               <option value="general">Help me decide</option>
               <option value="operations">Handle the work for us</option>
-              <option value="shared">Share the work with our team</option>
+              <option value="shared">Share the work</option>
               <option value="consulting">AI consulting</option>
-              <option value="implementation">Set up a custom AI workflow</option>
+              <option value="implementation">Set up custom AI</option>
               <option value="training">AI training for our team</option>
               <option value="review">Free call review</option>
               <option value="ai">AI receptionist</option>
               <option value="live">Phone coverage</option>
-              <option value="hybrid">Phone coverage with AI support</option>
+              <option value="hybrid">Call team with AI</option>
               <option value="recall">Patient recall</option>
               <option value="optical">Optical orders</option>
             </select>
@@ -203,32 +173,18 @@ import Studio from '@/layouts/Studio.astro';
 
           <label id="workflowField" hidden>
             Which task needs attention?
-            <span class="select">
-              <select id="workflow">
-                <option value="">Help me choose</option>
-                <option value="coverage">Coverage when someone is out</option>
-                <option value="calls">Missed calls and scheduling</option>
-                <option value="recall">Patient recall</option>
-                <option value="optical">Optical orders and pickup updates</option>
-                <option value="benefits">Insurance verification</option>
-                <option value="billing">Billing and payment reconciliation</option>
-                <option value="inventory">Inventory and vendor credits</option>
-                <option value="manager">Quality checks, management and onboarding</option>
-                <option value="other">Other practice workflow</option>
-              </select>
-              <svg
-                class="ico i-down"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="m6 9 6 6 6-6" />
-              </svg>
-            </span>
+            <select id="workflow">
+              <option value="">Help me choose</option>
+              <option value="coverage">Front desk coverage</option>
+              <option value="calls">Calls and scheduling</option>
+              <option value="recall">Patient recall</option>
+              <option value="optical">Glasses and pickups</option>
+              <option value="benefits">Insurance verification</option>
+              <option value="billing">Billing and payments</option>
+              <option value="inventory">Stock and vendor credits</option>
+              <option value="manager">Office management</option>
+              <option value="other">Another task</option>
+            </select>
           </label>
 
           <label id="teamField" hidden>
@@ -245,31 +201,6 @@ import Studio from '@/layouts/Studio.astro';
             />
           </label>
 
-          <label>
-            How often does this come up? (optional)
-            <span class="select">
-              <select name="frequency" id="frequency">
-                <option value="">Not sure yet</option>
-                <option>Every day</option>
-                <option>Every week</option>
-                <option>Occasionally</option>
-                <option>One-time project</option>
-              </select>
-              <svg
-                class="ico i-down"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="m6 9 6 6 6-6" />
-              </svg>
-            </span>
-          </label>
-
           <div class="form-field">
             <label for="cf-message">
               Message <span class="optional-mark">(optional)</span>
@@ -277,11 +208,50 @@ import Studio from '@/layouts/Studio.astro';
             <textarea
               id="cf-message"
               name="message"
-              rows="4"
+              rows="3"
               maxlength="2000"
               placeholder="Please leave out all patient information."
             ></textarea>
           </div>
+          <details id="practice-details">
+            <summary>Add practice details (optional)</summary>
+            <div class="form-field">
+              <label for="cf-practice">Practice name</label>
+              <input type="text" id="cf-practice" name="practice" maxlength="120" autocomplete="organization" />
+            </div>
+            <div class="form-field">
+              <label for="cf-locations">Number of locations</label>
+              <select id="cf-locations" name="number_of_locations">
+                <option value="">Choose a range</option>
+                <option value="1 Location">1 Location</option>
+                <option value="2-4 Locations">2–4 Locations</option>
+                <option value="5-20 Locations">5–20 Locations</option>
+                <option value="20+ Locations">20+ Locations</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="cf-website">Practice website</label>
+              <input
+                type="text"
+                id="cf-website"
+                name="website"
+                maxlength="200"
+                autocomplete="url"
+                placeholder="https://yourpractice.com"
+              />
+            </div>
+            <label class="form-field">
+              How often does this come up?
+              <select name="frequency" id="frequency">
+                <option value="">Not sure yet</option>
+                <option>Every day</option>
+                <option>Every week</option>
+                <option>Occasionally</option>
+                <option>One-time project</option>
+              </select>
+            </label>
+          </details>
           <input
             type="text"
             name="fax"
@@ -335,24 +305,61 @@ import Studio from '@/layouts/Studio.astro';
     color: #932817;
     font-weight: 600;
   }
-  .form-field {
-    display: grid;
-    gap: 0.4rem;
+  .contact .request {
+    padding: 0;
+    background: transparent;
   }
-  .form-field input,
-  .form-field textarea,
-  .form-field select {
-    width: 100%;
-    padding: 12px;
-    border: 1px solid #9aafab;
-    background: white;
-    color: #102e38;
-    font: inherit;
-    border-radius: 8px;
+  .contact > div:first-child {
+    padding-top: 0;
+  }
+  .contact .adAgenda {
+    background: transparent;
+    border-radius: 0;
+    border-left: 2px solid var(--gold);
+    padding: 0 0 0 1.2rem;
   }
   #contact-form {
     display: grid;
-    gap: 14px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+  #contact-form label {
+    margin: 0;
+  }
+  .form-field, #contact-form > label {
+    display: grid;
+    gap: .45rem;
+  }
+  #practice-details summary {
+    color: var(--sea);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  #practice-details .form-field {
+    margin-top: 1rem;
+  }
+  .field-error:empty {
+    display: none;
+  }
+  #contact-form :is(input, textarea, select) {
+    margin: 0;
+    width: 100%;
+    min-width: 0;
+    padding: .75rem;
+    border: 1px solid #899b9f;
+    background: white;
+    color: var(--ink);
+    font: 400 1rem/1.5 Inter, Arial, sans-serif;
+    border-radius: .5rem;
+  }
+  #contact-form select {
+    appearance: auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #contact-form :is(input, textarea)::placeholder {
+    color: var(--copy);
+    opacity: 1;
   }
   #contact-form [hidden] {
     display: none;

@@ -204,18 +204,15 @@
     const showSituation = () => {
       updateTopic();
       const m = moments[workflow.value];
-      if (m && type.value === 'shared') {
-        intro.textContent = m[0];
-        copy.textContent = m[1] + ' We’ll agree on what stays with your staff and where our team takes over.';
-        return;
-      }
-      if (!m || !['operations', 'training'].includes(type.value)) return;
+      if (!m || !['operations', 'shared', 'training'].includes(type.value)) return;
+      $('#topic').textContent = 'Request a written quote';
       intro.textContent = m[0];
-      copy.textContent =
-        type.value === 'operations'
-          ? m[1] + ' You choose which steps we take on.'
-          : m[1] +
-            ' We’ll use a fictional example to practice giving AI instructions, checking its work and escalating exceptions.';
+      const next = {
+        operations: 'You choose which steps we take on.',
+        shared: 'Your quote will spell out who does each step.',
+        training: 'Your team will practice on a fictional example and learn how to check the AI’s work.',
+      };
+      copy.textContent = m[1] + ' ' + next[type.value];
     };
     type.onchange = workflow.onchange = showSituation;
     showSituation();

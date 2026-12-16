@@ -61,10 +61,31 @@ test('the example, quote and contact form agree for every practice problem and w
       await expect(page.locator('#cf-interest')).toHaveValue(mode);
       await expect(page.locator('#workflow')).toHaveValue(id);
       await expect(page.locator('#workflowField')).toBeVisible();
+      await expect(page.locator('#topic')).toHaveText('Request a written quote');
+      // WebKit can let the selected option extend beyond a narrow phone.
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       await page.goBack();
       await expect(picker).toHaveValue(id);
     }
   }
+});
+
+test('optional practice details fit a narrow phone and stay in the form after closing', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/contact/?interest=shared&workflow=manager');
+  const details = page.locator('#practice-details');
+  await expect(page.locator('#workflow')).toHaveValue('manager');
+  await expect(page.locator('#cf-practice')).toBeHidden();
+  await details.locator('summary').click();
+  await page.locator('#cf-practice').fill('Example Practice');
+  await page.locator('#cf-locations').selectOption('2-4 Locations');
+  await page.locator('#frequency').selectOption('Every week');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await details.locator('summary').press('Enter');
+  await expect(page.locator('#cf-practice')).toBeHidden();
+  const fields = await page.locator('#contact-form').evaluate(form => Object.fromEntries(new FormData(form as HTMLFormElement)));
+  expect(fields).toMatchObject({ practice: 'Example Practice', number_of_locations: '2-4 Locations', frequency: 'Every week' });
+  await expect(page.locator('#cf-submit')).toBeVisible();
 });
 
 test('a manual change of ownership follows the visitor, then resets cleanly', async ({ page }) => {
@@ -157,7 +178,7 @@ test('the example, inquiry links and service details work without JavaScript', a
   }
 });
 
-test('a visitor can compare services, expand the details and get a scoped quote', async ({ page }) => {
+test('a visitor can compare services, expand the details and get a scoped quote', async ({ page, isMobile }) => {
   await page.goto('/compare/');
   await page.getByRole('link', { name: 'MyBCAT and Hello Rache' }).click();
   const prices = page.locator('.rates');
@@ -166,9 +187,14 @@ test('a visitor can compare services, expand the details and get a scoped quote'
     'href', 'https://hellorache.com/pricing/',
   );
   const group = page.locator('#comparison details').first();
-  await group.locator('summary').press('Enter');
+  const summary = group.locator('summary');
+  if (isMobile) await summary.tap();
+  else await summary.press('Enter');
   await expect(group.getByRole('table')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await prices.getByRole('link', { name: 'See what shapes your quote' }).click();
+  const quote = prices.getByRole('link', { name: 'See what shapes your quote' });
+  if (isMobile) await quote.tap();
+  else await quote.click();
+  await expect(page).toHaveURL(/\/pricing\/$/);
   await expect(page.locator('[data-s-quote]')).toBeVisible();
 });
