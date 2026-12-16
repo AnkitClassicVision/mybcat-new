@@ -37,7 +37,7 @@ export function statusHandler(settings, fetcher = fetch) {
         res.setHeader('Retry-After', String(wait));
         return no(429);
       }
-      const receipt = await confirmed(auth, env, fetcher);
+      const receipt = await confirmed(auth, env, fetcher, req.headers['x-vercel-oidc-token']);
       if (!receipt) return no(200);
       return res.status(200).json({ confirmed: true, receipt });
     } catch {
