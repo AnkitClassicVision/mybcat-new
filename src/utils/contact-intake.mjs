@@ -234,7 +234,7 @@ export async function saveInquiry(input,secret,transport,assigneeId,options={}){
     const label = contact.campaign || interests[interest];
     const assigned = await ensureFollowUp({
       secret, noteId, personId: person.id, assigneeId,
-      label: options.notify ? label + ' · ' + publicId.slice(0, 13) : label,
+      label: label + ' · ' + publicId.slice(0, 13),
     }, store);
     // The unique task link is the durable send claim. A retry or concurrent
     // loser must never re-send, including after an ambiguous provider response.

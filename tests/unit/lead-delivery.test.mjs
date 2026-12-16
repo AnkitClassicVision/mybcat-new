@@ -328,6 +328,17 @@ test('production configuration splits sales and kit recipients and survives a co
   assert.deepEqual(f.logs.map((x) => x.kind).sort(), ['kit', 'sales']);
 });
 
+test('workflow alerts can be matched to the assigned task without sending from the form', async (t) => {
+  const f = fixture(t, { config: { ...settings, MAIL_SINK: 'workflow' } });
+  const saved = await f.submit();
+  assert.equal(saved.code, 200);
+  assert.deepEqual(await f.submitFresh(), saved);
+  assert.equal(f.rows.tasks.title, 'Website follow-up · idoc-qr · ' + saved.json.receipt.slice(0, 13));
+  assert.deepEqual(f.writes, ['people', 'notes', 'noteTargets', 'tasks', 'taskTargets']);
+  assert.equal(f.tokens, 0);
+  assert.equal(f.messages.length, 0);
+});
+
 test('lost link acknowledgement cannot cause a duplicate send', async (t) => {
   const f = fixture(t, { loseLink: true });
   assert.equal((await f.submit()).code, 503);
