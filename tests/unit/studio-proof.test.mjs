@@ -85,6 +85,20 @@ test('reported fill percentages match both sets of appointment counts', afterBui
   assert.match(html, /Both periods were with MyBCAT/);
 });
 
+test('featured photos offer small and high-density images without loading them at startup', afterBuild, () => {
+  const photos = [...page().matchAll(/<a class="postlink"[^>]*>\s*(<img [^>]+>)/g)];
+  assert.equal(photos.length, 3);
+  for (const [, image] of photos) {
+    assert.match(image, /loading="lazy"/);
+    assert.match(image, /fetchpriority="low"/);
+    assert.match(image, /sizes="[^"]+vw/);
+    const sources = [...image.matchAll(/(\/[^\s",]+) (\d+)w\b/g)];
+    assert.ok(sources.some(([, , width]) => Number(width) <= 360));
+    assert.ok(sources.some(([, , width]) => Number(width) >= 960));
+    for (const [, path] of sources) assert.ok(existsSync(new URL(path.slice(1), built)), path);
+  }
+});
+
 test('the featured dates and reading times agree with the linked articles', afterBuild, () => {
   const cards = [...page().matchAll(/<a class="postlink" href="\/([^"]+)">([\s\S]+?)<\/a>/g)];
   assert.equal(cards.length, 3);

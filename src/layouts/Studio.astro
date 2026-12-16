@@ -5,6 +5,8 @@ import '../../public/studio/operations.css';
 import '../../public/studio/adaptive.css';
 import '../../public/studio/photography.css';
 import '../../public/studio/optics.css';
+import { getImage } from 'astro:assets';
+import logoSource from '../../public/media/logo.webp';
 import GoogleTagManager from '@/components/GoogleTagManager.astro';
 import GoogleTagManagerNoScript from '@/components/GoogleTagManagerNoScript.astro';
 import PostHog from '@/components/PostHog.astro';
@@ -18,6 +20,7 @@ interface Props {
 }
 const { title, description, image = '/media/stories/clinic/after-the-last-exam.webp' } = Astro.props;
 const path = Astro.url.pathname.replace(/\/?$/, '/');
+const logo = await getImage({ src: logoSource, width: 47, densities: [1, 2, 3], quality: 90 });
 const canonical = new URL(path, 'https://mybcat.com').href;
 const share = new URL(image, canonical).href;
 ---
@@ -39,7 +42,7 @@ const share = new URL(image, canonical).href;
     <meta name="twitter:image" content={share} />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    <link rel="icon" href="/media/logo.webp" />
+    <link rel="icon" href={logo.src} />
     <link rel="preload" href="/fonts/inter-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/media/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     {(path === '/' || path === '/contact/') && (
@@ -62,7 +65,7 @@ const share = new URL(image, canonical).href;
     <header>
       <div class="wrap mast">
         <a class="brand" href="/" aria-label="My Business Care Team home">
-          <img src="/media/logo.webp" width="47" height="47" alt="" />
+          <img src={logo.src} srcset={logo.srcSet.attribute} width="47" height="47" alt="" />
           MyBCAT
         </a>
 
@@ -190,7 +193,7 @@ const share = new URL(image, canonical).href;
         <div class="fgrid">
           <div>
             <a class="brand" href="/" aria-label="My Business Care Team home">
-              <img src="/media/logo.webp" width="47" height="47" alt="" />
+              <img src={logo.src} srcset={logo.srcSet.attribute} width="47" height="47" alt="" />
               MyBCAT
             </a>
             <p>

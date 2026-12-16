@@ -11,6 +11,9 @@ import { isPostVisible } from '@utils/blog';
 import { calculateReadingTime } from '@utils/formatting';
 import staying from '../../public/media/stories/clinic/after-the-last-exam.webp';
 import leaving from '../../public/media/stories/clinic/leaving-on-time.webp';
+import examSlot from '../../public/media/stories/clinic/open-exam-slot.webp';
+import returns from '../../public/media/stories/clinic/frame-returns.webp';
+import coaching from '../../public/media/stories/clinic/optical-staff-coaching.webp';
 import { problems } from '@data/practice-solutions';
 import examples from '@data/practice-examples.json';
 import ClinicScene from '@/components/ClinicScene.astro';
@@ -31,10 +34,10 @@ const partners = [
 ];
 
 const articles = [
-  ['optometry-appointment-fill-rate', 'Phones & scheduling', 'open-exam-slot'],
-  ['unlocking-efficient-inventory-management-strategies-for-optometry-products', 'Practice management', 'frame-returns'],
-  ['effective-hiring-and-training-strategies-for-optometrists', 'Staffing', 'optical-staff-coaching'],
-];
+  ['optometry-appointment-fill-rate', 'Phones & scheduling', examSlot],
+  ['unlocking-efficient-inventory-management-strategies-for-optometry-products', 'Practice management', returns],
+  ['effective-hiring-and-training-strategies-for-optometrists', 'Staffing', coaching],
+] as const;
 const posts = await getCollection('blog', ({ data }) => isPostVisible(data));
 const dateLabel = new Intl.DateTimeFormat('en-US', {
   month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC',
@@ -149,11 +152,13 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
         const { publishDate, title } = article.data;
         return (
           <a class="postlink" href={`/blog/${slug}/`}>
-            <img
-              src={`/media/stories/clinic/${photo}.webp`}
-              width="1536"
-              height="1024"
+            <Image
+              src={photo}
+              widths={[240, 320, 420, 520, 640, 768, 960, 1200]}
+              sizes="(max-width: 540px) 90vw, (max-width: 1470px) 28vw, 410px"
+              quality={78}
               loading="lazy"
+              fetchpriority="low"
               decoding="async"
               alt=""
             />
