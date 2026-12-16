@@ -120,13 +120,22 @@
           link('#closing-time a[href^="/contact/"]', active ? request() : '/contact/?interest=operations');
         }
       }
+      function showSelection(active) {
+        render(active);
+        // Safari can limit rapid history changes. Keep the quote tied to the visible choice.
+        const url = path + (active ? current() : '') + (home ? '#work' : active ? '#scope' : '');
+        try {
+          history.replaceState(history.state, '', url);
+        } catch (error) {
+          if (error.name !== 'SecurityError') throw error;
+        }
+      }
       function choose(nextTask, nextMode) {
         if (!valid(nextTask) || !model(nextMode)) return;
         task = nextTask;
         mode = nextMode;
         remember(task, mode, true);
-        history.replaceState(history.state, '', path + current() + (home ? '#work' : '#scope'));
-        render(true);
+        showSelection(true);
         if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
           const updated = one(pricing ? '#quoteDetails dl' : '#sample-report [aria-atomic]');
           updated.animate?.([{ opacity: .6, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], 220);
@@ -143,8 +152,7 @@
         forget();
         task = 'calls';
         mode = 'operations';
-        history.replaceState(history.state, '', path + (home ? '#work' : ''));
-        render(false);
+        showSelection(false);
         (picker.offsetWidth ? picker : one('[data-example="calls"]')).focus();
       });
     }

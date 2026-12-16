@@ -37,10 +37,31 @@ test('pricing leads with practice goals, expert help and a quote without publish
   assert.match(pricing, /Each practice gets its own quote/);
   assert.match(pricing, /Practice Intelligence dashboard/);
   assert.match(pricing, /What changes the price/);
-  assert.doesNotMatch(pricing, /weekCost|data-rate=|type="range"|\$\d+|hourly rate/i);
+  assert.doesNotMatch(pricing, /weekCost|data-rate=|type="range"|hourly rate/i);
   for (const interest of ['live', 'ai', 'hybrid', 'operations', 'shared', 'consulting', 'training']) {
     assert.ok(pricing.includes('href="/contact/?interest=' + interest + '"'), interest);
   }
+});
+
+test('only the in-house example shows dollar amounts and it agrees with the hiring calculator', afterBuild, () => {
+  const pricing = page('pricing/');
+  const hiring = pricing.match(/<figure [^>]*aria-labelledby="hiring-title"[^>]*>.*?<\/figure>/s)?.[0];
+  assert.ok(hiring);
+  assert.match(hiring, /One in-house hire · Example/);
+  assert.doesNotMatch(pricing.replace(hiring, ''), /\$\d+/);
+  const calculator = page('compare/build-vs-buy/');
+  const amount = (html, id) => {
+    const input = html.match(/<input [^>]+>/g)?.find(tag => tag.includes('id="' + id + '"'));
+    assert.ok(input, id);
+    return Number(input.match(/value="(\d+)"/)?.[1]);
+  };
+  const pay = amount(calculator, 'labor');
+  const support = amount(calculator, 'backup');
+  assert.equal(amount(hiring, 'monthly-pay'), pay);
+  assert.equal(amount(hiring, 'monthly-support'), support);
+  const money = n => '$' + n.toLocaleString('en-US');
+  assert.deepEqual(hiring.match(/\$[\d,]+/g), [money((pay + support) * 12), money(pay), money(support)]);
+  assert.ok(pricing.indexOf(hiring) < pricing.indexOf('/book/discovery?src=pricing-hero'));
 });
 
 test('the clinic scenes share the MyBCAT web typography, colors and accessible image priorities', afterBuild, () => {

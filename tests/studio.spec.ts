@@ -5,7 +5,8 @@ const modes = ['operations', 'shared', 'training'];
 
 test('each goal explains the specialists, tools and price before requesting a quote', async ({ page }) => {
   await page.goto('/pricing/');
-  const goal = page.getByRole('combobox', { name: 'I want to' });
+  const goal = page.getByRole('combobox', { name: 'Your goal' });
+  await expect(page.getByRole('link', { name: 'MyBCAT home' })).toHaveCount(2);
   await expect(goal).toHaveValue('calls');
   await expect(goal.locator('option')).toHaveCount(8);
   await expect(page.locator('main')).not.toContainText('$10');
@@ -27,6 +28,71 @@ test('each goal explains the specialists, tools and price before requesting a qu
   await expect(goal).toBeFocused();
   await expect(goal).toHaveValue('calls');
   await expect(page).toHaveURL('/pricing/');
+});
+
+test('changing hiring costs keeps the same quote and booking, even on a narrow phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('/pricing/?issue=billing&mode=shared#scope');
+  const annual = page.getByLabel('Annual in-house cost');
+  const goal = page.getByRole('combobox', { name: 'Your goal' });
+  const edit = page.locator('#edit-costs summary');
+  const pay = page.getByLabel('Monthly pay and benefits');
+  const support = page.getByLabel('Monthly support and tools');
+  await expect(annual).toHaveText('$68,400');
+  await expect(goal).toHaveValue('billing');
+  await expect(page.locator('.adPrice .actions .text')).toBeInViewport({ ratio: 1 });
+  await edit.press('Enter');
+  await pay.fill('6000');
+  await support.fill('750');
+  await expect(annual).toHaveText('$81,000');
+  await expect(page.locator('#hiring-title')).toHaveText('Your in-house estimate');
+  await expect(page.locator('#monthly-cost')).toContainText('$6,000');
+  await expect(page.locator('#monthly-cost')).toContainText('$750');
+  await expect(page).toHaveURL('/pricing/?issue=billing&mode=shared#scope');
+  await expect(page.locator('[data-s-quote]')).toHaveAttribute('href', '/contact/?interest=shared&workflow=billing');
+  await expect(page.locator('.adPrice .actions .text')).toHaveAttribute('href', '/book/discovery?src=pricing-hero');
+  const title = await page.locator('#hiring-title').evaluate(el => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    return range.getBoundingClientRect().right;
+  });
+  expect(title).toBeLessThan(await edit.evaluate(el => el.getBoundingClientRect().left));
+  for (const invalid of ['', '-1', '12.5', '1000000']) {
+    await support.fill(invalid);
+    await expect(annual).toHaveText('—');
+    await expect(page.locator('#cost-error')).toBeVisible();
+    await expect(page.locator('#monthly-cost')).toBeHidden();
+  }
+  await pay.fill('0');
+  await support.fill('0');
+  await expect(annual).toHaveText('$0');
+  await expect(page.locator('#cost-error')).toBeHidden();
+  await page.getByRole('button', { name: 'Reset example' }).click();
+  await expect(annual).toHaveText('$68,400');
+  await expect(goal).toHaveValue('billing');
+  await pay.fill('5000');
+  await goal.selectOption('inventory');
+  await expect(annual).toHaveText('$70,800');
+  await expect(page.locator('[data-s-quote]')).toHaveAttribute('href', '/contact/?interest=shared&workflow=inventory');
+  await page.getByRole('button', { name: 'Start over' }).click();
+  await expect(annual).toHaveText('$68,400');
+  await expect(goal).toHaveValue('calls');
+  await expect(pay).toBeHidden();
+});
+
+test('pricing still follows the selected goal if the browser limits history changes', async ({ page }) => {
+  await page.goto('/pricing/?issue=optical&mode=shared');
+  await page.evaluate(() => {
+    history.replaceState = () => { throw new DOMException('Too many changes', 'SecurityError'); };
+  });
+  const goal = page.getByRole('combobox', { name: 'Your goal' });
+  await goal.selectOption('billing');
+  await expect(page.locator('[data-s-name]')).toHaveText('Billing and reconciliation');
+  await expect(page.locator('[data-s-quote]')).toHaveAttribute('href', '/contact/?interest=shared&workflow=billing');
+  await page.getByRole('button', { name: 'Start over' }).click();
+  await expect(goal).toBeFocused();
+  await expect(goal).toHaveValue('calls');
+  await expect(page.locator('[data-s-quote]')).toHaveAttribute('href', '/contact/?interest=operations&workflow=calls');
 });
 
 test('the example, quote and contact form agree for every practice problem and way of working', async ({ page }) => {
@@ -168,6 +234,8 @@ test('the example, inquiry links and service details work without JavaScript', a
     await page.goto('/');
     await expect(page.locator('#sample-report')).toContainText('Practice Intelligence');
     await page.locator('[data-scope-link]').click();
+    await expect(page.locator('#annual-cost')).toHaveText('$68,400');
+    await expect(page.locator('#edit-costs')).toBeHidden();
     await expect(page.locator('#quoteDetails')).toContainText('scheduling specialist');
     await expect(page.locator('[data-s-basis]')).toContainText('how many offices');
     await page.locator('#operations summary').click();
