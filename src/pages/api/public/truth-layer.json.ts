@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { company } from '@data/company';
-import { phonePricingSummary, phonePricingNote } from '@data/pricing';
+import { pricingSummary, pricingNote } from '@data/pricing';
 
 export const prerender = true;
 
@@ -66,9 +66,9 @@ const truthLayer = {
       status: 'publicly supported',
     },
     {
-      claim: phonePricingSummary,
+      claim: pricingSummary,
       evidenceUrls: [`${company.site.url}/pricing/`],
-      constraint: phonePricingNote,
+      constraint: pricingNote,
       status: 'publicly supported with quote required',
     },
     {

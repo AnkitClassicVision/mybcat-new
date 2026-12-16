@@ -9,10 +9,17 @@ import idoc from '../../public/media/idoc.webp';
 import ods from '../../public/media/ODonFinance-Logo.webp';
 import { isPostVisible } from '@utils/blog';
 import { calculateReadingTime } from '@utils/formatting';
-import PracticeLens from '@/components/PracticeLens.astro';
+import staying from '../../public/media/stories/clinic/after-the-last-exam.webp';
+import leaving from '../../public/media/stories/clinic/leaving-on-time.webp';
+import { problems } from '@data/practice-solutions';
+import examples from '@data/practice-examples.json';
+import ClinicScene from '@/components/ClinicScene.astro';
 import PracticeExamples from '@/components/PracticeExamples.astro';
 import PracticeInterview from '@/components/PracticeInterview.astro';
 import Studio from '@/layouts/Studio.astro';
+
+const first = problems[0];
+const sample = examples[first.id];
 
 const partners = [
   { src: classic, alt: 'Classic Vision Care' },
@@ -36,33 +43,21 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
 
 <Studio
   title="Optometry Practice Operations, Staffing and AI | MyBCAT"
-  description="Get help with scheduling, recall, insurance, optical orders and billing. MyBCAT runs the work, shares it with your staff or equips your team with AI."
-  image="/media/stories/clinic/leaving-on-time.webp"
+  description="MyBCAT optometry specialists use purpose-built software to find gaps in your schedule, follow up on claims and track optical orders with your staff."
+  image="/media/stories/clinic/after-the-last-exam.webp"
 >
-  <section class="hero">
-    <div class="wrap opener">
-      <div class="introCopy">
-        <div class="kicker">Optometry practice support</div>
-        <h1>Last exam. <em>Then home.</em></h1>
-        <p>
-          MyBCAT answers patient calls, checks insurance and tracks late orders so your team can leave on time.
-        </p>
-        <div class="entryLinks">
-          <div class="actions">
-            <span class="entryPair">
-              <a class="btn primary" href="/book/discovery?src=home-hero">Book a Discovery Call</a>
-              <a class="findTask" href="#work">Find what to hand off</a>
-            </span>
-            <a class="howLink" href="#how-it-works">How it works</a>
-          </div>
-          <div class="trust">
-            <a href="#interview">Watch Dr. Dittman</a>
-          </div>
-        </div>
-      </div>
-      <PracticeLens />
+  <ClinicScene photo={staying} alt="An optometrist still at her laptop after the office has closed.">
+    <div class="kicker">Optometry practice operations</div>
+    <h1>The last exam is over. <span>Why are you still here?</span></h1>
+    <p>
+      MyBCAT pairs optometry experts with software we build for your practice. We catch missed bookings,
+      track late orders and get answers on unpaid claims.
+    </p>
+    <div class="actions">
+      <a class="btn primary" href="/book/discovery?src=home-hero">Book a Discovery Call</a>
+      <a class="downLink" href="#work">See how it works</a>
     </div>
-  </section>
+  </ClinicScene>
 
   <section class="partners">
     <div class="wrap">
@@ -80,903 +75,68 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
       </div>
     </div>
   </section>
-  <section class="wrap section usecases jobPicker" id="work">
-    <div class="kicker">What we handle</div>
-    <h2>What kept you late today?</h2>
-    <p>Choose a task. See what we can do for you, what we can share and what we can teach.</p>
-    <div class="adCurrent" hidden>
-      <span></span>
-      <button class="text" type="button" data-reset>
-        Start over
-      </button>
-    </div>
-    <div class="usegrid">
+
+  <section class="wrap section jobPicker" id="work">
+    <div id="how-it-works">
+      <div class="kicker">How it works</div>
+      <h2>What keeps you late?</h2>
       <div class="usechoices" role="group" aria-label="Choose a practice problem">
-        <button type="button" aria-pressed="true" data-example="coverage" aria-controls="job-coverage">
-          We’re short a person
-        </button>
-        <button type="button" aria-pressed="false" data-example="calls" aria-controls="job-calls">
-          Gaps in a busy schedule
-        </button>
-        <button type="button" aria-pressed="false" data-example="recall" aria-controls="job-recall">
-          Reminders go unanswered
-        </button>
-        <button type="button" aria-pressed="false" data-example="benefits" aria-controls="job-benefits">
-          Surprises at check-in
-        </button>
-        <button type="button" aria-pressed="false" data-example="optical" aria-controls="job-optical">
-          Patients chasing their glasses
-        </button>
-        <button type="button" aria-pressed="false" data-example="inventory" aria-controls="job-inventory">
-          Missing frame credits
-        </button>
-        <button type="button" aria-pressed="false" data-example="billing" aria-controls="job-billing">
-          Payments that don’t add up
-        </button>
-        <button type="button" aria-pressed="false" data-example="manager" aria-controls="job-manager">
-          Everything needs my OK
-        </button>
+        {problems.map(({ id, label }) => (
+          <button type="button" aria-pressed={id === first.id ? 'true' : 'false'} data-example={id} aria-controls="sample-report">
+            {label}
+          </button>
+        ))}
       </div>
-      <div class="examplebox" aria-live="polite">
-        <div id="job-coverage" class="example">
-          <div class="kicker">Front desk coverage</div>
-          <h3>Keep your optician with the patient.</h3>
-          <p class="ownerMoment">
-            Your receptionist is out. The optician leaves a frame fitting to answer the phone, and you’re
-            returning calls between exams.
-          </p>
-          <div class="modelSwitch" role="group" aria-label="Who does the work">
-            <button data-mode="operations" aria-pressed="true" aria-controls="coverage-operations">
-              We handle it
-            </button>
-            <button data-mode="shared" aria-pressed="false" aria-controls="coverage-shared">
-              We share it
-            </button>
-            <button data-mode="training" aria-pressed="false" aria-controls="coverage-training">
-              Your team runs it
-            </button>
-          </div>
-          <div class="modeCopy" id="coverage-operations" data-detail="operations">
-            <h4>MyBCAT runs the work</h4>
-            <p>
-              Our coordinators take agreed calls and callbacks. Our manager assigns the work and checks what’s
-              still open at shift change.
-            </p>
-            <p>
-              <strong>What you can check</strong>
-              <br />
-              Who has each callback, when it’s due and which decisions still need you.{' '}
-              <a class="adJump" href="#sample-report">
-                View sample report
-              </a>
-            </p>
-            <div class="actions">
-              <a href="/contact/?interest=operations&amp;workflow=coverage" class="btn primary">
-                Hand this off
-              </a>
-              <a class="text" href="/solutions/front-desk-outsourcing/">
-                Explore front desk coverage
-              </a>
-            </div>
-          </div>
-          <div class="modeCopy" id="coverage-shared" data-detail="shared">
-            <h4>We work alongside your team</h4>
-            <p>
-              Your staff handle check-in. We cover agreed hours or overflow, own the callback list and give
-              your lead the unresolved items at shift change.
-            </p>
-            <p>
-              <strong>What you can check</strong>
-              <br />
-              Who has each callback, when it’s due and which decisions still need you.{' '}
-              <a class="adJump" href="#sample-report">
-                View sample report
-              </a>
-            </p>
-            <div class="actions">
-              <a href="/contact/?interest=shared&amp;workflow=coverage" class="btn primary">
-                Plan shared coverage
-              </a>
-              <a class="text" href="/solutions/front-desk-outsourcing/">
-                Explore front desk coverage
-              </a>
-            </div>
-          </div>
-          <div class="modeCopy" id="coverage-training" data-detail="training">
-            <h4>We equip your staff</h4>
-            <p>
-              Your staff use AI to draft a handoff list, then check who has accepted each callback and when
-              it’s due.
-            </p>
-            <p>
-              <strong>What you can check</strong>
-              <br />
-              Who has each callback, when it’s due and which decisions still need you.{' '}
-              <a class="adJump" href="#sample-report">
-                See a training case
-              </a>
-            </p>
-            <div class="actions">
-              <a href="/contact/?interest=training&amp;workflow=coverage" class="btn primary">
-                Equip my team
-              </a>
-              <a class="text" href="/solutions/front-desk-outsourcing/">
-                Explore front desk coverage
-              </a>
-            </div>
-          </div>
-        </div>
-        <div id="job-calls" class="example">
-          <div class="kicker">Phones and scheduling</div>
-          <h3>Find out why the chair is empty.</h3>
-          <p class="ownerMoment">
-            The phones rang all day. Tomorrow morning still has two openings. Did patients need a different
-            time, or did a request go unanswered?
-          </p>
-          <div class="modelSwitch" role="group" aria-label="Who does the work">
-            <button data-mode="operations" aria-pressed="true" aria-controls="calls-operations">
-              We handle it
-            </button>
-            <button data-mode="shared" aria-pressed="false" aria-controls="calls-shared">
-              We share it
-            </button>
-            <button data-mode="training" aria-pressed="false" aria-controls="calls-training">
-              Your team runs it
-            </button>
-          </div>
-          <div class="modeCopy" id="calls-operations" data-detail="operations">
-            <h4>MyBCAT runs the work</h4>
-            <p>
-              We answer patient calls, check appointment rules and book eligible visits. We follow up on
-              requests that still need an answer.
-            </p>
-            <p>
-              <strong>What you can check</strong>
-              <br />
-              Who booked, who still needs a call and which openings didn’t fit the requests.{' '}
-              <a class="adJump" href="#sample-report">
-                View sample report
-              </a>
-            </p>
-            <div class="actions">
-              <a href="/contact/?interest=operations&amp;workflow=calls" class="btn primary">
-                Hand this off
-              </a>
-              <a class="text" href="/solutions/medical-answering-service/">
-                Explore phones and scheduling
-              </a>
-            </div>
-          </div>
-          <div class="modeCopy" id="calls-shared" data-detail="shared">
-            <h4>We work alongside your team</h4>
-            <p>
-              Your team answers first. We pick up overflow and work missed requests. Your scheduler approves
-              exceptions to the booking rules.
-            </p>
-            <p>
-              <strong>What you can check</strong>
-              <br />
-              Who booked, who still needs a call and which openings didn’t fit the requests.{' '}
-              <a class="adJump" href="#sample-report">
-                View sample report
-              </a>
-            </p>
-            <div class="actions">
-              <a href="/contact/?interest=shared&amp;workflow=calls" class="btn primary">
-                Plan shared coverage
-              </a>
-              <a class="text" href="/solutions/medical-answering-service/">
-                Explore phones and scheduling
-              </a>
-            </div>
-          </div>
-          <div class="modeCopy" id="calls-training" data-detail="training">
-            <h4>We equip your staff</h4>
-            <p>
-              Your staff compare AI-suggested openings with visit rules, check both schedules and confirm
-              changes with the patient.
-            </p>
-            <p>
-              <strong>What you can check</strong>
-              <br />
-              Who booked, who still needs a call and which openings didn’t fit the requests.{' '}
-              <a class="adJump" href="#sample-report">
-                See a training case
-              </a>
-            </p>
-            <div class="actions">
-              <a href="/contact/?interest=training&amp;workflow=calls" class="btn primary">
-                Equip my team
-              </a>
-              <a class="text" href="/solutions/medical-answering-service/">
-                Explore phones and scheduling
-              </a>
-            </div>
-          </div>
-        </div>
-        <div id="job-recall" class="example">
-          <div class="kicker">Patient recall</div>
-          <h3>Find out who still wants an exam.</h3>
-          <p class="ownerMoment">
-            The recall texts went out. You can see how many were sent, but who actually came back for an exam?
-          </p>
-          <div class="modelSwitch" role="group" aria-label="Who does the work">
-            <button data-mode="operations" aria-pressed="true" aria-controls="recall-operations">
-              We handle it
-            </button>
-            <button data-mode="shared" aria-pressed="false" aria-controls="recall-shared">
-              We share it
-            </button>
-            <button data-mode="training" aria-pressed="false" aria-controls="recall-training">
-              Your team runs it
-            </button>
-          </div>
-          <div class="modeCopy" id="recall-operations" data-detail="operations">
-            <h4>MyBCAT runs the work</h4>
-            <p>
-              We check your approved recall list against current bookings, reach out under your rules and
-              offer suitable appointments.
-            </p>
-            <p>
-              <strong>What you can check</strong>
-              <br />
-              Which patients you reached, who booked and who came in, when attendance records are available.{' '}
-              <a class="adJump" href="#sample-report">
-                View sample report
-              </a>
-            </p>
-            <div class="actions">
-              <a href="/contact/?interest=operations&amp;workflow=recall" class="btn primary">
-                Hand this off
-              </a>
-              <a class="text" href="/solutions/patient-recall/">
-                Explore patient recall
-              </a>
-            </div>
-          </div>
-          <div class="modeCopy" id="recall-shared" data-detail="shared">
-            <h4>We work alongside your team</h4>
-            <p>
-              Your office approves the list and sends the first reminder. We work the nonresponses, check for
-              existing bookings and follow up on requests.
-            </p>
-            <p>
-              <strong>What you can check</strong>
-              <br />
-              Which patients you reached, who booked and who came in, when attendance records are available.{' '}
-              <a class="adJump" href="#sample-report">
-                View sample report
-              </a>
-            </p>
-            <div class="actions">
-              <a href="/contact/?interest=shared&amp;workflow=recall" class="btn primary">
-                Plan shared coverage
-              </a>
-              <a class="text" href="/solutions/patient-recall/">
-                Explore patient recall
-              </a>
-            </div>
-          </div>
-          <div class="modeCopy" id="recall-training" data-detail="training">
-            <h4>We equip your staff</h4>
-            <p>
-              Your team checks AI-generated reminder lists against current bookings, visit types and contact
-              preferences.
-            </p>
-            <p>
-              <strong>What you can check</strong>
-              <br />
-              Which patients you reached, who booked and who came in, when attendance records are available.{' '}
-              <a class="adJump" href="#sample-report">
-                See a training case
-              </a>
-            </p>
-            <div class="actions">
-              <a href="/contact/?interest=training&amp;workflow=recall" class="btn primary">
-                Equip my team
-              </a>
-              <a class="text" href="/solutions/patient-recall/">
-                Explore patient recall
-              </a>
-            </div>
-          </div>
-        </div>
-        <div id="job-benefits" class="example">
-          <div class="kicker">Insurance verification</div>
-          <h3>Catch missing benefit details before the patient arrives.</h3>
-          <p class="ownerMoment">
-            The next patient is waiting while your receptionist checks a frame allowance that could have been
-            flagged yesterday.
-          </p>
-          <div class="modelSwitch" role="group" aria-label="Who does the work">
-            <button data-mode="operations" aria-pressed="true" aria-controls="benefits-operations">
-              We handle it
-            </button>
-            <button data-mode="shared" aria-pressed="false" aria-controls="benefits-shared">
-              We share it
-            </button>
-            <button data-mode="training" aria-pressed="false" aria-controls="benefits-training">
-              Your team runs it
-            </button>
-          </div>
-          <div class="modeCopy" id="benefits-operations" data-detail="operations">
-            <h4>MyBCAT runs the work</h4>
-            <p>
-              We check upcoming appointments for missing plan details and follow up with payers on
-              discrepancies.
-            </p>
-            <p>
-              <strong>What you can check</strong>
-              <br />
-              Which visits have verified benefits and which questions are still open before check-in.{' '}
-              <a class="adJump" href="#sample-report">
-                View sample report
-              </a>
-            </p>
-            <div class="actions">
-              <a href="/contact/?interest=operations&amp;workflow=benefits" class="btn primary">
-                Hand this off
-              </a>
-              <a class="text" href="/solutions/insurance-verification/">
-                Explore insurance verification
-              </a>
-            </div>
-          </div>
-          <div class="modeCopy" id="benefits-shared" data-detail="shared">
-            <h4>We work alongside your team</h4>
-            <p>
-              Your staff run the first check. We follow up on missing benefits with payers and bring
-              conflicting answers to your insurance lead.
-            </p>
-            <p>
-              <strong>What you can check</strong>
-              <br />
-              Which visits have verified benefits and which questions are still open before check-in.{' '}
-              <a class="adJump" href="#sample-report">
-                View sample report
-              </a>
-            </p>
-            <div class="actions">
-              <a href="/contact/?interest=shared&amp;workflow=benefits" class="btn primary">
-                Plan shared coverage
-              </a>
-              <a class="text" href="/solutions/insurance-verification/">
-                Explore insurance verification
-              </a>
-            </div>
-          </div>
-          <div class="modeCopy" id="benefits-training" data-detail="training">
-            <h4>We equip your staff</h4>
-            <p>
-              Your staff verify AI benefit summaries against the payer record and flag missing allowances
-              before check-in.
-            </p>
-            <p>
-              <strong>What you can check</strong>
-              <br />
-              Which visits have verified benefits and which questions are still open before check-in.{' '}
-              <a class="adJump" href="#sample-report">
-                See a training case
-              </a>
-            </p>
-            <div class="actions">
-              <a href="/contact/?interest=training&amp;workflow=benefits" class="btn primary">
-                Equip my team
-              </a>
-              <a class="text" href="/solutions/insurance-verification/">
-                Explore insurance verification
-              </a>
-            </div>
-          </div>
-        </div>
-        <div id="job-optical" class="example">
-          <div class="kicker">Optical orders</div>
-          <h3>Call the patient before they have to ask again.</h3>
-          <p class="ownerMoment">
-            A patient calls for the third time. Your optician is with someone, and no one else knows what the
-            lab said yesterday.
-          </p>
-          <div class="modelSwitch" role="group" aria-label="Who does the work">
-            <button data-mode="operations" aria-pressed="true" aria-controls="optical-operations">
-              We handle it
-            </button>
-            <button data-mode="shared" aria-pressed="false" aria-controls="optical-shared">
-              We share it
-            </button>
-            <button data-mode="training" aria-pressed="false" aria-controls="optical-training">
-              Your team runs it
-            </button>
-          </div>
-          <div class="modeCopy" id="optical-operations" data-detail="operations">
-            <h4>MyBCAT runs the work</h4>
-            <p>
-              We track lab updates, check delays with your optical lead and follow up with patients at the
-              agreed time.
-            </p>
-            <p>
-              <strong>What you can check</strong>
-              <br />
-              Which orders are late, who’s checking with the lab and when the patient was promised an update.{' '}
-              <a class="adJump" href="#sample-report">
-                View sample report
-              </a>
-            </p>
-            <div class="actions">
-              <a href="/contact/?interest=operations&amp;workflow=optical" class="btn primary">
-                Hand this off
-              </a>
-              <a class="text" href="/solutions/optical-support/">
-                Explore optical orders
-              </a>
-            </div>
-          </div>
-          <div class="modeCopy" id="optical-shared" data-detail="shared">
-            <h4>We work alongside your team</h4>
-            <p>
-              Your optician checks the actual pair. We chase late shipments, keep the patient updated and wait
-              for your optician’s approval before confirming pickup.
-            </p>
-            <p>
-              <strong>What you can check</strong>
-              <br />
-              Which orders are late, who’s checking with the lab and when the patient was promised an update.{' '}
-              <a class="adJump" href="#sample-report">
-                View sample report
-              </a>
-            </p>
-            <div class="actions">
-              <a href="/contact/?interest=shared&amp;workflow=optical" class="btn primary">
-                Plan shared coverage
-              </a>
-              <a class="text" href="/solutions/optical-support/">
-                Explore optical orders
-              </a>
-            </div>
-          </div>
-          <div class="modeCopy" id="optical-training" data-detail="training">
-            <h4>We equip your staff</h4>
-            <p>
-              Your staff check AI pickup drafts against the lab record, receipt and final inspection before
-              contacting a patient.
-            </p>
-            <p>
-              <strong>What you can check</strong>
-              <br />
-              Which orders are late, who’s checking with the lab and when the patient was promised an update.{' '}
-              <a class="adJump" href="#sample-report">
-                See a training case
-              </a>
-            </p>
-            <div class="actions">
-              <a href="/contact/?interest=training&amp;workflow=optical" class="btn primary">
-                Equip my team
-              </a>
-              <a class="text" href="/solutions/optical-support/">
-                Explore optical orders
-              </a>
-            </div>
-          </div>
-        </div>
-        <div id="job-inventory" class="example">
-          <div class="kicker">Inventory and vendor credits</div>
-          <h3>Find the credits you’re still owed.</h3>
-          <p class="ownerMoment">
-            Your team shipped three frames back. Only two credits appear on the statement. Who’s following up
-            on the third?
-          </p>
-          <div class="modelSwitch" role="group" aria-label="Who does the work">
-            <button data-mode="operations" aria-pressed="true" aria-controls="inventory-operations">
-              We handle it
-            </button>
-            <button data-mode="shared" aria-pressed="false" aria-controls="inventory-shared">
-              We share it
-            </button>
-            <button data-mode="training" aria-pressed="false" aria-controls="inventory-training">
-              Your team runs it
-            </button>
-          </div>
-          <div class="modeCopy" id="inventory-operations" data-detail="operations">
-            <h4>MyBCAT runs the work</h4>
-            <p>
-              We match returns with vendor statements, investigate missing credits and track unresolved items
-              for your review.
-            </p>
-            <p>
-              <strong>What you can check</strong>
-              <br />
-              Which credits posted and which returns still need a vendor response.{' '}
-              <a class="adJump" href="#sample-report">
-                View sample report
-              </a>
-            </p>
-            <div class="actions">
-              <a href="/contact/?interest=operations&amp;workflow=inventory" class="btn primary">
-                Hand this off
-              </a>
-              <a class="text" href="/solutions/optical-inventory/">
-                Explore inventory and vendor credits
-              </a>
-            </div>
-          </div>
-          <div class="modeCopy" id="inventory-shared" data-detail="shared">
-            <h4>We work alongside your team</h4>
-            <p>
-              Your opticians ship returns. We match each item to the vendor statement and follow up on missing
-              credits. Your manager approves adjustments.
-            </p>
-            <p>
-              <strong>What you can check</strong>
-              <br />
-              Which credits posted and which returns still need a vendor response.{' '}
-              <a class="adJump" href="#sample-report">
-                View sample report
-              </a>
-            </p>
-            <div class="actions">
-              <a href="/contact/?interest=shared&amp;workflow=inventory" class="btn primary">
-                Plan shared coverage
-              </a>
-              <a class="text" href="/solutions/optical-inventory/">
-                Explore inventory and vendor credits
-              </a>
-            </div>
-          </div>
-          <div class="modeCopy" id="inventory-training" data-detail="training">
-            <h4>We equip your staff</h4>
-            <p>
-              Your staff reconcile AI matches with individual credit memo lines and follow up on missing
-              vendor credits.
-            </p>
-            <p>
-              <strong>What you can check</strong>
-              <br />
-              Which credits posted and which returns still need a vendor response.{' '}
-              <a class="adJump" href="#sample-report">
-                See a training case
-              </a>
-            </p>
-            <div class="actions">
-              <a href="/contact/?interest=training&amp;workflow=inventory" class="btn primary">
-                Equip my team
-              </a>
-              <a class="text" href="/solutions/optical-inventory/">
-                Explore inventory and vendor credits
-              </a>
-            </div>
-          </div>
-        </div>
-        <div id="job-billing" class="example">
-          <div class="kicker">Billing and reconciliation</div>
-          <h3>See exactly which payments need a second look.</h3>
-          <p class="ownerMoment">
-            The money is in the bank, but a patient still shows a balance. Now you’re matching deposits to
-            batches after everyone has gone home.
-          </p>
-          <div class="modelSwitch" role="group" aria-label="Who does the work">
-            <button data-mode="operations" aria-pressed="true" aria-controls="billing-operations">
-              We handle it
-            </button>
-            <button data-mode="shared" aria-pressed="false" aria-controls="billing-shared">
-              We share it
-            </button>
-            <button data-mode="training" aria-pressed="false" aria-controls="billing-training">
-              Your team runs it
-            </button>
-          </div>
-          <div class="modeCopy" id="billing-operations" data-detail="operations">
-            <h4>MyBCAT runs the work</h4>
-            <p>
-              We compare deposits, remittances and postings. We flag discrepancies for your billing lead to
-              review.
-            </p>
-            <p>
-              <strong>What you can check</strong>
-              <br />
-              Which deposits match, what’s unresolved and how long it’s been waiting.{' '}
-              <a class="adJump" href="#sample-report">
-                View sample report
-              </a>
-            </p>
-            <div class="actions">
-              <a href="/contact/?interest=operations&amp;workflow=billing" class="btn primary">
-                Hand this off
-              </a>
-              <a class="text" href="/solutions/billing-support/">
-                Explore billing and reconciliation
-              </a>
-            </div>
-          </div>
-          <div class="modeCopy" id="billing-shared" data-detail="shared">
-            <h4>We work alongside your team</h4>
-            <p>
-              Your team posts payments. We research unmatched deposits and duplicate references, then hand
-              your billing lead a short list of decisions.
-            </p>
-            <p>
-              <strong>What you can check</strong>
-              <br />
-              Which deposits match, what’s unresolved and how long it’s been waiting.{' '}
-              <a class="adJump" href="#sample-report">
-                View sample report
-              </a>
-            </p>
-            <div class="actions">
-              <a href="/contact/?interest=shared&amp;workflow=billing" class="btn primary">
-                Plan shared coverage
-              </a>
-              <a class="text" href="/solutions/billing-support/">
-                Explore billing and reconciliation
-              </a>
-            </div>
-          </div>
-          <div class="modeCopy" id="billing-training" data-detail="training">
-            <h4>We equip your staff</h4>
-            <p>
-              Your team checks proposed AI matches for duplicate remittances and missing batches before a
-              billing lead approves changes.
-            </p>
-            <p>
-              <strong>What you can check</strong>
-              <br />
-              Which deposits match, what’s unresolved and how long it’s been waiting.{' '}
-              <a class="adJump" href="#sample-report">
-                See a training case
-              </a>
-            </p>
-            <div class="actions">
-              <a href="/contact/?interest=training&amp;workflow=billing" class="btn primary">
-                Equip my team
-              </a>
-              <a class="text" href="/solutions/billing-support/">
-                Explore billing and reconciliation
-              </a>
-            </div>
-          </div>
-        </div>
-        <div id="job-manager" class="example">
-          <div class="kicker">Multi-location operations</div>
-          <h3>Give your team a way to decide without you.</h3>
-          <p class="ownerMoment">
-            One office handles a remake on its own. Another texts you for approval on your day off. Which
-            decisions can your staff make without calling you?
-          </p>
-          <div class="modelSwitch" role="group" aria-label="Who does the work">
-            <button data-mode="operations" aria-pressed="true" aria-controls="manager-operations">
-              We handle it
-            </button>
-            <button data-mode="shared" aria-pressed="false" aria-controls="manager-shared">
-              We share it
-            </button>
-            <button data-mode="training" aria-pressed="false" aria-controls="manager-training">
-              Your team runs it
-            </button>
-          </div>
-          <div class="modeCopy" id="manager-operations" data-detail="operations">
-            <h4>MyBCAT runs the work</h4>
-            <p>
-              We review a sample of completed work against your procedures and flag recurring errors for your
-              manager.
-            </p>
-            <p>
-              <strong>What you can check</strong>
-              <br />
-              Which decisions staff make independently and where the same errors keep happening.{' '}
-              <a class="adJump" href="#sample-report">
-                View sample report
-              </a>
-            </p>
-            <div class="actions">
-              <a href="/contact/?interest=operations&amp;workflow=manager" class="btn primary">
-                Hand this off
-              </a>
-              <a class="text" href="/enterprise/optometry-groups/">
-                Explore multi-location operations
-              </a>
-            </div>
-          </div>
-          <div class="modeCopy" id="manager-shared" data-detail="shared">
-            <h4>We work alongside your team</h4>
-            <p>
-              Your leads supervise their teams. We compare decisions across offices, review a sample together
-              and help clarify the rules that keep triggering questions.
-            </p>
-            <p>
-              <strong>What you can check</strong>
-              <br />
-              Which decisions staff make independently and where the same errors keep happening.{' '}
-              <a class="adJump" href="#sample-report">
-                View sample report
-              </a>
-            </p>
-            <div class="actions">
-              <a href="/contact/?interest=shared&amp;workflow=manager" class="btn primary">
-                Plan shared coverage
-              </a>
-              <a class="text" href="/enterprise/optometry-groups/">
-                Explore multi-location operations
-              </a>
-            </div>
-          </div>
-          <div class="modeCopy" id="manager-training" data-detail="training">
-            <h4>We equip your staff</h4>
-            <p>
-              Your managers audit AI coaching notes, check the evidence and test the same skill on a fresh
-              case a week later.
-            </p>
-            <p>
-              <strong>What you can check</strong>
-              <br />
-              Which decisions staff make independently and where the same errors keep happening.{' '}
-              <a class="adJump" href="#sample-report">
-                See a training case
-              </a>
-            </p>
-            <div class="actions">
-              <a href="/contact/?interest=training&amp;workflow=manager" class="btn primary">
-                Equip my team
-              </a>
-              <a class="text" href="/enterprise/optometry-groups/">
-                Explore multi-location operations
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
+      <label class="taskSelect">
+        <span>Pick a problem</span>
+        <select data-task-choice aria-controls="sample-report">
+          {problems.map(({ id, label }) => <option value={id}>{label}</option>)}
+        </select>
+      </label>
+      <a class="text otherWork" href="/contact/?interest=operations&amp;workflow=other">Discuss another workflow</a>
     </div>
-    <p class="jobMore">
-      Have a different task in mind?{' '}
-      <a href="/contact/?interest=operations&amp;workflow=other">Discuss another workflow</a> or{' '}
-      <a href="/solutions/">browse all services</a>.
-    </p>
-  </section>
-  <section class="adReport" id="sample-report" data-task="coverage">
-    <div class="wrap adGrid">
-      <div>
-        <div class="kicker" data-r-label>
-          Manager’s view
-        </div>
-        <h2 data-r-title>Who takes over at lunch?</h2>
-        <p data-r-owner>
-          The backup coordinator takes the five callbacks and checks each one against the schedule before the
-          afternoon shift.
-        </p>
-        <p data-r-decide>
-          Your desk lead decides which urgent scheduling exceptions can use a reserved slot.
-        </p>
-        <div class="adNext">
-          <a class="btn primary" data-scope-link href="/pricing/?issue=coverage&amp;mode=operations#scope">
-            See a sample scope
-          </a>
-          <a class="text" data-another href="/#work">
-            Change task
-          </a>
-        </div>
+    <div id="sample-report" data-task={first.id}>
+      <div class="exampleIntro">
+        <span>Illustrative example</span>
+        <button class="text" type="button" data-reset hidden>Start over</button>
       </div>
-
-      <div class="adSheet">
-        <div class="adHead">
-          <strong data-r-name>Front desk coverage</strong>
-          <span>Example only · Made-up numbers</span>
-        </div>
+      <div aria-live="polite" aria-atomic="true">
+        <h3 data-r-title>{sample[1]}</h3>
         <dl class="adTotals">
-          <div>
-            <dd>42</dd>
-            <dt>requests</dt>
-          </div>
-          <div>
-            <dd>37</dd>
-            <dt>resolved</dt>
-          </div>
-          <div>
-            <dd>5</dd>
-            <dt>open callbacks</dt>
-          </div>
+          {[2, 4, 6].map(i => <div><dt>{sample[i+1]}</dt><dd>{sample[i]}</dd></div>)}
         </dl>
-        <div class="adCheck">
-          <strong data-r-prompt>What to measure</strong>
-          <p data-r-check>Count requests still open at the handoff and how long the oldest has waited.</p>
+        <div class="progressLine" aria-hidden="true">
+          <span style={{ width: (Number(sample[4]) / Number(sample[2])) * 100 + '%' }}></span>
         </div>
+        <p data-r-tech>{first.software}</p>
       </div>
-    </div>
-  </section>
-  <section class="mist ownership" id="how-it-works">
-    <div class="wrap section">
-      <div class="kicker">Who does the work</div>
-      <h2>How much do you want to keep in-house?</h2>
-      <div class="ways">
-        <div>
-          <h3>MyBCAT runs the work</h3>
-          <p>
-            Our manager assigns the work, arranges coverage and checks what is still open. You set the rules
-            and keep the decisions that require your authority.
-          </p>
-          <a class="text" href="/contact/?interest=operations">
-            Hand this off
-          </a>
-        </div>
-        <div>
-          <h3>We work alongside your team</h3>
-          <p>
-            Keep the steps you do well. We take a shift, a backlog or a specific follow-up and agree on
-            exactly when it comes back to your staff.
-          </p>
-          <a class="text" href="/contact/?interest=shared">
-            Plan shared coverage
-          </a>
-        </div>
-        <div>
-          <h3>We equip your staff</h3>
-          <p>
-            We tailor the process to your office, set up approved AI tools where useful and coach your people.
-            Your manager checks performance after training.
-          </p>
-          <a class="text" href="/contact/?interest=training">
-            Equip my team
-          </a>
-        </div>
+      <div class="ownershipModes" role="group" aria-label="Who does the work">
+        <button type="button" data-mode="operations" aria-pressed="true">We handle it</button>
+        <button type="button" data-mode="shared" aria-pressed="false">We share it</button>
+        <button type="button" data-mode="training" aria-pressed="false">We train you</button>
       </div>
-      <div class="modefoot">
-        <a href="/how-it-works/">Compare the three options</a>
-        <a href="/ai-implementation/">See a custom AI setup</a>
-        <a href="/optometry-staff-training/">AI training for my team</a>
-      </div>
-    </div>
-  </section>
-  <PracticeInterview />
-  <section class="wrap section hands">
-    <div>
-      <div class="kicker">A sample order</div>
-      <h2>A shipment isn’t a pair of glasses ready for pickup.</h2>
-      <p>
-        AI can flag a delayed shipment and draft an update. A MyBCAT coordinator can follow up with the lab.
-        Your optician confirms the frame and lenses passed inspection before anyone invites the patient in.
-      </p>
-      <p>
-        We build around your office’s rules, software and people. When a simple checklist solves the problem,
-        we start there.
-      </p>
+      <p aria-live="polite" data-r-owner>{first.specialist}</p>
+      <details>
+        <summary>What does your team check?</summary>
+        <p data-r-decide>{sample[9]}</p>
+        <p data-r-check>{sample[10]}</p>
+      </details>
       <div class="actions">
-        <a href="/ai-implementation/" class="btn secondary">
-          See a custom AI setup
-        </a>
-        <a class="text" href="/optometry-staff-training/?role=optical#practice">
-          Try the exercise
-        </a>
+        <a class="btn primary" data-scope-link href="/pricing/?issue=calls&amp;mode=operations#scope">See how pricing works</a>
+        <a class="text" data-another href={first.href}>{sample[0]}</a>
       </div>
     </div>
-
-    <div class="handoff">
-      <div class="kicker">
-        Example only
-      </div>
-      <h3>Order 104 · Pickup on hold</h3>
-      <ul>
-        <li>
-          <b>Lab</b>
-          <span>Frame received. Lenses in remake.</span>
-        </li>
-        <li>
-          <b>AI draft</b>
-          <span>“Your glasses are ready.”</span>
-        </li>
-        <li>
-          <b>Coordinator</b>
-          <span>Hold the message. Check the remake date and update the patient by 3 pm.</span>
-        </li>
-        <li>
-          <b>Optician</b>
-          <span>Confirm both items and final inspection before pickup.</span>
-        </li>
-      </ul>
-    </div>
+    <noscript><a class="text" href="/solutions/">Browse all practice services</a></noscript>
   </section>
+
+  <PracticeInterview fullStoryLink />
   <section class="wrap section readings">
     <div class="readhead">
       <div>
         <a class="kicker" href="/blog/">
-          From the blog
+          For practice owners
         </a>
-        <h2>Practical help for busy owners</h2>
+        <h2>From one practice to another.</h2>
       </div>
       <a class="text" href="/blog/">
         View all articles
@@ -1009,242 +169,59 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
         );
       })}
     </div>
+    <p class="audioStory">
+      Prefer to listen? <a href="/resources/podcast/episode-121/">Is your office busy or actually full?</a>
+      <span>Optometrists Building Empires · Episode 121</span>
+    </p>
   </section>
+
   <section class="wrap section questions">
     <div>
       <div class="kicker">Common questions</div>
-      <h2>Before you decide.</h2>
-      <figure class="ownerProof">
-        <blockquote>
-          “I talk directly to your managing team—they manage the remote staff. That's what I appreciate, it
-          takes it off my plate.”
-        </blockquote>
-        <figcaption>
-          <strong>Dr. Derek Black</strong>
-          <br />
-          Optometry practice owner
-        </figcaption>
-      </figure>
+      <h2>Where do we start?</h2>
+      <a class="text" href="/faq/">All questions</a>
     </div>
     <div>
       <details>
-        <summary>
-          Can you take over just one part of the work?
-          <svg
-            class="ico i-plus"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M12 4v16M4 12h16" />
-          </svg>
-        </summary>
+        <summary>Can we start with just one problem?</summary>
         <p>
-          Yes. For instance, keep insurance checks at your front desk and assign our coordinators the missing
-          information and payer follow-up. We agree on one handoff, a deadline and what to send back to your
-          manager. <a href="/how-it-works/">Compare the three options</a>.
+          Yes. For example, your team can keep checking benefits while we call payers about the missing details.
+          Together we set a deadline and decide what your manager needs to see. <a href="/how-it-works/">See how we work together</a>.
         </p>
       </details>
       <details>
-        <summary>
-          What happens when the person who usually handles it is out?
-          <svg
-            class="ico i-plus"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M12 4v16M4 12h16" />
-          </svg>
-        </summary>
+        <summary>What does the software do?</summary>
         <p>
-          We agree on coverage before you need it. For the work we manage, our lead assigns a trained backup
-          and reviews anything still open. For work you keep, your staff can practice checking an AI handoff
-          summary.{' '}
-          <a href="/optometry-staff-training/?role=coverage#practice">Try a morning with one person out</a>.
+          It helps us spot gaps across systems. If a lab marks glasses as shipped, a tool can flag the order
+          for follow-up. Your optician still checks the glasses before anyone offers pickup.
+          <a href="/ai-implementation/">See an example</a>.
         </p>
       </details>
       <details>
-        <summary>
-          Will I have another team to manage?
-          <svg
-            class="ico i-plus"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M12 4v16M4 12h16" />
-          </svg>
-        </summary>
+        <summary>Can you train our own staff?</summary>
         <p>
-          Our manager supervises our staff. You decide which issues come back to your office and which we can
-          resolve directly. With AI training, your manager gets a checklist for reviewing the work.
+          Yes. Your staff can practice a real decision with fictional data, check the answer an AI tool gives
+          and learn when to bring a question to a lead. <a href="/optometry-staff-training/">Try a staff exercise</a>.
         </p>
       </details>
       <details>
-        <summary>
-          Will patients still feel like they’re dealing with our office?
-          <svg
-            class="ico i-plus"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M12 4v16M4 12h16" />
-          </svg>
-        </summary>
+        <summary>How will we know if it’s working?</summary>
         <p>
-          We agree on how to greet patients, what information your staff needs and who calls back when a
-          question is unresolved. For example, your optician confirms the glasses are ready before a patient
-          is invited in.
-        </p>
-      </details>
-      <details>
-        <summary>
-          Can we keep the parts our staff already handle well?
-          <svg
-            class="ico i-plus"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M12 4v16M4 12h16" />
-          </svg>
-        </summary>
-        <p>
-          Yes. We can handle scheduling while your team keeps optical in-house, or{' '}
-          <a href="/optometry-staff-training/">train your staff to use AI</a> on a recurring task.{' '}
-          <a href="/practice-operations/">See more examples</a>.
-        </p>
-      </details>
-      <details>
-        <summary>
-          How will I know whether it’s worth the cost?
-          <svg
-            class="ico i-plus"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M12 4v16M4 12h16" />
-          </svg>
-        </summary>
-        <p>
-          Pick a result you can check before and after the change. For example, compare completed exams at
-          similar doctor hours or match a returned frame to a posted credit.{' '}
-          <a href="/pricing/">See what affects the quote</a>.
-        </p>
-      </details>
-      <details>
-        <summary>
-          What if AI gets something wrong?
-          <svg
-            class="ico i-plus"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M12 4v16M4 12h16" />
-          </svg>
-        </summary>
-        <p>
-          Tools can flag a possible duplicate or draft a reply. A person checks the source before confirming a
-          benefit or a pickup. Explore <a href="/ai-consulting/">where AI might save time</a>.
-        </p>
-      </details>
-      <details>
-        <summary>
-          How do you handle privacy?
-          <svg
-            class="ico i-plus"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M12 4v16M4 12h16" />
-          </svg>
-        </summary>
-        <p>
-          A business associate agreement is available. We review access and approved communication channels
-          during setup. Please keep patient information out of sales inquiries and demos.
+          Pick one result to track. For example, count how many callers looking for an exam booked one.
+          Compare weeks with similar doctor hours and open slots. <a href="/case-studies/">See practice results</a>.
         </p>
       </details>
     </div>
   </section>
+
+  <ClinicScene photo={leaving} alt="The optometrist heads home while the sun is still out." closing>
+    <div class="kicker">Your practice</div>
+    <h2>What would get you <span>home on time?</span></h2>
+    <p>Bring us the problem that kept you late yesterday. We’ll talk through what caused it and who can fix it.</p>
+    <div class="actions">
+      <a href="/book/discovery?src=home-cta" class="btn primary">Book Your Discovery Call</a>
+      <a href="/contact/?interest=operations" class="text">Talk to our team</a>
+    </div>
+  </ClinicScene>
   <PracticeExamples />
-  <section class="wrap feature-episode">
-    <img
-      loading="lazy"
-      width="180"
-      height="180"
-      src="/media/podcast-cover.webp"
-      alt="Optometrists Building Empires"
-    />
-    <div>
-      <div class="kicker">On the podcast · Episode 121</div>
-      <h2>Is your office busy or actually full?</h2>
-      <p>Before signing another lease, Ankit looks at the schedule you already have.</p>
-      <div class="actions">
-        <a class="text" href="/resources/podcast/episode-121/">
-          Listen to the episode →
-        </a>
-        <a href="/resources/podcast/">Browse all episodes</a>
-      </div>
-    </div>
-  </section>
-  <section class="endcap finishDay" id="closing-time">
-    <div class="wrap">
-      <div>
-        <h2>What would get you home on time?</h2>
-        <p>
-          Start with the task that kept you late yesterday. We’ll work out who can take it on, who covers for
-          them and how you’ll know it’s done.
-        </p>
-        <div class="actions">
-          <a href="/book/discovery?src=home-cta" class="btn white">Book Your Discovery Call</a>
-          <a href="/contact/?interest=operations">Talk to our team</a>
-        </div>
-      </div>
-      <img
-        src="/media/stories/clinic/leaving-on-time.webp"
-        width="1536"
-        height="1024"
-        loading="lazy"
-        decoding="async"
-        alt="The same optometrist turns to smile as she leaves in daylight, her laptop closed on the counter."
-      />
-    </div>
-  </section>
 </Studio>

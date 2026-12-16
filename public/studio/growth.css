@@ -30,7 +30,7 @@
 }
 .adviceHero,
 .journalTop {
-  background: linear-gradient(115deg, #f7fbfb 0%, #edf8f5 60%, #d9f1ec 105%);
+  background: linear-gradient(180deg, white, var(--pale) 50%, white);
 }
 .adviceIntro {
   display: grid;
@@ -1206,212 +1206,6 @@
   }
 }
 
-/* Task-first home and service options */
-.hero .pitch .trust {
-  justify-content: flex-start;
-  gap: 12px 24px;
-  font-size: 0.95rem;
-}
-.pitch .trust a:hover {
-  color: var(--ink);
-}
-.jobPicker > p {
-  font-size: 1.13rem;
-}
-.jobPicker .usechoices button {
-  padding: 16px 20px;
-}
-.jobPicker .examplebox {
-  padding-left: 0;
-  border: 0;
-}
-.jobPicker .example {
-  background: var(--pale);
-  border-radius: 24px;
-  padding: clamp(24px, 3vw, 42px);
-  margin-bottom: 12px;
-}
-.jobPicker .example h3 {
-  line-height: 1.19;
-  text-wrap: balance;
-}
-.jobPicker .example dl {
-  grid-template-columns: 148px 1fr;
-}
-.jobPicker .jobMore {
-  font-size: 1rem;
-  margin: 22px 0 0;
-}
-@media (max-width: 1140px) {
-  .jobPicker .example dl {
-    grid-template-columns: 1fr;
-    gap: 4px;
-  }
-  .jobPicker dd + dt {
-    margin-top: 14px;
-  }
-  .jobPicker .actions {
-    flex-wrap: wrap;
-  }
-  .jobPicker .actions .btn {
-    padding: 12px 15px;
-  }
-}
-@media (max-width: 820px) {
-  .jobPicker .usechoices button {
-    padding: 13px 10px;
-    gap: 9px;
-  }
-  .jobPicker .example {
-    padding: 23px;
-  }
-  .jobPicker > p {
-    font-size: 1rem;
-  }
-}
-@media (max-width: 540px) {
-  .jobPicker .usechoices button {
-    font-size: 0.91rem;
-  }
-  .jobPicker .actions {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 10px;
-  }
-  .hero .pitch .trust {
-    font-size: 0.9rem;
-    gap: 10px 20px;
-  }
-  .pitch h1 {
-    font-size: 8.72vw;
-  }
-}
-
-/* Owner concerns and the two ways to address each one */
-.pitch > p + p {
-  margin-top: -0.45rem;
-  margin-bottom: 0;
-}
-.hero .pitch h1 {
-  font-size: clamp(2.15rem, 4.38vw, 4.08rem);
-}
-.ownerMoment {
-  font-size: 1.075rem;
-  line-height: 1.57;
-  margin: 13px 0 19px;
-  color: #334e56;
-}
-.jobPicker .example .kicker {
-  margin-bottom: 12px;
-}
-.jobPicker .example dl {
-  border-top: 1px solid #c4ded9;
-  padding-top: 22px;
-  margin: 18px 0;
-}
-.jobPicker .usechoices button {
-  line-height: 1.36;
-  gap: 14px;
-  font-size: 1.03rem;
-  min-height: 66px;
-}
-.jobPicker .example .actions {
-  flex-wrap: wrap;
-  margin-top: 22px;
-}
-.jobPicker .example .btn {
-  padding-inline: 19px;
-}
-.ownerProof {
-  margin: 38px 0 0;
-  border-left: 3px solid #76cbbc;
-  padding: 0 8% 0 21px;
-}
-.ownerProof blockquote {
-  font-size: clamp(1.18rem, 1.6vw, 1.48rem);
-  line-height: 1.42;
-  letter-spacing: -0.022em;
-  font-weight: 600;
-}
-.ownerProof figcaption {
-  margin-top: 14px;
-  color: var(--copy);
-  font-size: 0.96rem;
-  line-height: 1.46;
-}
-@media (max-width: 970px) {
-  .jobPicker .usechoices button {
-    font-size: 1rem;
-  }
-  .jobPicker .example .btn {
-    padding-inline: 13px;
-  }
-}
-@media (max-width: 820px) {
-  .hero .pitch h1 {
-    font-size: clamp(2.15rem, 8.26vw, 3.9rem);
-  }
-  .ownerProof {
-    max-width: 580px;
-    margin-top: 25px;
-  }
-  .jobPicker .usechoices button {
-    padding: 12px;
-    gap: 11px;
-  }
-  .jobPicker .example dl {
-    grid-template-columns: 1fr;
-  }
-}
-@media (max-width: 540px) {
-  .hero .pitch h1 {
-    font-size: 8.28vw;
-    white-space: normal;
-  }
-  .hero .pitch .actions {
-    grid-template-columns: 1.18fr 1fr;
-  }
-  .hero .pitch .trust {
-    font-size: 0.89rem;
-    gap: 11px 17px;
-  }
-  .hero .pitch .btn {
-    font-size: 0.9rem;
-  }
-  .jobPicker .usechoices button {
-    font-size: 0.93rem;
-    min-height: 72px;
-    padding: 12px 9px;
-    gap: 8px;
-  }
-  .jobPicker .usechoices button .ico {
-    width: 18px;
-    height: 18px;
-  }
-  .ownerMoment {
-    font-size: 1rem;
-  }
-  .jobPicker .example .btn {
-    padding-inline: 10px;
-  }
-  .ownerProof {
-    margin: 18px 0 9px;
-  }
-  .pitch > p + p {
-    margin-top: -0.42rem;
-  }
-}
-@media (max-width: 375px) {
-  .jobPicker .usechoices button .ico {
-    display: none;
-  }
-  .hero .pitch .trust {
-    font-size: 0.875rem;
-  }
-  .hero .pitch .btn {
-    font-size: 0.875rem;
-  }
-}
 .journey {
   display: grid;
   grid-template-columns: 1.15fr 1fr;
@@ -1433,31 +1227,27 @@
   font-size: 1.14rem;
   line-height: 1.64;
 }
-.journey aside {
-  padding: clamp(22px, 2.5vw, 36px);
-  border: 1px solid var(--line);
-  background: #fff;
-  border-radius: 24px;
-  box-shadow: 0 12px 36px #14483a09;
-}
+.journey aside { max-width: 58ch; }
 .journey ol {
   list-style: none;
+  counter-reset: step;
   padding: 0;
-  margin: 7px 0;
+  margin: 12px 0;
 }
 .journey li {
   display: flex;
-  gap: 15px;
-  align-items: flex-start;
-  border-bottom: 1px solid var(--line);
-  padding: 17px 0;
+  gap: 20px;
+  align-items: baseline;
+  padding: 15px 0;
+  counter-increment: step;
 }
-.journey li svg {
-  flex: none;
-  width: 23px;
-  height: 23px;
+.journey li::before {
+  content: counter(step, decimal-leading-zero) / '';
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
   color: var(--sea);
 }
+.journey li svg { display: none; }
 .journey strong {
   font-size: 1.11rem;
   line-height: 1.4;

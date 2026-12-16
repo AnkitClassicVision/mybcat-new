@@ -17,8 +17,11 @@ test.describe('Homepage', () => {
     await page.goto('/');
     const hero = page.locator('main .hero');
     await expect(hero.getByRole('heading', { level: 1 })).toBeVisible();
-    for (const part of ['home', 'late', 'rim']) {
-      const image = hero.locator(`.practiceLens img.${part}`);
+    await expect(hero.locator('p')).toContainText('optometry experts with software we build');
+    for (const [section, photo] of [['.hero', 'after-the-last-exam'], ['#closing-time', 'leaving-on-time']]) {
+      const image = page.locator(section + ' > img');
+      await image.scrollIntoViewIfNeeded();
+      await expect(image).toHaveAttribute('src', new RegExp(photo));
       await expect(image).toHaveJSProperty('complete', true);
       expect(await image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
     }
@@ -43,7 +46,9 @@ test.describe('Homepage', () => {
       'href',
       '/contact/?interest=operations',
     );
-    await page.locator('#work button[data-example="calls"]').click();
+    const calls = page.locator('#work button[data-example="calls"]');
+    if (await calls.isVisible()) await calls.click();
+    else await page.locator('#work select').selectOption('calls');
     await expect(close.getByRole('link', { name: 'Talk to our team' })).toHaveAttribute(
       'href',
       '/contact/?interest=operations&workflow=calls',
@@ -57,9 +62,8 @@ test.describe('Homepage', () => {
   test('the headline leads into the task picker and contact form', async ({ page }) => {
     await page.goto('/');
     const hero = page.locator('main .hero');
-    await expect(hero.locator('h1')).toHaveText('Last exam. Then home.');
-    await expect(hero.getByRole('link', { name: 'How it works' })).toHaveAttribute('href', '#how-it-works');
-    await hero.getByRole('link', { name: 'Find what to hand off' }).click();
+    await expect(hero.locator('h1')).toHaveText('The last exam is over. Why are you still here?');
+    await hero.getByRole('link', { name: 'See how it works' }).click();
     await expect(page).toHaveURL('/#work');
     await page.locator('#work').getByRole('link', { name: 'Discuss another workflow' }).click();
     await expect(page).toHaveURL('/contact/?interest=operations&workflow=other');

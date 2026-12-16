@@ -3,7 +3,7 @@ import Studio from '@/layouts/Studio.astro';
 import { competitors, type Competitor } from '@data/competitors';
 import { generateBreadcrumbSchema, generateFAQSchema, generateServiceSchema, serializeSchema } from '@utils/schema';
 import { company } from '@data/company';
-import { phonePricingSummary } from '@data/pricing';
+import { pricingSummary } from '@data/pricing';
 
 export function getStaticPaths() {
   return competitors.map(competitor => ({
@@ -38,8 +38,8 @@ const feature = (value: string | boolean) => typeof value === 'boolean' ? (value
     <div class="rates">
       <div>
         <h2>MyBCAT</h2>
-        <p>{phonePricingSummary}</p>
-        <a class="text" href="/pricing/">Try a weekly example</a>
+        <p>{pricingSummary}</p>
+        <a class="text" href="/pricing/">See what shapes your quote</a>
       </div>
       <div>
         <h2>{competitor.name}</h2>
@@ -47,9 +47,9 @@ const feature = (value: string | boolean) => typeof value === 'boolean' ? (value
         {competitor.pricingSource && <a class="text" href={competitor.pricingSource}>Check the provider’s price</a>}
       </div>
     </div>
-    <p>Ask for the total cost of the same hours and tasks. Include setup, training and backup coverage.</p>
+    <p>Compare the same work at each practice. Ask who checks the results, who handles exceptions and what setup and backup coverage cost.</p>
     <div class="actions">
-      <a class="btn primary" href="/contact/?interest=live">Get my price</a>
+      <a class="btn primary" href="/contact/?interest=live">Ask for a quote</a>
       <a class="text" href="#comparison">Compare services</a>
     </div>
   </section>

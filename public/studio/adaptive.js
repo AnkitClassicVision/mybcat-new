@@ -62,7 +62,7 @@
     const explicit = valid(q.get('issue')),
       explicitMode = model(q.get('mode'));
     const sameVisit = !q.has('issue') && !q.has('mode') && last && (pricing || last.chosen);
-    let task = explicit ? q.get('issue') : sameVisit ? last.task : pricing ? 'benefits' : 'coverage';
+    let task = explicit ? q.get('issue') : sameVisit ? last.task : 'calls';
     let mode = explicitMode ? q.get('mode') : sameVisit ? last.mode : 'operations';
     const current = () => '?issue=' + task + '&mode=' + mode;
     const request = () => '/contact/?interest=' + mode + '&workflow=' + task;
@@ -74,135 +74,78 @@
       a.href = href;
       if (label) a.textContent = label;
     };
-    const scopes = home || pricing ? JSON.parse(one('#scopeData').textContent) : null;
-    const info = () => scopes[task];
-    function updateReport(active) {
-      const [
-        name,
-        title,
-        total,
-        totalLabel,
-        done,
-        doneLabel,
-        open,
-        openLabel,
-        owner,
-        decision,
-        measure,
-        ,
-        challenge,
-        handoff,
-      ] = info();
-      const training = mode === 'training',
-        shared = mode === 'shared',
-        box = one('#sample-report');
-      box.dataset.task = task;
-      box.dataset.selected = String(active);
-      box.dataset.view = mode;
-      prep(
-        '[data-r-label]',
-        training ? 'Practice with your team' : shared ? 'At the handoff' : 'Manager’s view',
-      );
-      prep('[data-r-name]', name);
-      prep('[data-r-title]', training ? challenge : title);
-      prep(
-        '[data-r-owner]',
-        training
-          ? 'Give your team a fictional case. Have each person check the source and explain what they would do before accepting an AI suggestion.'
-          : shared
-            ? handoff
-            : owner,
-      );
-      prep('[data-r-decide]', decision);
-      many('.adTotals dd').forEach((n, i) => (n.textContent = [total, done, open][i]));
-      many('.adTotals dt').forEach((n, i) => (n.textContent = [totalLabel, doneLabel, openLabel][i]));
-      prep('[data-r-prompt]', training ? 'Manager’s review' : shared ? 'Next action' : 'What to measure');
-      prep(
-        '[data-r-check]',
-        training
-          ? 'Use a second case without coaching. Check whether the same rule holds when a detail changes.'
-          : shared
-            ? owner
-            : measure,
-      );
-      link(
-        '[data-scope-link]',
-        training
-          ? '/optometry-staff-training/?role=' + task + '#practice'
-          : '/pricing/' + current() + '#scope',
-        training ? 'Try the staff exercise' : shared ? 'Price shared work' : 'See a sample scope',
-      );
-      link(
-        '[data-another]',
-        training ? '/ai-implementation/' : '#work',
-        training ? 'Plan a custom AI setup' : 'Change task',
-      );
-      link('#closing-time a[href^="/contact/"]', active ? request() : '/contact/?interest=operations');
-      const strip = one('.adCurrent');
-      strip.hidden = !active;
-      strip.querySelector('span').textContent = name + ' · ' + labels[mode];
-      if (active) {
-        prep('.hero .trust a', 'See the ' + name.toLowerCase() + ' example');
-        one('.hero .trust a').href = '#sample-report';
-      } else {
-        link('.hero .trust a', '#interview', 'Watch Dr. Dittman');
-      }
-    }
-    function updatePrice(active) {
-      const [name, , , , , , , , , , , scope, challenge, shared] = info();
-      const team = mode === 'training';
-      const split = mode === 'shared';
-      const compare = ['coverage', 'calls'].includes(task);
-      one('#scope').hidden = !active;
-      prep('[data-s-name]', name);
-      prep('[data-s-kind]', team ? 'Your team learns' : split ? 'We share it' : 'We handle it');
-      prep('[data-s-brief]', team ? challenge : split ? shared : scope);
-      prep('[data-s-basis]', team
-        ? 'We price the class by team size and what you want to learn.'
-        : split
-          ? 'Tell us which steps you want us to take and when you need help.'
-          : 'Tell us how much work you have each week and when it needs to be done.');
-      link('[data-s-quote]', request(), team ? 'Ask about training' : 'Get a price for this task');
-      link(
-        '[data-s-next]',
-        team ? '/ai-implementation/' : compare ? '/compare/build-vs-buy/' : routes[task] + '#sample-report',
-        team ? 'See an AI setup' : compare ? 'Compare costs' : 'See a sample report',
-      );
-      link('[data-s-change]', '/' + current() + '#work');
-    }
-    function choose(event) {
-      // Read the actual choice, independent of the update order of the other seven panels.
-      const choice = event.currentTarget.dataset;
-      task = choice.example || task;
-      mode = choice.mode || mode;
-      remember(task, mode, true);
-      history.replaceState(history.state, '', '/' + current() + '#work');
-      updateReport(true);
-    }
     if (home || pricing) {
-      const active = !!(explicit || explicitMode || sameVisit);
+      const { examples, problems } = JSON.parse(one('#scopeData').textContent);
+      const picker = one('[data-task-choice]');
+      const reset = one('[data-reset]');
+      const buttons = many('.jobPicker [data-example], .jobPicker [data-mode]');
+      function render(active) {
+        const problem = problems.find((item) => item.id === task);
+        const [name, title, total, totalLabel, done, doneLabel, open, openLabel, , decision, measure, , challenge, handoff] = examples[task];
+        const training = mode === 'training';
+        const shared = mode === 'shared';
+        const action = training ? 'Our trainer walks your team through a case. ' + challenge
+          : shared ? handoff : problem.specialist;
+        picker.value = task;
+        reset.hidden = !active;
+        if (pricing) {
+          prep('[data-s-name]', name);
+          prep('[data-s-kind]', training ? 'Your training' : shared ? 'How we share the work' : 'Your specialist');
+          prep('[data-s-brief]', action);
+          prep('[data-s-tools]', training ? 'What you’ll practice' : 'The technology');
+          prep('[data-s-tech]', training
+            ? 'Your team practices checking the source records before acting on an AI suggestion. ' + decision
+            : problem.software);
+          prep('[data-s-basis]', training ? 'How many people need training, which tools they use and what you want them to practice.'
+            : shared ? 'Which steps we take on, when you need us and how much work your staff keep.' : problem.factors);
+          link('[data-s-quote]', request());
+          link('[data-s-change]', '/' + current() + '#work');
+        } else {
+          buttons.forEach((button) => {
+            const selected = button.dataset.example === task || button.dataset.mode === mode;
+            button.setAttribute('aria-pressed', String(selected));
+          });
+          one('#sample-report').dataset.task = task;
+          prep('[data-r-title]', title);
+          many('.adTotals dd').forEach((n, i) => (n.textContent = [total, done, open][i]));
+          many('.adTotals dt').forEach((n, i) => (n.textContent = [totalLabel, doneLabel, openLabel][i]));
+          one('.progressLine span').style.width = 100 * done / total + '%';
+          prep('[data-r-tech]', problem.software);
+          prep('[data-r-owner]', action);
+          prep('[data-r-decide]', decision);
+          prep('[data-r-check]', measure);
+          link('[data-scope-link]', '/pricing/' + current() + '#scope');
+          link('[data-another]', training ? '/optometry-staff-training/?role=' + task + '#practice' : problem.href,
+            training ? 'Try the staff exercise' : name);
+          link('#closing-time a[href^="/contact/"]', active ? request() : '/contact/?interest=operations');
+        }
+      }
+      function choose(nextTask, nextMode) {
+        if (!valid(nextTask) || !model(nextMode)) return;
+        task = nextTask;
+        mode = nextMode;
+        remember(task, mode, true);
+        history.replaceState(history.state, '', path + current() + (home ? '#work' : '#scope'));
+        render(true);
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          const updated = one(pricing ? '#quoteDetails dl' : '#sample-report [aria-atomic]');
+          updated.animate?.([{ opacity: .6, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], 220);
+        }
+      }
       if (explicit) remember(task, mode, true);
       if (q.has('issue') && !explicit) forget();
-      if (home) {
-        if (sameVisit) window.selectPracticeTask(task, mode);
-        many('.jobPicker [data-example], .jobPicker [data-mode]').forEach((b) =>
-          b.addEventListener('click', choose),
-        );
-        updateReport(active);
-      } else updatePrice(active);
-      one('[data-reset]').addEventListener('click', () => {
+      render(!!(explicit || explicitMode || sameVisit));
+      picker.addEventListener('change', () => choose(picker.value, mode));
+      buttons.forEach((button) =>
+        button.addEventListener('click', () => choose(button.dataset.example || task, button.dataset.mode || mode)),
+      );
+      reset.addEventListener('click', () => {
         forget();
-        task = pricing ? 'benefits' : 'coverage';
+        task = 'calls';
         mode = 'operations';
         history.replaceState(history.state, '', path + (home ? '#work' : ''));
-        if (home) {
-          window.selectPracticeTask(task, mode);
-          updateReport(false);
-          one('[data-example="coverage"]').focus();
-        } else {
-          updatePrice(false);
-          one('[data-price-contact]').focus();
-        }
+        render(false);
+        (picker.offsetWidth ? picker : one('[data-example="calls"]')).focus();
       });
     }
     if (one('.adRecall')) {

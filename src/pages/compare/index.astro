@@ -1,7 +1,7 @@
 ---
 import Studio from '@/layouts/Studio.astro';
 import { competitors } from '@data/competitors';
-import { phonePricingSummary } from '@data/pricing';
+import { pricingSummary } from '@data/pricing';
 import { generateBreadcrumbSchema, serializeSchema } from '@utils/schema';
 
 const crumbs = generateBreadcrumbSchema([{name: 'Compare'}], Astro.url.href);
@@ -14,21 +14,21 @@ const crumbs = generateBreadcrumbSchema([{name: 'Compare'}], Astro.url.href);
   <section class="wrap entry">
     <div class="kicker">Compare office support</div>
     <h1>What does the price cover?</h1>
-    <p>{phonePricingSummary} To compare that with hiring or a monthly fee, write down the hours you need and the work you want done.</p>
+    <p>{pricingSummary} Compare who will handle a missed call, who can book the visit and who checks that it happened.</p>
     <div class="actions">
       <a class="btn primary" href="/compare/build-vs-buy/">Compare monthly costs</a>
-      <a class="text" href="/pricing/">Try a weekly example</a>
+      <a class="text" href="/pricing/">See what shapes your quote</a>
     </div>
   </section>
   <section class="mist">
     <div class="wrap section split casegroup">
       <div>
-        <div class="kicker">Published prices</div>
+        <div class="kicker">Compare quotes</div>
         <h2>Start with the same week.</h2>
-        <p>Say you need help every weekday from 8 a.m. to noon. That’s 20 hours. Ask each provider for the total cost of covering that schedule, including minimum hours and setup fees.</p>
+        <p>Say you need help every weekday morning. Ask each provider to price the calls, the callbacks and the checks against your schedule. Include setup and training.</p>
       </div>
       <div class="pathlist">
-        <a href="/pricing/"><div><h3>MyBCAT</h3><p>{phonePricingSummary} Other tasks need their own quote.</p></div></a>
+        <a href="/pricing/"><div><h3>MyBCAT</h3><p>{pricingSummary}</p></div></a>
         {competitors.filter(item => item.pricingSource).map(({name, pricingSource, pricing}) => (
           <a href={pricingSource}><div><h3>{name}</h3><p>See the provider’s terms for {pricing}.</p></div></a>
         ))}

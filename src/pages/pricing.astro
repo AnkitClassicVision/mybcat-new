@@ -1,35 +1,31 @@
 ---
 import Studio from '@/layouts/Studio.astro';
 import PracticeExamples from '@/components/PracticeExamples.astro';
-import { startingHourlyRate } from '@data/pricing';
+import { problems } from '@data/practice-solutions';
 
-const title = 'Optometry Phone Support and Office Help Pricing | MyBCAT';
-const description = `Phone help starts at $${startingHourlyRate} an hour. Try a weekly cost example and ask for a price for calls, office tasks or AI training.`;
-const hours = 20;
-const hourChoices = [5, 10, 15, 20, 25, 30, 35, 40];
+const title = 'Pricing for Optometry Practice Operations | MyBCAT';
+const description = 'Choose a goal for your practice. See how MyBCAT combines optometry specialists and custom software, what affects the price and how to get a written quote.';
+const first = problems[0];
 
 const options = [
   {
-    id: 'phone', title: 'Phone calls', price: `From $${startingHourlyRate} an hour`,
-    copy: 'We answer calls, book visits and call people back. Tell us when your phones get busy.',
+    id: 'phone', title: 'Calls and scheduling',
+    copy: 'Tell us how many calls you get, when you get them and what your team can answer. We’ll work out when a person needs to step in and which calls AI can handle.',
     links: [
-      ['live', 'Ask about phone staff'],
+      ['live', 'Ask about a scheduling team'],
       ['ai', 'Ask about AI calls'],
       ['hybrid', 'Ask about both'],
     ],
-    note: 'AI calls have a separate price based on how many calls you get and how long they last.',
   },
   {
-    id: 'operations', title: 'Office tasks', price: 'Price depends on the job',
-    copy: 'We can check insurance, track glasses or follow up on bills. We can do the whole job or just part of it.',
-    links: [['operations', 'Hand off a job'], ['shared', 'Split the work']],
-    note: 'Tell us how many items you have each week and when you need them done.',
+    id: 'operations', title: 'Practice operations',
+    copy: 'We can check benefits, track glasses or find missing payments. Your quote depends on how much work comes in and which steps you want to keep in your office.',
+    links: [['operations', 'Have MyBCAT handle it'], ['shared', 'Share the work']],
   },
   {
-    id: 'training', title: 'AI setup and training', price: 'Priced by project',
-    copy: 'We can set up a tool, teach your team to use it, or do both. Tell us how many people need help.',
+    id: 'training', title: 'Custom software and AI training',
+    copy: 'We look at the tools you use, what needs to connect and how many people need training. Ask us to list setup, software and ongoing support separately.',
     links: [['consulting', 'Ask about setup'], ['training', 'Ask about training']],
-    note: 'Ask about any extra fees for software or ongoing help.',
   },
 ];
 ---
@@ -42,115 +38,88 @@ const options = [
     isPartOf: { '@type': 'WebSite', url: 'https://mybcat.com/', name: 'MyBCAT' },
     url: 'https://mybcat.com/pricing/',
   })} />
-  <section class="priceIntro">
+  <section id="scope" class="priceIntro">
     <div class="wrap adPrice">
-      <div>
+      <div class="priceLead">
         <div class="kicker">Pricing</div>
-        <h1>Phone help from <em>${startingHourlyRate} an hour.</em></h1>
-        <p>Our team answers your calls and books visits. You tell us when you need help.</p>
-        <div class="actions">
-          <a href="/contact/?interest=live" class="btn primary" data-price-contact>Get my price</a>
-          <a href="/book/discovery?src=pricing-hero" class="text">Book a Discovery Call</a>
-        </div>
-        <a class="otherPrices text" href="#options">Office tasks and AI pricing ↓</a>
+        <h1>How much <span>will it cost?</span></h1>
+        <p>Each practice gets its own quote. Pick a goal to see which people and tools you’ll need.</p>
+        <label class="taskSelect">
+          <span>I want to</span>
+          <select data-task-choice aria-controls="quoteDetails">
+            {problems.map(({id, goal}) => <option value={id}>{goal}</option>)}
+          </select>
+        </label>
       </div>
 
-      <div class="priceDemo" data-rate={startingHourlyRate}>
-        <div class="demoLabel">Example cost per week</div>
-        <output for="hours" aria-live="polite" aria-atomic="true">
-          <strong id="weekCost">${hours * startingHourlyRate}</strong>
-          <span><span id="weekHours">{hours}</span> hours × ${startingHourlyRate}</span>
-        </output>
-        <div class="hourPicker" hidden>
-          <label for="hours">Pick your hours per week</label>
-          <input type="range" id="hours" min={hourChoices[0]} max={hourChoices.at(-1)} step="5" value={hours} aria-describedby="priceNote" />
-          <div class="ticks" aria-hidden="true">
-            {hourChoices.map(n => <span>{n}</span>)}
+      <div class="quoteDetails" id="quoteDetails">
+        <div class="exampleIntro">
+          <span data-s-name>Phones and scheduling</span>
+          <button type="button" class="text" data-reset hidden>Start over</button>
+        </div>
+        <dl aria-live="polite" aria-atomic="true">
+          <div>
+            <dt data-s-kind>Your specialist</dt>
+            <dd data-s-brief>{first.specialist}</dd>
           </div>
-        </div>
-        <p id="priceNote">This uses our starting price. Your cost may be higher. Ask about minimum hours and setup fees.</p>
+          <div>
+            <dt data-s-tools>The technology</dt>
+            <dd data-s-tech>{first.software}</dd>
+          </div>
+          <div>
+            <dt>What changes the price</dt>
+            <dd data-s-basis>{first.factors}</dd>
+          </div>
+        </dl>
       </div>
-    </div>
-  </section>
-
-  <section class="wrap pickedTask" id="scope" hidden>
-    <div>
-      <div class="kicker">Your example · <span data-s-kind></span></div>
-      <h2 data-s-name></h2>
-      <p data-s-brief></p>
-      <p data-s-basis></p>
-    </div>
-    <div>
-      <a data-s-quote href="/contact/?interest=operations" class="btn primary">Get a price for this task</a>
-      <a data-s-next class="text" href="/how-it-works/">See a sample report</a>
-      <div class="adTools">
-        <a class="text" href="/#work" data-s-change>Change task</a>
-        <button type="button" class="text" data-reset>Start over</button>
+      <div class="actions">
+        <a href="/contact/?interest=operations&amp;workflow=calls" class="btn primary" data-s-quote>Get a written quote</a>
+        <a href="/book/discovery?src=pricing-hero" class="text">Book a Discovery Call</a>
       </div>
     </div>
   </section>
 
   <section id="options" class="wrap choices">
-    <h2>What do you need?</h2>
-    {options.map(({id, title, price, copy, links, note}, i) => (
-      <details id={id}>
-        <summary>
-          <span class="indexNo" aria-hidden="true">0{i+1}</span>
-          <strong>{title}</strong>
-          <span class="basis">{price}</span>
-          <span class="toggle" aria-hidden="true"></span>
-        </summary>
-        <div class="choiceBody">
-          <div>
+    <div>
+      <div class="kicker">Ways to work together</div>
+      <h2>Have a service in mind?</h2>
+      <p>We can run the work, share it with your staff or train your own team.</p>
+    </div>
+    <div>
+      {options.map(({id, title, copy, links}) => (
+        <details id={id}>
+          <summary>{title}</summary>
+          <div class="choiceBody">
             <p>{copy}</p>
-            <p>{note}</p>
-            {id === 'training' && <p><a href="/ai-implementation/">See a setup</a> or <a href="/optometry-staff-training/#practice">try a staff exercise</a>.</p>}
+            <div>
+              {links.map(([interest, label]) => (
+                <a href={'/contact/?interest=' + interest} class="text" id={['shared', 'consulting'].includes(interest) ? interest : undefined}>{label}</a>
+              ))}
+            </div>
           </div>
-          <div>
-            {links.map(([interest, label]) => (
-              <a href={'/contact/?interest=' + interest} class="text" id={['shared', 'consulting'].includes(interest) ? interest : undefined}>{label}</a>
-            ))}
-          </div>
-        </div>
-      </details>
-    ))}
+        </details>
+      ))}
+    </div>
   </section>
 
-  <section id="compare" class="pricePrep">
-    <div class="wrap">
-      <div>
-        <h2>Ready for a quote?</h2>
-        <p>Tell us what you need help with, how often and what tools you use. Estimates are fine. Leave out patient details.</p>
-        <a class="btn primary" target="_blank" rel="noopener" href="/book/discovery?src=pricing-plans">Discuss pricing</a>
-      </div>
-      <div class="priceLinks">
-        <a href="/compare/build-vs-buy/">Compare the cost of hiring</a>
-        <a href="/resources/roi-calculator/">See what missed calls could cost</a>
-        <a href="/contact/?interest=operations">Request a quote</a>
-      </div>
+  <section id="compare" class="wrap pricePrep">
+    <div>
+      <h2>Bring us an example.</h2>
+      <p>Tell us what gets stuck, how often and which tools you use. Estimates are fine. Leave out patient details.</p>
+      <a class="btn primary" target="_blank" rel="noopener" href="/book/discovery?src=pricing-plans">Discuss pricing</a>
+    </div>
+    <div class="priceLinks">
+      <a href="/compare/build-vs-buy/">Compare the cost of hiring</a>
+      <a href="/resources/roi-calculator/">See what missed calls could cost</a>
+      <a data-s-change href="/?issue=calls&amp;mode=operations#work">See how the work gets done</a>
+      <a href="/contact/?interest=operations">Request a quote</a>
     </div>
   </section>
   <PracticeExamples />
 </Studio>
 
 <script>
-  const demo = document.querySelector<HTMLElement>('.priceDemo')!;
-  const range = demo.querySelector<HTMLInputElement>('#hours')!;
-  const rate = Number(demo.dataset.rate);
-  const ticks = demo.querySelectorAll('.ticks span');
-  function showWeek() {
-    const hours = range.valueAsNumber;
-    demo.querySelector('#weekCost')!.textContent = '$' + hours * rate;
-    demo.querySelector('#weekHours')!.textContent = String(hours);
-    range.setAttribute('aria-valuetext', hours + ' hours per week');
-    ticks.forEach(tick => tick.classList.toggle('selected', tick.textContent === String(hours)));
-    range.style.setProperty('--fill', ((hours - Number(range.min)) / (Number(range.max) - Number(range.min))) * 100 + '%');
-  }
-  range.addEventListener('input', showWeek);
-  showWeek();
-  demo.querySelector<HTMLElement>('.hourPicker')!.hidden = false;
-
-  // Keep old links to individual services usable after grouping them.
+  // Older bookmarks point to an individual inquiry link inside a collapsed service.
   function openOption() {
     const target = document.getElementById(location.hash.slice(1));
     const detail = target?.closest<HTMLDetailsElement>('.choices details');
@@ -162,184 +131,3 @@ const options = [
   window.addEventListener('hashchange', openOption);
   openOption();
 </script>
-
-<style>
-  /* Land on the selected task without moving the quote link under a tap. */
-  :global(html:has(.pickedTask:target)) { scroll-behavior: auto; }
-  .priceIntro {
-    background: var(--paper);
-    border-bottom: 1px solid var(--line);
-  }
-  .adPrice {
-    padding-block: clamp(48px, 6vw, 96px);
-    gap: 7%;
-    grid-template-columns: 1.09fr 1fr;
-  }
-  .adPrice h1 {
-    margin: 24px 0 16px;
-    font: 400 clamp(3.1rem, 5.6vw, 5.6rem)/.99 var(--display);
-    letter-spacing: -.045em;
-    word-spacing: .035em;
-  }
-  .adPrice h1 em {
-    display: block;
-    color: var(--sea);
-  }
-  .adPrice > div > p {
-    max-width: 44ch;
-    text-wrap: pretty;
-  }
-  .actions { gap: 12px 24px; margin-top: 26px; }
-  .otherPrices { display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; font-size: .94rem; }
-  .priceDemo {
-    background: var(--ink);
-    color: #fff;
-    padding: clamp(24px, 3.3vw, 54px);
-    border-radius: 5px;
-    font-variant-numeric: tabular-nums;
-  }
-  .demoLabel { font-weight: 650; font-size: 1.07rem; }
-  output {
-    display: flex;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: 6px 18px;
-    font: 600 clamp(1rem, 1.38vw, 1.28rem)/1.3 var(--title);
-    padding: 30px 0 20px;
-    border-bottom: 1px dashed #719994;
-    color: #e1f6ed;
-  }
-  output strong {
-    font: 400 clamp(4.4rem, 6.3vw, 6rem)/.86 var(--display);
-    color: var(--lime);
-    letter-spacing: -.055em;
-  }
-  .hourPicker { margin: 24px auto; }
-  .hourPicker label { display: block; font-size: .975rem; }
-  #hours {
-    --fill: 42.86%;
-    appearance: none;
-    width: 100%;
-    cursor: pointer;
-    /* Extend the native slider over the tick labels so the numbers work by touch. */
-    height: 66px;
-    padding: 0 0 22px;
-    box-sizing: border-box;
-    display: block;
-    margin: 0;
-    accent-color: var(--lime);
-    background: linear-gradient(to right, var(--lime) var(--fill), #60807c var(--fill)) center / 100% 4px no-repeat;
-    background-origin: content-box;
-  }
-  #hours::-webkit-slider-thumb {
-    appearance: none;
-    background: var(--lime);
-    width: 25px;
-    height: 25px;
-    border-radius: 50%;
-    box-shadow: 0 0 0 5px #c3f6a72b;
-  }
-  #hours::-moz-range-thumb {
-    background: var(--lime);
-    width: 25px;
-    height: 25px;
-    border: 0;
-    border-radius: 50%;
-    box-shadow: 0 0 0 5px #c3f6a72b;
-  }
-  #hours:focus-visible { outline-color: var(--lime); }
-  .ticks {
-    display: flex;
-    justify-content: space-between;
-    font-size: .88rem;
-    line-height: 22px;
-    margin-top: -22px;
-    pointer-events: none;
-    color: #d5eae4;
-  }
-  .ticks span { text-align: center; width: 25px; }
-  .ticks .selected { color: var(--lime); font-weight: 800; }
-  #priceNote { font-size: .925rem; line-height: 1.45; color: #d5eae4; }
-  .choices { padding-block: clamp(48px, 5.5vw, 88px); }
-  .choices h2 { margin: 0 0 32px; }
-  .choices details { border-top: 1px solid var(--line); }
-  .choices details:last-child { border-bottom: 1px solid var(--line); }
-  .choices summary {
-    list-style: none;
-    display: grid;
-    grid-template-columns: 52px minmax(0, 1fr) auto 32px;
-    align-items: center;
-    gap: 22px;
-    padding-block: 24px;
-    cursor: pointer;
-  }
-  summary::-webkit-details-marker { display: none; }
-  summary strong {
-    font: 400 clamp(1.9rem, 2.65vw, 2.85rem)/1.08 var(--display);
-    letter-spacing: -.042em;
-    padding-top: .13em;
-  }
-  summary:hover strong, details[open] strong, .indexNo, .basis { color: var(--sea); }
-  .indexNo { font-size: .87rem; font-variant-numeric: tabular-nums; }
-  .basis { font: 680 1rem/1.3 var(--title); }
-  .toggle {
-    background: linear-gradient(currentColor 0 0) center/20px 2px no-repeat,
-                linear-gradient(currentColor 0 0) center/2px 20px no-repeat;
-    height: 28px;
-  }
-  details[open] .toggle { background-size: 20px 2px, 2px 0; }
-  .choiceBody, .pickedTask, .pricePrep .wrap {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(265px, .64fr);
-    gap: 7%;
-  }
-  .choiceBody { padding: 0 54px 24px 74px; }
-  .choiceBody p, .pickedTask p { max-width: 53ch; margin-bottom: 10px; }
-  .choiceBody a.text, .pickedTask a.text { display: flex; align-items: center; min-height: 44px; }
-  .pickedTask { border-bottom: 1px solid var(--line); padding-block: 44px; align-items: center; }
-  .pickedTask h2 { margin-bottom: 12px; }
-  .pickedTask .btn { margin-bottom: 10px; }
-  .pricePrep { background: var(--pale); }
-  .pricePrep .wrap { padding-block: clamp(40px, 5vw, 80px); align-items: center; }
-  .pricePrep h2 { margin-top: 0; }
-  .pricePrep p { max-width: 48ch; }
-  .priceLinks a {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1em;
-    padding-block: 17px;
-    border-bottom: 1px solid #bbd6cd;
-    color: var(--sea);
-    font-weight: 650;
-  }
-  .priceLinks a::after { content: '→' / ''; }
-  .priceLinks a:hover { text-decoration: underline; }
-  @media (max-width: 850px) {
-    .adPrice, .pickedTask, .pricePrep .wrap, .choiceBody { grid-template-columns: minmax(0, 1fr); gap: 26px; }
-    .adPrice { padding-block: 28px 34px; gap: 14px; }
-    .adPrice h1 { font-size: clamp(2.5rem, 12vw, 4.25rem); margin: 16px 0 10px; }
-    .adPrice .actions { display: flex; align-items: center; gap: 5px 17px; margin-top: 16px; }
-    .adPrice .actions a { font-size: .93rem; width: auto; padding-inline: 0; }
-    .adPrice .actions .primary { padding-inline: 18px; }
-    .adPrice .actions .text { padding-block: 12px; }
-    .otherPrices { margin-top: 0; }
-    .priceDemo { padding: 24px; }
-    output { padding-block: 20px 14px; }
-    output strong { font-size: 3.65rem; }
-    .hourPicker { margin: 14px auto; }
-    .choices summary { grid-template-columns: 31px 1fr 28px; gap: 4px 8px; padding-block: 18px; }
-    .indexNo, .toggle { grid-row: 1/3; }
-    .toggle { grid-column: 3; }
-    .basis { grid-column: 2; font-size: .9rem; }
-    .choiceBody { padding: 0 0 20px 39px; gap: 4px; }
-  }
-  @media (max-width: 370px) {
-    .priceDemo { padding: 18px; }
-    output { gap: 6px 10px; }
-    output strong { font-size: 3.05rem; }
-    .adPrice .actions a { font-size: .84rem; }
-    .adPrice .actions .primary { padding-inline: 12px; }
-    .choiceBody { padding-left: 0; }
-  }
-</style>

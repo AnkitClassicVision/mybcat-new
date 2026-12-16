@@ -25,10 +25,17 @@ function walk(sub = '') {
     assert.ok(!html.includes('/site-plan/') && !html.includes('failTest'), 'Private review on ' + path);
     if (path === '/') {
       // Astro fingerprints the two responsive photos. Check rendered images, not social metadata.
-      const images = Array.from(html.matchAll(/<img\b[^>]*?\ssrc="([^"]+)"/g), match => match[1]);
-      for (const asset of ['after-the-last-exam', 'leaving-on-time', 'trial-lens']) {
-        const src = images.find(url => url.includes('/' + asset + '.') && url.endsWith('.webp'));
-        assert.ok(src && existsSync(join(output, src)), 'Missing home image ' + asset);
+      const images = html.match(/<img\b[^>]*>/g) || [];
+      for (const asset of ['after-the-last-exam', 'leaving-on-time']) {
+        const tag = images.find(item => item.includes('/' + asset + '.'));
+        assert.ok(tag, 'Missing home image ' + asset);
+        const src = tag.match(/\ssrc="([^"]+)"/)?.[1];
+        assert.ok(src?.endsWith('.webp') && existsSync(join(output, src)), 'Missing source ' + asset);
+        const variants = tag.match(/\ssrcset="([^"]+)"/)?.[1].split(',') || [];
+        assert.ok(variants.length >= 3 && tag.includes(' sizes='), 'Responsive sizes for ' + asset);
+        for (const variant of variants) {
+          assert.ok(existsSync(join(output, variant.trim().split(' ')[0])), 'Missing variant ' + asset);
+        }
       }
     }
     if (html.includes('id="transcript"') && html.includes('class="ob-text"')) transcripts++;

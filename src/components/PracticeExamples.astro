@@ -1,4 +1,5 @@
 ---
+import { problems } from '@data/practice-solutions';
 import examples from '@data/practice-examples.json';
 ---
-<script is:inline type="application/json" id="scopeData" set:html={JSON.stringify(examples).replaceAll('<', '\\u003c')} />
+<script is:inline type="application/json" id="scopeData" set:html={JSON.stringify({ examples, problems }).replaceAll('<', '\\u003c')} />

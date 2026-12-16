@@ -1,4 +1,4 @@
-import { phonePricingSummary, phonePricingNote } from './pricing';
+import { pricingSummary, pricingNote } from './pricing';
 
 /**
  * FAQ data for FAQ sections and page
@@ -86,7 +86,7 @@ export const faqs: FAQ[] = [
   // Pricing
   {
     question: 'How does pricing work?',
-    answer: phonePricingSummary + ' ' + phonePricingNote,
+    answer: pricingSummary + ' ' + pricingNote,
     category: 'pricing'
   },
   {

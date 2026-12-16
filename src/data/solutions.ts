@@ -668,7 +668,7 @@ My Business Care Team's front desk outsourcing goes beyond typical call center s
     extendedContent: {
       faqs: [
         { question: 'Can you use our current software?', answer: 'Send the product name and version. We need to check your plan, vendor rules and access options before promising a connection.' },
-        { question: 'What will setup cost?', answer: 'Ask for a written quote that lists setup work, extra user accounts, vendor fees and ongoing support. Phone coverage has its own hourly rate.' },
+        { question: 'What will setup cost?', answer: 'Ask for a written quote that lists setup work, extra user accounts, vendor fees and ongoing support.' },
         { question: 'How soon can we start?', answer: 'The start date depends on vendor approval, test access and whether the trial booking works. Confirm those steps before picking a date.' },
       ],
     },
@@ -703,7 +703,7 @@ My Business Care Team's front desk outsourcing goes beyond typical call center s
     extendedContent: {
       faqs: [
         { question: 'Is this an AI scribe?', answer: 'This service uses a person to draft the note. If you are comparing software, ask how each option handles corrections, access and review.' },
-        { question: 'How much does a virtual scribe cost?', answer: 'Scribing needs its own quote. Tell us how many clinicians need help, which hours to cover and which chart system you use. The phone rate applies to calls only.' },
+        { question: 'How much does a virtual scribe cost?', answer: 'Scribing needs its own quote. Tell us how many clinicians need help, which hours to cover and which chart system you use.' },
         { question: 'What should we check before a live visit?', answer: 'Review the agreement, sign-in permissions, patient notice and consent process with your practice lead. Agree on a way to handle visits without a scribe.' },
       ],
     },

@@ -1,57 +1,97 @@
 import { test, expect } from '@playwright/test';
 
-test('the weekly example follows the hours by pointer and keyboard', async ({ page, hasTouch }) => {
+const issues = ['calls', 'coverage', 'recall', 'benefits', 'optical', 'billing', 'inventory', 'manager'];
+const modes = ['operations', 'shared', 'training'];
+
+test('each goal explains the specialists, tools and price before requesting a quote', async ({ page }) => {
   await page.goto('/pricing/');
-  const slider = page.getByRole('slider', { name: 'Pick your hours per week' });
-  const cost = page.locator('#weekCost');
-  await expect(cost).toHaveText('$200');
-  await expect(page.locator('#scope')).toBeHidden();
-  await expect(page.locator('#priceNote')).toBeVisible();
-  await slider.scrollIntoViewIfNeeded();
-  for (const hours of [5, 10, 15, 20, 25, 30, 35, 40]) {
-    // Touch the printed number, not just the thumb. Labels sit under the native control.
-    const tick = page.locator('.ticks').getByText(String(hours), { exact: true });
-    const rect = await tick.boundingBox();
-    if (!rect) throw Error('Missing tick ' + hours);
-    const x = rect.x + rect.width / 2;
-    const y = rect.y + rect.height / 2;
-    if (hasTouch) await page.touchscreen.tap(x, y);
-    else await page.mouse.click(x, y);
-    await expect(slider).toHaveValue(String(hours));
-    await expect(slider).toHaveAttribute('aria-valuetext', hours + ' hours per week');
-    await expect(cost).toHaveText('$' + hours * 10);
-    await expect(page.locator('#weekHours')).toHaveText(String(hours));
+  const goal = page.getByRole('combobox', { name: 'I want to' });
+  await expect(goal).toHaveValue('calls');
+  await expect(goal.locator('option')).toHaveCount(8);
+  await expect(page.locator('main')).not.toContainText('$10');
+  await expect(page.locator('h1')).toHaveText('How much will it cost?');
+  await expect(page.locator('[data-s-quote]')).toBeInViewport({ ratio: 1 });
+  const factors = new Set();
+  for (const id of issues) {
+    await goal.selectOption(id);
+    await expect(page.locator('[data-s-quote]')).toHaveAttribute('href', '/contact/?interest=operations&workflow=' + id);
+    await expect(page.locator('[data-s-kind]')).toHaveText('Your specialist');
+    const details = await page.locator('#quoteDetails dd').allTextContents();
+    expect(details).toHaveLength(3);
+    expect(details.every(text => text.length > 25)).toBe(true);
+    factors.add(details[2]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
-  await slider.press('Home');
-  await expect(cost).toHaveText('$50');
-  await slider.press('ArrowRight');
-  await expect(cost).toHaveText('$100');
-  await slider.press('End');
-  await expect(cost).toHaveText('$400');
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  expect(factors.size).toBe(8);
+  await page.getByRole('button', { name: 'Start over' }).press('Enter');
+  await expect(goal).toBeFocused();
+  await expect(goal).toHaveValue('calls');
+  await expect(page).toHaveURL('/pricing/');
 });
 
-test('a task quote keeps its service and the hourly quote stays on phones', async ({ page }) => {
+test('the example, quote and contact form agree for every practice problem and way of working', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  // Exercise actual controls in each viewport, including touch-size native task selection.
+  for (const mode of modes) {
+    await page.goto('/?issue=calls&mode=' + mode + '#work');
+    const way = page.locator('[data-mode="' + mode + '"]');
+    await expect(way).toHaveAttribute('aria-pressed', 'true');
+    for (const id of issues) {
+      const button = page.locator('[data-example="' + id + '"]');
+      if (await button.isVisible()) await button.click();
+      else await page.locator('[data-task-choice]').selectOption(id);
+      await expect(page.locator('#sample-report')).toHaveAttribute('data-task', id);
+      await expect(page.locator('[data-scope-link]')).toHaveAttribute('href', '/pricing/?issue=' + id + '&mode=' + mode + '#scope');
+      const counts = (await page.locator('.adTotals dd').allTextContents()).map(Number);
+      expect(counts[1] + counts[2]).toBe(counts[0]);
+      const bar = await page.locator('.progressLine span').evaluate(el => parseFloat((el as HTMLElement).style.width));
+      expect(bar).toBeCloseTo(100 * counts[1] / counts[0], 2);
+    }
+    await page.locator('[data-scope-link]').click();
+    const picker = page.locator('[data-task-choice]');
+    await expect(picker).toHaveValue('manager');
+    const kind = mode === 'training' ? 'Your training' : mode === 'shared' ? 'How we share the work' : 'Your specialist';
+    await expect(page.locator('[data-s-kind]')).toHaveText(kind);
+    for (const id of issues) {
+      await picker.selectOption(id);
+      await expect(page.locator('[data-s-quote]')).toHaveAttribute('href', '/contact/?interest=' + mode + '&workflow=' + id);
+      await expect(page.locator('[data-s-change]')).toHaveAttribute('href', '/?issue=' + id + '&mode=' + mode + '#work');
+      await page.locator('[data-s-quote]').click();
+      await expect(page.locator('#cf-interest')).toHaveValue(mode);
+      await expect(page.locator('#workflow')).toHaveValue(id);
+      await expect(page.locator('#workflowField')).toBeVisible();
+      await page.goBack();
+      await expect(picker).toHaveValue(id);
+    }
+  }
+});
+
+test('a manual change of ownership follows the visitor, then resets cleanly', async ({ page }) => {
   await page.goto('/');
-  await page.locator('[data-example="calls"]').click();
-  const shared = page.locator('#job-calls [data-mode="shared"]');
+  const shared = page.locator('[data-mode="shared"]');
   await shared.click();
   await expect(shared).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-r-owner]')).toContainText('Your team answers first');
   await expect(page.locator('[data-scope-link]')).toHaveAttribute('href', '/pricing/?issue=calls&mode=shared#scope');
   await page.locator('[data-scope-link]').click();
-  await expect(page.locator('#scope')).toBeVisible();
   await expect(page.locator('[data-s-name]')).toHaveText('Phones and scheduling');
-  await expect(page.locator('[data-price-contact]')).toHaveAttribute('href', '/contact/?interest=live');
   await expect(page.locator('[data-s-quote]')).toHaveAttribute('href', '/contact/?interest=shared&workflow=calls');
-  await expect(page.locator('[data-s-quote]')).toBeInViewport();
-  await page.locator('[data-s-quote]').click();
-  await expect(page.locator('#cf-interest')).toHaveValue('shared');
-  await expect(page.locator('#workflow')).toHaveValue('calls');
-  await page.goto('/pricing/');
   await page.locator('[data-reset]').click();
-  await expect(page.locator('#scope')).toBeHidden();
-  await page.locator('[data-price-contact]').click();
-  await expect(page.locator('#cf-interest')).toHaveValue('live');
+  await expect(page.locator('[data-s-quote]')).toHaveAttribute('href', '/contact/?interest=operations&workflow=calls');
+  await expect(page.locator('[data-reset]')).toBeHidden();
+  expect(await page.evaluate(() => sessionStorage.getItem('mybcat.task.v1'))).toBeNull();
+});
+
+test('a privacy preference prevents remembering a workflow and an invalid link falls back safely', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'globalPrivacyControl', { value: true }));
+  await page.goto('/pricing/?issue=optical&mode=training#scope');
+  await expect(page.locator('[data-s-quote]')).toHaveAttribute('href', '/contact/?interest=training&workflow=optical');
+  await page.locator('[data-task-choice]').selectOption('recall');
+  expect(await page.evaluate(() => sessionStorage.getItem('mybcat.task.v1'))).toBeNull();
+  await page.goto('/pricing/?issue=constructor&mode=toString');
+  await expect(page.locator('[data-s-quote]')).toHaveAttribute('href', '/contact/?interest=operations&workflow=calls');
+  await expect(page.locator('[data-reset]')).toBeHidden();
 });
 
 test('existing bookmarks reveal the right price details and keep written quote links', async ({ page }) => {
@@ -65,64 +105,63 @@ test('existing bookmarks reveal the right price details and keep written quote l
   }
 });
 
-test('a phone loads a small lens and leaves the partner logos at low priority', async ({ browser, baseURL }) => {
+test('a phone loads a responsive clinic photo and leaves the partner logos at low priority', async ({ browser, baseURL }) => {
   const page = await browser.newPage({ baseURL, viewport: { width: 375, height: 667 }, deviceScaleFactor: 2 });
   try {
     await page.goto('/');
-    const rim = page.locator('.practiceLens .rim');
-    await expect(rim).toHaveAttribute('loading', 'eager');
-    await expect(rim).toHaveAttribute('fetchpriority', 'high');
-    const size = await rim.evaluate(async (image: HTMLImageElement) => {
+    const photo = page.locator('.hero > img');
+    await expect(photo).toHaveAttribute('loading', 'eager');
+    await expect(photo).toHaveAttribute('fetchpriority', 'high');
+    const size = await photo.evaluate(async (image: HTMLImageElement) => {
       await image.decode();
       const source = new Image();
       source.src = image.currentSrc;
       await source.decode();
       return source.naturalWidth;
     });
-    expect(size).toBeGreaterThanOrEqual(540);
-    expect(size).toBeLessThanOrEqual(640);
+    expect(size).toBeGreaterThanOrEqual(640);
+    expect(size).toBeLessThanOrEqual(800);
     await expect(page.locator('.partners img[loading=lazy][fetchpriority=low]')).toHaveCount(6);
   } finally {
     await page.close();
   }
 });
 
-test('the lens changes scenes without animation when reduced motion is on', async ({ page }) => {
+test('reduced motion keeps examples and the captioned interview usable', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  const scenes = page.locator('.practiceLens');
-  await expect(scenes.getByRole('radio', { name: 'Heading home' })).toBeChecked();
-  await expect(scenes.locator('.instrument')).toHaveCSS('animation-name', 'none');
-  await scenes.getByRole('radio', { name: 'Staying late' }).check();
-  await expect(scenes.locator('.late')).toHaveCSS('opacity', '1');
-  await scenes.getByRole('radio', { name: 'Staying late' }).press('ArrowRight');
-  await expect(scenes.locator('.late')).toHaveCSS('opacity', '0');
-  await page.locator('.hero .trust a').click();
+  await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'auto');
+  await expect(page.locator('.hero > img')).toHaveCSS('animation-name', 'none');
+  await page.locator('[data-mode="training"]').press('Enter');
+  await expect(page.locator('[data-r-owner]')).toContainText('Our trainer');
+  await expect(page.locator('[data-another]')).toHaveAttribute('href', '/optometry-staff-training/?role=calls#practice');
+  expect(await page.locator('#sample-report').evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
+  await page.locator('#interview video').scrollIntoViewIfNeeded();
   await expect(page.locator('#interview video')).toBeInViewport();
   await expect(page.locator('#interview track[kind=captions]')).toHaveCount(1);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-test('the starting rate and written quote remain available without JavaScript', async ({ browser, baseURL }) => {
+test('the example, inquiry links and service details work without JavaScript', async ({ browser, baseURL }) => {
   const page = await browser.newPage({ baseURL, javaScriptEnabled: false });
   try {
-    await page.goto('/pricing/');
-    await expect(page.locator('h1')).toContainText('$10 an hour');
-    await expect(page.locator('#weekCost')).toHaveText('$200');
-    await expect(page.locator('.hourPicker')).toBeHidden();
+    await page.goto('/');
+    await expect(page.locator('#sample-report')).toContainText('Practice Intelligence');
+    await page.locator('[data-scope-link]').click();
+    await expect(page.locator('#quoteDetails')).toContainText('scheduling specialist');
+    await expect(page.locator('[data-s-basis]')).toContainText('how many offices');
     await page.locator('#operations summary').click();
     await expect(page.locator('#shared')).toBeVisible();
-    await expect(page.locator('[data-price-contact]')).toHaveAttribute('href', '/contact/?interest=live');
+    await expect(page.locator('[data-s-quote]')).toHaveAttribute('href', '/contact/?interest=operations&workflow=calls');
   } finally {
     await page.close();
   }
 });
 
-test('a visitor can compare rates, expand the details and try a weekly cost', async ({ page }) => {
+test('a visitor can compare services, expand the details and get a scoped quote', async ({ page }) => {
   await page.goto('/compare/');
   await page.getByRole('link', { name: 'MyBCAT and Hello Rache' }).click();
   const prices = page.locator('.rates');
-  await expect(prices).toContainText('Phone coverage starts at $10 an hour.');
+  await expect(prices).toContainText('Your quote depends on the work, the tools and the team your practice needs.');
   await expect(prices.getByRole('link', { name: 'Check the provider’s price' })).toHaveAttribute(
     'href', 'https://hellorache.com/pricing/',
   );
@@ -130,6 +169,6 @@ test('a visitor can compare rates, expand the details and try a weekly cost', as
   await group.locator('summary').press('Enter');
   await expect(group.getByRole('table')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await prices.getByRole('link', { name: 'Try a weekly example' }).click();
-  await expect(page.locator('#weekCost')).toHaveText('$200');
+  await prices.getByRole('link', { name: 'See what shapes your quote' }).click();
+  await expect(page.locator('[data-s-quote]')).toBeVisible();
 });

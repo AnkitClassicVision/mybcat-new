@@ -13,7 +13,7 @@ import Quote from '@/components/sections/Quote.astro';
 import CTA from '@/components/sections/CTA.astro';
 import { serializeSchema } from '@utils/schema';
 import { company } from '@data/company';
-import { startingHourlyRate } from '@data/pricing';
+import { pricingSummary } from '@data/pricing';
 import { testimonials } from '@data/testimonials';
 import { discoveryBookingHref } from '@data/navigation';
 import { BOOKING_LABEL } from '@utils/booking.mjs';
@@ -59,7 +59,7 @@ const faqs = [
   },
   {
     question: 'How much does MyBCAT cost compared with an in-office receptionist?',
-    answer: `Phone coverage starts at $${startingHourlyRate} an hour. Ask for a quote for the hours and tasks you need. Compare it with the cost of wages, benefits, training and backup for the same hours.`
+    answer: pricingSummary + ' Compare the quote with the cost of wages, benefits, training and backup for the same work.'
   },
   {
     question: 'Is MyBCAT a virtual assistant staffing agency?',
@@ -115,7 +115,7 @@ const serviceSchema = {
     <section class="finance-section" aria-labelledby="bottom-line-title">
       <p class="section-label">Bottom line</p>
       <h2 id="bottom-line-title">What does it cost to cover your front desk?</h2>
-      <p><a href="/pricing/">Phone coverage starts at ${startingHourlyRate} an hour</a>. Your quote depends on how many calls you get, when you need help and which tasks we handle.</p>
+      <p>{pricingSummary} For calls, we look at when your phones get busy, what each caller needs and who follows up. <a href="/pricing/">See what shapes your quote</a>.</p>
       <p>Compare the same hours and tasks. Add up wages, benefits, training and backup at your office. Then <a href="/compare/build-vs-buy/">compare that cost with your quote</a> and the work your team will keep.</p>
       <Quote quote={profitQuote.quote} author={profitQuote.author} title={[profitQuote.title, profitQuote.company].filter(Boolean).join(', ')} />
     </section>
@@ -189,7 +189,7 @@ const serviceSchema = {
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.1em;
-    color: var(--copper-500);
+    color: var(--oceanic-teal);
     margin-bottom: 8px;
   }
 
@@ -225,7 +225,7 @@ const serviceSchema = {
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.1em;
-    color: var(--copper-500);
+    color: var(--oceanic-teal);
     margin-bottom: 8px;
   }
 

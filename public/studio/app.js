@@ -221,7 +221,8 @@
     showSituation();
     window.addEventListener('pageshow', showSituation);
   }
-  const cases = all('[data-example]');
+  // The consulting page has static panels. The practice picker has one shared report.
+  const cases = all('[data-example]:not([aria-controls="sample-report"])');
   function example(key) {
     cases.forEach((item) => {
       const active = key === item.dataset.example;
@@ -415,28 +416,6 @@
     render();
   }
 
-  if ($('.modelSwitch')) {
-    const validModes = ['operations', 'shared', 'training'];
-    function applyMode(mode) {
-      const selected = validModes.includes(mode) ? mode : 'operations';
-      all('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === selected)));
-      all('[data-detail]').forEach((item) => (item.hidden = item.dataset.detail !== selected));
-    }
-    window.selectPracticeTask = (key, mode) => {
-      example(key);
-      applyMode(mode);
-    };
-    applyMode(new URL(location.href).searchParams.get('mode'));
-    all('[data-mode]').forEach((b) =>
-      b.addEventListener('click', () => {
-        applyMode(b.dataset.mode);
-        const url = new URL(location.href);
-        url.searchParams.set('mode', b.dataset.mode);
-        url.hash = 'work';
-        history.replaceState(history.state, '', url);
-      }),
-    );
-  }
   function revealDetail() {
     const item = document.getElementById(location.hash.slice(1));
     if (item && item.matches('.opList details')) item.open = true;

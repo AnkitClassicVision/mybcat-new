@@ -1,4 +1,6 @@
 ---
+import clinic from '../../public/media/stories/clinic/morning-huddle.webp';
+import ClinicScene from '@/components/ClinicScene.astro';
 import Studio from '@/layouts/Studio.astro';
 ---
 
@@ -20,45 +22,25 @@ import Studio from '@/layouts/Studio.astro';
       }
     </script>
   </Fragment>
-  <section class="entry wrap">
+  <ClinicScene photo={clinic} alt="Three members of an optometry team talk through the day’s appointments.">
     <div class="kicker">How MyBCAT works</div>
-    <h1>Keep the decisions you care about. Hand off the rest.</h1>
+    <h1>Where does the <span>work get stuck?</span></h1>
     <p>
-      Choose one job that keeps coming back to you. We agree on a finish line, who owns the next step and what
-      your manager needs to see.
+      Pick a problem you see every week. We follow it from the first call to the last step, find what went
+      wrong and build a fix with your staff.
     </p>
     <div class="actions">
-      <a class="btn secondary" href="/book/discovery?src=how-it-works">
-        Book a Discovery Call
-      </a>
-      <a href="/#work" class="btn primary">
-        Choose a task
-      </a>
-      <a href="/pricing/" class="btn secondary">
-        Compare quote options
-      </a>
+      <a class="btn primary" href="/book/discovery?src=how-it-works">Book a Discovery Call</a>
+      <a class="downLink" href="#options">See an example</a>
     </div>
-  </section>
+  </ClinicScene>
   <section class="mist ownership" id="options">
     <div class="wrap section">
       <div class="kicker">Who does the work</div>
-      <h2>Three ways to handle tomorrow’s benefit checks.</h2>
+      <h2>Who checks benefits before tomorrow’s exams?</h2>
+      <p>Try a <a href="/#work">different problem</a> or <a href="/pricing/?issue=benefits&amp;mode=operations#scope">see what shapes your quote</a>.</p>
       <div class="ways">
         <div>
-          <svg
-            class="ico i-headset"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M3 15v-3a9 9 0 0 1 18 0v3m-1 3q0 4-7 3" />
-            <rect x="3" y="12" width="4" height="7" rx="2" />
-            <rect x="17" y="12" width="4" height="7" rx="2" />
-          </svg>
           <h3>MyBCAT runs the work</h3>
           <p>
             We check upcoming appointments for missing plan details and follow up with payers on
@@ -69,19 +51,6 @@ import Studio from '@/layouts/Studio.astro';
           </a>
         </div>
         <div>
-          <svg
-            class="ico i-people"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <circle cx="9" cy="8" r="4" />
-            <path d="M2 21v-2a7 5 0 0 1 14 0v2M16 5a3 3 0 0 1 0 6m2 4a6 5 0 0 1 4 5v1" />
-          </svg>
           <h3>We work alongside your team</h3>
           <p>
             Your staff run the first check. We follow up on missing benefits with payers and bring conflicting
@@ -92,27 +61,13 @@ import Studio from '@/layouts/Studio.astro';
           </a>
         </div>
         <div>
-          <svg
-            class="ico i-sheet"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <rect x="4" y="4" width="16" height="18" rx="3" />
-            <rect x="8" y="2" width="8" height="5" rx="1.5" fill="white" />
-            <path d="M8 12h8m-8 4h5" />
-          </svg>
-          <h3>We equip your staff</h3>
+          <h3>We train your staff</h3>
           <p>
             Your staff verify AI benefit summaries against the payer record and flag missing allowances before
             check-in.
           </p>
           <a class="text" href="/contact/?interest=training&amp;workflow=benefits">
-            Equip my team
+            Train my team
           </a>
         </div>
       </div>

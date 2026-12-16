@@ -1,7 +1,6 @@
 /* Scoped examples and handoff, using the same type, surfaces and spacing as the service pages. */
 .adReport {
-  background: #eaf6f4;
-  border-block: 1px solid #d2e8e4;
+  background: linear-gradient(180deg, white, var(--pale) 50%, white);
 }
 .adGrid,
 .adPrice {
@@ -32,9 +31,6 @@
   margin: 12px 0 0;
 }
 .adHead,
-.adCurrent,
-.adTools,
-.adNext,
 .adOptions {
   display: flex;
   align-items: center;
@@ -53,16 +49,6 @@
   color: #526972;
   font-size: 0.82rem;
 }
-.adSheet,
-.adScope {
-  background: white;
-  border: 1px solid #cddfdf;
-  border-radius: 22px;
-  padding: clamp(22px, 2.6vw, 42px);
-}
-.adSheet {
-  box-shadow: 0 16px 42px #103d3b0b;
-}
 .adTotals {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -71,22 +57,16 @@
   padding-block: 23px;
   border-block: 1px solid var(--line);
 }
-.adTotals > div + div {
-  border-left: 1px solid var(--line);
-  padding-left: clamp(10px, 1.6vw, 25px);
-}
 .adTotals dd {
-  font: 780 clamp(2rem, 3.5vw, 3.2rem)/1.15 var(--title);
+  font: 700 clamp(2rem, 3.5vw, 3.2rem)/1.15 var(--title);
   letter-spacing: -0.06em;
   color: var(--ink);
   margin: 0 0 6px;
 }
 .adTotals > div:last-child dd {
-  color: #a64a21;
+  color: var(--sea);
 }
-.adTotals dt,
-.adTools,
-.adCurrent {
+.adTotals dt {
   font: 600 0.91rem/1.45 var(--title);
   color: var(--copy);
 }
@@ -100,33 +80,6 @@
   font-size: 1rem;
   margin-top: 8px;
 }
-.adNext {
-  margin-top: 24px;
-}
-.adPrice {
-  grid-template-columns: 1.03fr 1fr;
-  gap: 5%;
-}
-.adPrice h1 {
-  font-size: clamp(2.5rem, 4.3vw, 4.1rem);
-}
-.adScope {
-  background: #f0f9f7;
-}
-.adScope h2 {
-  font-size: clamp(1.6rem, 2.4vw, 2.45rem);
-  margin: 14px 0 0;
-}
-.adScope p {
-  font-size: 1rem;
-}
-.adScope .adTools {
-  padding-top: 17px;
-  border-top: 1px solid #cfdedb;
-  margin-top: 24px;
-}
-.adTools button,
-.adCurrent button,
 .adAgenda button {
   padding: 0;
   background: none;
@@ -134,16 +87,6 @@
   font: inherit;
   cursor: pointer;
   color: var(--sea);
-}
-.adCurrent {
-  margin: 22px 0 -8px;
-}
-.adCurrent span {
-  font-weight: 600;
-  color: var(--sea);
-}
-.adCurrent:not([hidden]) + .usegrid {
-  margin-top: 29px;
 }
 .adAgenda {
   padding: 22px;
@@ -244,28 +187,12 @@
   display: block;
   width: fit-content;
 }
-.adReport[data-view='training'] .adSheet {
-  grid-area: 1/1;
-}
-.adReport[data-view='training'] .adGrid {
-  grid-template-columns: 1.03fr 1fr;
-}
-.adReport[data-view='training'] {
-  background: #f4f6fa;
-}
-.adReport[data-view='shared'] .adSheet {
-  border-top: 5px solid var(--teal);
-}
 @media (max-width: 900px) {
   .adGrid,
   .adPrice,
-  .adReport[data-view='training'] .adGrid,
   .adSteps {
     grid-template-columns: minmax(0, 1fr);
     gap: 30px;
-  }
-  .adReport[data-view='training'] .adSheet {
-    grid-area: auto;
   }
   .adGrid p,
   .adPrice p,
@@ -281,17 +208,9 @@
   }
 }
 @media (max-width: 520px) {
-  .adHead,
-  .adNext,
-  .adCurrent {
+  .adHead {
     align-items: flex-start;
     flex-direction: column;
-  }
-  .adNext {
-    gap: 18px;
-  }
-  .adNext .btn {
-    width: 100%;
   }
   .adTotals {
     gap: 5px;
@@ -302,57 +221,11 @@
     font-size: 0.78rem;
     overflow-wrap: anywhere;
   }
-  .adTotals > div + div {
-    padding-left: 8px;
-  }
-  .adSheet,
-  .adScope {
-    padding: 20px 17px;
-    border-radius: 16px;
-  }
   .adOptions button {
     flex: 1 1 130px;
     text-align: center;
   }
-  .adAgenda button,
-  .adCurrent button,
-  .adTools button {
+  .adAgenda button {
     min-height: 38px;
-  }
-}
-
-.adJump {
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  color: var(--sea);
-  display: inline-block;
-}
-.adPrice[data-task='coverage'] [data-s-next],
-.adPrice[data-task='calls'] [data-s-next] {
-  font-weight: 650;
-}
-.adCurrent[hidden] {
-  display: flex !important;
-  visibility: hidden;
-}
-.adCurrent[hidden] + .usegrid {
-  margin-top: 29px;
-}
-@media (max-width: 520px) {
-  .adCurrent,
-  .adCurrent[hidden] {
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: nowrap;
-    gap: 6px;
-    min-height: 42px;
-  }
-  .adCurrent button {
-    flex-shrink: 0;
-  }
-  .adCurrent span {
-    font-size: 0.83rem;
   }
 }

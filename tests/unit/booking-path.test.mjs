@@ -132,8 +132,12 @@ test('built pages: one first-screen booking CTA with the shared label, and no by
   const home = fs.readFileSync(path.join(built, 'index.html'), 'utf8');
   const heroGroup = home.slice(home.indexOf('class="actions"'), home.indexOf('</div>', home.indexOf('class="actions"')));
   const order = links(heroGroup).map((l) => l.text);
-  assert.deepEqual(order, [BOOKING_LABEL, 'Find what to hand off', 'How it works'], 'home hero links, booking first');
-  assert.ok(home.indexOf('class="actions"') < home.indexOf('class="trust"'), 'home trust link sits below the buttons');
+  assert.deepEqual(order, [BOOKING_LABEL, 'See how it works'], 'home hero links, booking first');
+  assert.equal(links(heroGroup)[1].href, '#work');
+  const work = home.indexOf('id="work"');
+  const proof = home.indexOf('id="interview"');
+  assert.ok(work > home.indexOf('class="actions"') && proof > work, 'the practice example and interview follow the hero');
+  assert.ok(links(home.slice(proof)).some(link => link.href === '/case-studies/dittman-eye-care/'));
   const transitions = fs.readFileSync(path.join(built, 'optometry-practice-transitions/index.html'), 'utf8');
   assert.match(transitions, /href="#transition-form-title"[^>]*>Start the confidential inquiry</);
 });

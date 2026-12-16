@@ -9,32 +9,51 @@ const afterBuild = { skip: existsSync(new URL('index.html', built)) ? false : 'r
 
 test('the eight practice examples balance and match both pages', afterBuild, () => {
   const examples = route => JSON.parse(page(route).match(/id="scopeData"[^>]*>(.*?)<\/script>/s)[1]);
-  const home = examples('');
-  assert.deepEqual(examples('pricing/'), home);
+  const { examples: home, problems } = examples('');
+  assert.deepEqual(examples('pricing/'), { examples: home, problems });
+  assert.deepEqual(problems.map(item => item.id).sort(), Object.keys(home).sort());
+  assert.equal(new Set(problems.map(item => item.goal)).size, 8);
+  for (const { id, label, goal, specialist, software, factors, href } of problems) {
+    assert.ok(page().includes('data-example="' + id + '"'), id);
+    assert.ok(page().includes(label), label);
+    assert.ok(page('pricing/').includes('<option value="' + id + '">' + goal + '</option>'), goal);
+    const workflow = page('contact/').split('id="workflow"')[1].split('</select>')[0];
+    assert.ok(workflow.includes('<option value="' + id + '"'), id);
+    assert.ok(existsSync(new URL(href.slice(1) + 'index.html', built)), href);
+    assert.ok([specialist, software, factors].every(line => line.length > 25), id);
+  }
   assert.equal(Object.keys(home).length, 8);
   for (const [task, fields] of Object.entries(home)) {
     const [name, , total, , done, , open] = fields;
     assert.equal(done + open, total, name);
-    assert.ok(page().includes('data-example="' + task + '"'), name);
+    assert.ok(page().includes('value="' + task + '"'), name);
     assert.equal(fields.length, 14, name);
   }
 });
 
-test('the public rate applies to phone help and the default example multiplies hours by that rate', afterBuild, () => {
+test('pricing leads with practice goals, expert help and a quote without publishing generic hourly estimates', afterBuild, () => {
   const pricing = page('pricing/');
-  const price = Number(pricing.match(/data-rate="(\d+)"/)[1]);
-  const hours = Number(pricing.match(/id="weekHours"[^>]*>(\d+)/)[1]);
-  const cost = Number(pricing.match(/id="weekCost"[^>]*>\$(\d+)/)[1]);
-  assert.equal(price, 10);
-  assert.equal(hours, 20);
-  assert.equal(cost, price * hours);
-  assert.match(pricing, /Phone help from\s*<em[^>]*>\$10 an hour/);
-  assert.match(pricing, /minimum hours and setup fees/i);
-  assert.match(page('optometry-practice-finances/'), /Phone coverage starts at \$10 an hour/);
-  for (const id of ['operations', 'training']) {
-    const row = pricing.split('<details id="' + id + '"')[1].split('</details>')[0];
-    assert.doesNotMatch(row, /\$\d/);
+  assert.match(pricing, /How much <span>will it cost\?<\/span>/);
+  assert.match(pricing, /Each practice gets its own quote/);
+  assert.match(pricing, /Practice Intelligence dashboard/);
+  assert.match(pricing, /What changes the price/);
+  assert.doesNotMatch(pricing, /weekCost|data-rate=|type="range"|\$\d+|hourly rate/i);
+  for (const interest of ['live', 'ai', 'hybrid', 'operations', 'shared', 'consulting', 'training']) {
+    assert.ok(pricing.includes('href="/contact/?interest=' + interest + '"'), interest);
   }
+});
+
+test('the clinic scenes share the MyBCAT web typography, colors and accessible image priorities', afterBuild, () => {
+  const html = page();
+  assert.match(html, /inter-latin-700-normal.woff2/);
+  assert.doesNotMatch(html, /newsreader|practiceLens|trial-lens/i);
+  const photos = html.match(/<img\b[^>]+(?:after-the-last-exam|leaving-on-time)[^>]*>/g);
+  assert.equal(photos.length, 2);
+  assert.match(photos[0], /fetchpriority="high"/);
+  assert.match(photos[1], /loading="lazy"/);
+  const css = readFileSync(new URL('../../public/studio/optics.css', import.meta.url), 'utf8');
+  for (const color of ['#006064', '#d3af5e', '#27343c', '#f4f6f8']) assert.ok(css.includes(color), color);
+  assert.ok(css.includes('prefers-reduced-motion: reduce'));
 });
 
 test('the named interview uses the captioned quote and does not inherit other practices’ metrics', afterBuild, () => {
@@ -77,20 +96,19 @@ test('the featured dates and reading times agree with the linked articles', afte
   }
 });
 
-test('quotes, comparisons and public data agree on the scope of the phone rate', afterBuild, () => {
-  const amount = page('pricing/').match(/data-rate="(\d+)"/)[1];
-  const rate = 'Phone coverage starts at $' + amount + ' an hour.';
+test('quotes, comparisons and public data explain the same pricing factors', afterBuild, () => {
+  const rate = 'Your quote depends on the work, the tools and the team your practice needs.';
   const feed = JSON.parse(read('api/public/truth-layer.json'));
   const prices = feed.claimsEvidenceMap.filter(row => row.evidenceUrls.includes('https://mybcat.com/pricing/'));
   assert.equal(prices.length, 1);
   assert.equal(prices[0].claim, rate);
-  assert.match(prices[0].constraint, /minimum hours and setup fees/);
+  assert.match(prices[0].constraint, /setup fees, software and ongoing support/);
   const comparisons = JSON.parse(read('api/public/comparisons.json')).items;
   assert.ok(comparisons.length > 0);
-  for (const route of ['faq/', 'truth-layer/', 'compare/', ...comparisons.map(x => 'compare/' + x.slug + '/')]) {
+  for (const route of ['faq/', 'optometry-practice-finances/', 'truth-layer/', 'compare/', ...comparisons.map(x => 'compare/' + x.slug + '/')]) {
     const html = page(route);
     assert.ok(html.includes(rate), route);
-    assert.doesNotMatch(html, /listed on Enterprise|tiered by scope|outcome-based pricing|pay for results|Starter plans/i);
+    assert.doesNotMatch(html, /listed on Enterprise|tiered by scope|outcome-based (pricing|model)|pay for results|Starter plans|weekly (?:cost )?example|\$10 (?:an hour|per hour)|hourly starting (?:rate|price)/i);
   }
   assert.ok(read('llms.txt').includes(rate));
   assert.doesNotMatch(page('enterprise/'), /no setup fees|Live in 5-7 Days|100% HIPAA|95%\+ calls/i);

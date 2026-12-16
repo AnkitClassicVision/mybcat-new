@@ -1,4 +1,6 @@
 ---
+import clinic from '../../../public/media/stories/clinic/opening-time.webp';
+import ClinicScene from '@/components/ClinicScene.astro';
 import Studio from '@/layouts/Studio.astro';
 ---
 
@@ -20,23 +22,19 @@ import Studio from '@/layouts/Studio.astro';
       }
     </script>
   </Fragment>
-  <section class="entry wrap">
+  <ClinicScene photo={clinic} alt="The optical showroom and front desk before the practice opens.">
     <div class="kicker">Practice operations services</div>
-    <h1>Which work would you like off your desk?</h1>
+    <h1>Which problem <span>should we solve?</span></h1>
     <p>
-      Our people can run a recurring task, cover the part your team cannot get to, or help your staff take it
-      over with better tools. Pick the work first.
+      When a slot stays open or a frame credit goes missing, our specialists trace it back to the source.
+      We build the checks that help your team catch the next one.
     </p>
     <div class="actions">
-      <a href="/contact/?interest=operations" class="btn primary">
-        Discuss your backlog
-      </a>
-      <a href="/how-it-works/" class="btn secondary">
-        Compare delivery options
-      </a>
+      <a href="/contact/?interest=operations" class="btn primary">Talk to our team</a>
+      <a href="#services" class="downLink">Explore services</a>
     </div>
-  </section>
-  <section class="mist">
+  </ClinicScene>
+  <section class="mist" id="services">
     <div class="wrap section split casegroup">
       <div>
         <div class="kicker">Patient access</div>
@@ -109,6 +107,7 @@ import Studio from '@/layouts/Studio.astro';
       <div>
         <div class="kicker">Staffing and supervision</div>
         <h2>Who takes responsibility across shifts?</h2>
+        <p><a href="/how-it-works/">See how we work with your team</a>.</p>
       </div>
       <div class="pathlist">
         <a href="/practice-operations/">

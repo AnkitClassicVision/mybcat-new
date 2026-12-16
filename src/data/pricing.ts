@@ -21,17 +21,15 @@ export interface PricingTier {
   popular?: boolean;
 }
 
-// Advertised starting rate for staffed phone coverage. Project work needs its own quote.
-export const startingHourlyRate = 10;
-export const phonePricingSummary = `Phone coverage starts at $${startingHourlyRate} an hour.`;
-export const phonePricingNote = 'Ask about minimum hours and setup fees. Office work, software, AI calls and training need separate quotes.';
+export const pricingSummary = 'Your quote depends on the work, the tools and the team your practice needs.';
+export const pricingNote = 'Ask for a written quote that lists setup fees, software and ongoing support.';
 
 export const pricingTiers: PricingTier[] = [
   {
     name: 'Starter',
     slug: 'starter',
-    price: `Starting at $${startingHourlyRate}`,
-    period: '/hr',
+    price: 'Request a quote',
+    period: '',
     description: 'Perfect for practices ready to capture every call around the clock.',
     features: [
       'All calls answered 24/7',
@@ -46,8 +44,8 @@ export const pricingTiers: PricingTier[] = [
   {
     name: 'Scale',
     slug: 'scale',
-    price: `Starting at $${startingHourlyRate}`,
-    period: '/hr',
+    price: 'Request a quote',
+    period: '',
     description: 'For practices ready to scale with customizable workflows and full front desk support.',
     features: [
       '24/7 coverage with moderate customization',
@@ -64,8 +62,8 @@ export const pricingTiers: PricingTier[] = [
   {
     name: 'Enterprise',
     slug: 'enterprise',
-    price: `Starting at $${startingHourlyRate}`,
-    period: '/hr',
+    price: 'Request a quote',
+    period: '',
     description: 'Multi-location groups with full virtual team support and complete customization.',
     features: [
       'Everything in Scale',

@@ -46,12 +46,13 @@ test('the schedule wording states an aim, not a promise', () => {
   }
 });
 
-test('the hero carries no figure, and the cost figures state their basis', () => {
+test('the hero carries no figure and pricing explains the basis for a quote', () => {
   const page = read(pageFile);
   const hero = page.match(/heroSubtitle="([^"]+)"/)[1];
   assert.doesNotMatch(hero, /half|\$|%/);
   assert.doesNotMatch(page, /\$45,000|half as much/);
-  assert.match(page, /Phone coverage starts at \$\{startingHourlyRate\} an hour/);
+  assert.match(page, /\{pricingSummary\} For calls, we look at/);
+  assert.doesNotMatch(page, /startingHourlyRate|\$10\s*(?:an hour|\/hr)/);
   assert.doesNotMatch(page.match(/^\s*title="([^"]+)"/m)[1], /^Optometry Practice Finances:/);
 });
 
