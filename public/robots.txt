@@ -16,6 +16,8 @@ Disallow: /search
 # API policy: keep internal APIs blocked but allow the public catalog endpoints
 Disallow: /api/
 Allow: /api/public/
+# /book/discovery counts each GET as a booking click, so crawlers stay out
+Disallow: /book/discovery
 
 # OpenAI
 User-agent: OAI-SearchBot
@@ -27,6 +29,7 @@ Disallow: /preview/
 Disallow: /search
 Disallow: /api/
 Allow: /api/public/
+Disallow: /book/discovery
 
 User-agent: GPTBot
 Content-Signal: ai-train=no, search=yes, ai-input=yes
@@ -37,6 +40,7 @@ Disallow: /preview/
 Disallow: /search
 Disallow: /api/
 Allow: /api/public/
+Disallow: /book/discovery
 
 # Anthropic
 User-agent: ClaudeBot
@@ -48,6 +52,7 @@ Disallow: /preview/
 Disallow: /search
 Disallow: /api/
 Allow: /api/public/
+Disallow: /book/discovery
 
 # Perplexity
 User-agent: PerplexityBot
@@ -59,6 +64,7 @@ Disallow: /preview/
 Disallow: /search
 Disallow: /api/
 Allow: /api/public/
+Disallow: /book/discovery
 
 # Google (Gemini use of content Google crawls)
 User-agent: Google-Extended
@@ -70,6 +76,7 @@ Disallow: /preview/
 Disallow: /search
 Disallow: /api/
 Allow: /api/public/
+Disallow: /book/discovery
 
 # Note: /_astro/ is ALLOWED - blocking it breaks CSS/JS rendering
 # which hurts mobile-first indexing scores
