@@ -21,11 +21,14 @@ export interface PricingTier {
   popular?: boolean;
 }
 
+// Advertised starting rate for staffed phone coverage. Project work needs its own quote.
+export const startingHourlyRate = 10;
+
 export const pricingTiers: PricingTier[] = [
   {
     name: 'Starter',
     slug: 'starter',
-    price: 'Starting at $10',
+    price: `Starting at $${startingHourlyRate}`,
     period: '/hr',
     description: 'Perfect for practices ready to capture every call around the clock.',
     features: [
@@ -41,7 +44,7 @@ export const pricingTiers: PricingTier[] = [
   {
     name: 'Scale',
     slug: 'scale',
-    price: 'Starting at $10',
+    price: `Starting at $${startingHourlyRate}`,
     period: '/hr',
     description: 'For practices ready to scale with customizable workflows and full front desk support.',
     features: [
@@ -59,7 +62,7 @@ export const pricingTiers: PricingTier[] = [
   {
     name: 'Enterprise',
     slug: 'enterprise',
-    price: 'Starting at $10',
+    price: `Starting at $${startingHourlyRate}`,
     period: '/hr',
     description: 'Multi-location groups with full virtual team support and complete customization.',
     features: [

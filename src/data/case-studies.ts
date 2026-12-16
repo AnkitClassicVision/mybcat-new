@@ -5,6 +5,8 @@
  * based on typical client outcomes — not specific named practices.
  */
 
+import { dittmanInterview } from './testimonials';
+
 export interface CaseStudyMetric {
   label: string;
   value: string;
@@ -103,56 +105,29 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: 'dittman-eye-care',
-    title: 'How Dittman Eye Care Scaled to 5 Locations Without Adding Front Desk Staff',
-    client: 'Dittman Eye Care',
+    title: 'Why Dittman EyeCare handed off calls and billing',
+    client: dittmanInterview.company,
     industry: 'Optometry',
     industrySlug: 'optometry',
-    location: 'Ohio',
-    practiceSize: '5 locations',
-    challenge: 'Dr. Dittman faced severe staffing challenges post-COVID. With expansion from 3 to 5 locations, the practice struggled with inconsistent patient intake across offices. Each location had different phone handling, leading to missed calls during busy periods. Hiring and training front desk staff for each new location was expensive and time-consuming.',
-    solution: 'My Business Care Team became the centralized patient intake and billing team for all 5 locations. We took over call center operations and billing processes, handling the workload the internal team was struggling with and maintaining consistency across all locations.',
-    implementation: [
-      'Unified phone system routing across all 5 locations',
-      'Call center services for all inbound patient calls',
-      'Billing and accounts receivable management',
-      'Custom training on Eyefinity workflows and provider preferences',
-      'Insurance verification protocols for VSP and EyeMed'
-    ],
-    results: 'Within 6 months, Dittman Eye Care resolved their staffing struggles and achieved consistent operations across all locations. The practice expanded without the typical growing pains of hiring and training new front desk staff.',
-    metrics: [
-      { label: 'Call Answer Rate', value: '100%', description: 'Up from 71%' },
-      { label: 'New Locations Added', value: '2', description: 'Without additional front desk hires' },
-      { label: 'Patient Satisfaction', value: '4.9/5', description: 'Consistent across all locations' },
-      { label: 'Staff Time Saved', value: '40+ hrs/week', description: 'Across all locations' }
-    ],
-    snapshot: [
-      { label: 'Practice footprint', value: '5 locations' },
-      { label: 'Starting answer rate', value: '71%' },
-      { label: 'Go-live pace', value: '30 days' }
-    ],
+    location: 'Pennsylvania',
+    practiceSize: 'Multiple offices',
+    challenge: 'Dr. Michael Dittman opened an office in 2016 and bought another in 2019. As the practice grew, he found it hard to hire people and keep the work consistent.',
+    solution: 'He chose My Business Care Team to handle phone calls and billing. That gave the practice a team to take over two jobs that had been hard to staff.',
+    implementation: ['Call center support', 'Billing support'],
+    results: 'Dr. Dittman says it took some work to get the process right. Once the team worked out the details, he could leave the day-to-day work with them.',
+    metrics: [],
     testimonial: {
-      quote: 'Honestly it was a godsend when we brought them in. You have taken a process that we were challenged with, we struggled, and once we got the little kinks figured out, you just run with it.',
-      author: 'Dr. Michael Dittman',
-      title: 'Owner, Dittman Eye Care (5 locations)'
+      quote: dittmanInterview.quote,
+      author: dittmanInterview.author,
+      title: dittmanInterview.company,
     },
-    timeline: '30-day full implementation',
+    timeline: '',
     proofType: 'named-client',
-    proofNote: 'Named client story based on reported operating outcomes from Dittman Eye Care after centralizing patient intake and billing support.',
-    seoTitle: 'Dittman Eye Care Case Study: 100% Answer Rate',
-    seoDescription: 'See how Dittman Eye Care scaled to 5 locations, reached a 100% call answer rate, and avoided adding front-desk staff at each site.',
+    proofNote: 'Dr. Dittman describes the staffing challenge in his own words. At 1:11 in the interview, he explains which jobs he handed off.',
+    seoTitle: 'How Dittman EyeCare Handed Off Calls and Billing',
+    seoDescription: 'Hear Dr. Michael Dittman explain why his Pennsylvania optometry practice turned to MyBCAT for call center and billing support as staffing got harder.',
     featuredImage: '/videos/dittman-headshot-optimized.webp',
-    systemsUsed: [
-      'Unified phone routing across 5 locations',
-      'Centralized inbound call handling',
-      'Billing and accounts receivable support',
-      'Eyefinity and insurance workflow training'
-    ],
-    bestFit: [
-      'Multi-location optometry groups expanding faster than local hiring can keep up',
-      'Practices standardizing intake across locations',
-      'Owners who want centralized support without rebuilding local teams'
-    ],
-    relatedSolutions: ['medical-answering-service', 'front-desk-outsourcing', 'integrations']
+    relatedSolutions: ['medical-answering-service', 'billing-support', 'front-desk-outsourcing']
   },
   {
     slug: 'multi-location-dental-dso',

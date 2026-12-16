@@ -9,6 +9,7 @@ import Card from '@/components/Card.astro';
 import CTA from '@/components/sections/CTA.astro';
 import FAQ from '@/components/sections/FAQ.astro';
 import { enterpriseHub, enterpriseVerticals } from '@data/enterprise';
+import { dittmanInterview } from '@data/testimonials';
 import { getFAQsByCategory } from '@data/faq';
 
 // Icons for capabilities
@@ -380,16 +381,16 @@ const enterpriseFaqs = getFAQsByCategory('general').slice(0, 4);
       <Card variant="testimonial" class="case-study-card">
         <div class="case-study-content">
           <div class="case-study-badge">Case Study</div>
-          <h3>How a 5-Location Optometry Group Centralized Patient Operations</h3>
-          <p>"We were struggling to maintain consistent phone coverage across all our locations. My Business Care Team gave us one team that handles everything. Our call answer rate went from 67% to 100%, and we are booking 40% more appointments."</p>
+          <h3>Why Dittman EyeCare handed off calls and billing</h3>
+          <p>“{dittmanInterview.quote}”</p>
           <div class="case-study-author">
             <img src="/videos/dittman-headshot-optimized.webp" alt="Dr. Michael Dittman" width="48" height="48" loading="lazy" />
             <div>
               <strong>Dr. Michael Dittman</strong>
-              <span>Dittman Eye Care (5 Locations)</span>
+              <span>{dittmanInterview.company}</span>
             </div>
           </div>
-          <Button href="/case-studies/" variant="secondary">Read Full Case Study</Button>
+          <Button href="/case-studies/dittman-eye-care/" variant="secondary">Read Full Case Study</Button>
         </div>
       </Card>
     </section>

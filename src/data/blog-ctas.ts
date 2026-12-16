@@ -38,6 +38,7 @@ export interface BlogCtaVariant {
   /** Link under the post description. Without these the layout shows the shared booking link. */
   topText?: string;
   topHref?: string;
+  topNote?: string;
   /** Mid-content CTA (InContentCTA component) */
   title: string;
   description: string;
@@ -194,12 +195,13 @@ export const blogCtaVariants: Record<FunnelTheme, BlogCtaVariant> = {
     ctaId: 'service-fit-review',
     topText: 'Book a 15-minute fill rate review',
     topHref: discoveryBookingHref('fill-rate-blog-top'),
+    topNote: 'Google reserves a 30-minute slot for this review.',
     title: 'A 15-minute fill rate review',
-    description: 'We go through how you count slots offered and slots filled, and how to put your open slots into the formula.',
+    description: 'We go through your filled and open slots. Google reserves a 30-minute slot for this review.',
     buttonText: 'Book a 15-minute fill rate review',
     buttonHref: discoveryBookingHref('fill-rate-blog-mid'),
     endTitle: 'A 15-minute fill rate review',
-    endDescription: 'Bring schedule totals for a recent week, not patient details. We go through your slots offered, slots filled and open slots with you.',
+    endDescription: 'Bring schedule totals for a recent week. Leave out patient details. Google reserves a 30-minute slot for this review.',
     endButtonText: 'Book a 15-minute fill rate review',
     endButtonHref: discoveryBookingHref('fill-rate-blog-end'),
   },

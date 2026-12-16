@@ -1,10 +1,11 @@
 ---
+import PracticeInterview from '@/components/PracticeInterview.astro';
 import Studio from '@/layouts/Studio.astro';
 ---
 
 <Studio
   title="Optometry Operations Results and Case Studies | MyBCAT"
-  description="Watch Dr. Dittman describe centralizing intake and see the appointment fill rate across 17 practices, including the numbers behind it."
+  description="Hear why Dr. Dittman handed off calls and billing. See the appointment counts and fill rates reported across 17 optometry practices."
   image="/media/final-optimized-landscape.webp"
 >
   <Fragment slot="head">
@@ -13,7 +14,7 @@ import Studio from '@/layouts/Studio.astro';
         "@context": "https://schema.org",
         "@type": "WebPage",
         "name": "Optometry Operations Results and Case Studies | MyBCAT",
-        "description": "Watch Dr. Dittman describe centralizing intake and see the appointment fill rate across 17 practices, including the numbers behind it.",
+        "description": "Hear why Dr. Dittman handed off calls and billing. See the appointment counts and fill rates reported across 17 optometry practices.",
         "isPartOf": { "@type": "WebSite", "url": "https://mybcat.com/", "name": "MyBCAT" },
         "image": "https://mybcat.com/media/final-optimized-landscape.webp",
         "url": "https://mybcat.com/case-studies/"
@@ -22,45 +23,19 @@ import Studio from '@/layouts/Studio.astro';
   </Fragment>
   <section class="entry wrap">
     <div class="kicker">Results in practice</div>
-    <h1>How one group grew from three offices to five.</h1>
+    <h1>Who takes the calls when it’s hard to hire?</h1>
     <p>
-      Dittman Eye Care centralized intake and billing support. The group says it opened two locations without
-      adding front desk staff at those offices.
+      Dr. Michael Dittman talks about finding staff for his Pennsylvania practice and handing off calls and billing to MyBCAT.
     </p>
   </section>
-  <section class="wrap section quote story">
-    <div>
-      <div class="kicker">From a practice owner</div>
-      <blockquote>
-        “You have taken a process that we were challenged with, we struggled, and once we got the little kinks
-        figured out, you just run with it.”
-      </blockquote>
-      <p>
-        <strong>Dr. Michael Dittman</strong>
-        <br />
-        Owner, Dittman Eye Care · 5 locations
-      </p>
-      <a href="/case-studies/dittman-eye-care/" class="text">
-        Read the full Dittman case study
-      </a>
-    </div>
-    <video
-      controls
-      playsinline
-      preload="none"
-      poster="/media/final-optimized-landscape.webp"
-      aria-label="Dr. Dittman on working with MyBCAT"
-      src="/media/dittman-optimized.mp4"
-    ></video>
-  </section>
+  <PracticeInterview fullStoryLink />
   <section class="mist">
     <div class="wrap section split detail">
       <div>
         <div class="kicker">17 optometry practices</div>
         <h2>How full were the schedules?</h2>
         <p>
-          MyBCAT tracked filled and offered appointment slots across 17 practices. The dates cover different
-          lengths of time, and the number of available slots changed.
+          The table shows how many slots were filled across 17 practices in our reports. Both periods were with MyBCAT. They cover different dates and different numbers of open slots.
         </p>
         <a class="text" href="/blog/optometry-appointment-fill-rate/">
           Read the fill rate analysis
@@ -94,8 +69,7 @@ import Studio from '@/layouts/Studio.astro';
           </tbody>
         </table>
         <p class="note">
-          Fill rate measures occupied slots. These figures alone cannot tell us how many additional patients
-          MyBCAT brought in or how many attended.
+          To get each rate, divide filled slots by slots offered. These totals alone can’t tell us how much of the difference, if any, came from MyBCAT.
         </p>
       </div>
     </div>
@@ -129,58 +103,18 @@ import Studio from '@/layouts/Studio.astro';
       </div>
       <div class="pathlist">
         <a href="/solutions/patient-recall/">
-          <svg
-            class="ico i-calendar"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <rect x="3" y="5" width="18" height="16" rx="3" />
-            <path d="M7 3v4m10-4v4M3 10h18M8 14h2m4 0h2m-8 3h2" />
-          </svg>
           <div>
             <h3>Completed visits</h3>
             <p>Compare completed recall visits with the time and slots available.</p>
           </div>
         </a>
         <a href="/solutions/insurance-verification/">
-          <svg
-            class="ico i-shield"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M12 2 3 6v5c0 6 6 10 9 11 3-1 9-5 9-11V6z" />
-            <path d="m8 12 2.5 2.5L16 9" />
-          </svg>
           <div>
             <h3>Readiness at check-in</h3>
             <p>Count missing benefit details before and after a change.</p>
           </div>
         </a>
         <a href="/solutions/optical-inventory/">
-          <svg
-            class="ico i-sheet"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <rect x="4" y="4" width="16" height="18" rx="3" />
-            <rect x="8" y="2" width="8" height="5" rx="1.5" fill="white" />
-            <path d="M8 12h8m-8 4h5" />
-          </svg>
           <div>
             <h3>Posted vendor credits</h3>
             <p>Match each returned frame with a posted credit.</p>

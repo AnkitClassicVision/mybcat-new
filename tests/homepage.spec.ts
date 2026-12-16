@@ -17,10 +17,11 @@ test.describe('Homepage', () => {
     await page.goto('/');
     const hero = page.locator('main .hero');
     await expect(hero.getByRole('heading', { level: 1 })).toBeVisible();
-    await expect(hero.locator('.visual img')).toHaveJSProperty('complete', true);
-    expect(
-      await hero.locator('.visual img').evaluate((image: HTMLImageElement) => image.naturalWidth),
-    ).toBeGreaterThan(0);
+    for (const part of ['home', 'late', 'rim']) {
+      const image = hero.locator(`.practiceLens img.${part}`);
+      await expect(image).toHaveJSProperty('complete', true);
+      expect(await image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+    }
   });
 
   test('the first action leads to the discovery schedule', async ({ page }) => {
@@ -56,7 +57,7 @@ test.describe('Homepage', () => {
   test('the headline leads into the task picker and contact form', async ({ page }) => {
     await page.goto('/');
     const hero = page.locator('main .hero');
-    await expect(hero.locator('h1')).toHaveText('The last exam is over. Why are you still here?');
+    await expect(hero.locator('h1')).toHaveText('Last exam. Then home.');
     await expect(hero.getByRole('link', { name: 'How it works' })).toHaveAttribute('href', '#how-it-works');
     await hero.getByRole('link', { name: 'Find what to hand off' }).click();
     await expect(page).toHaveURL('/#work');

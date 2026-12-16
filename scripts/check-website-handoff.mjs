@@ -1,5 +1,5 @@
 // Run after astro build. Static verification cannot prove account-side receipt.
-import { readFileSync as read, readdirSync } from 'node:fs';
+import { existsSync, readFileSync as read, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { strict as assert } from 'node:assert';
 import { BOOKING_PLACEMENTS } from '../src/utils/booking.mjs';
@@ -24,8 +24,12 @@ function walk(sub = '') {
     pages.add(path);
     assert.ok(!html.includes('/site-plan/') && !html.includes('failTest'), 'Private review on ' + path);
     if (path === '/') {
-      for (const asset of ['after-the-last-exam.webp', 'leaving-on-time.webp'])
-        assert.ok(html.includes(asset), asset);
+      // Astro fingerprints the two responsive photos. Check rendered images, not social metadata.
+      const images = Array.from(html.matchAll(/<img\b[^>]*?\ssrc="([^"]+)"/g), match => match[1]);
+      for (const asset of ['after-the-last-exam', 'leaving-on-time', 'trial-lens']) {
+        const src = images.find(url => url.includes('/' + asset + '.') && url.endsWith('.webp'));
+        assert.ok(src && existsSync(join(output, src)), 'Missing home image ' + asset);
+      }
     }
     if (html.includes('id="transcript"') && html.includes('class="ob-text"')) transcripts++;
     for (const [, href] of html.matchAll(/<a\b[^>]*?href="([^"]*book\/discovery[^"]*)"/g)) {

@@ -18,7 +18,7 @@ interface CalculatorResults {
   conversionGain: number;
 }
 
-const industryDefaults: Record<string, Partial<CalculatorInputs>> = {
+const industryExamples: Record<string, Partial<CalculatorInputs>> = {
   optometry: {
     avgAppointmentValue: 350,
     missedCallPercentage: 29,
@@ -71,9 +71,9 @@ export default function ROICalculator() {
   });
   const [emailFormError, setEmailFormError] = useState('');
 
-  // Update defaults when industry changes
+  // Use illustrative inputs for the selected field.
   useEffect(() => {
-    const defaults = industryDefaults[industry];
+    const defaults = industryExamples[industry];
     if (defaults) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setInputs(prev => ({
@@ -244,7 +244,7 @@ export default function ROICalculator() {
         <div className="form-section">
           <label htmlFor="missedRate">
             Missed Call Rate (%)
-            <span className="hint">Industry average: {industryDefaults[industry]?.missedCallPercentage}%</span>
+            <span className="hint">Example only · {industryExamples[industry]?.missedCallPercentage}%</span>
           </label>
           <div className="input-with-slider">
             <input
@@ -303,17 +303,17 @@ export default function ROICalculator() {
         </div>
 
         <button className="calculate-btn" onClick={calculateROI}>
-          Calculate My Potential ROI
+          Estimate appointment value
         </button>
       </fieldset>
 
       {results && (
         <div className="results-section" aria-live="polite">
-          <h3>Your Potential Revenue Impact</h3>
+          <h3>Example before costs</h3>
 
           <div className="results-grid">
             <div className="result-card problem">
-              <span className="result-label">Modeled missed-call loss</span>
+              <span className="result-label">If all missed calls were answered</span>
               <span className="result-value negative">
                 {formatCurrency(results.monthlyLostRevenue)}/mo
               </span>
@@ -323,7 +323,7 @@ export default function ROICalculator() {
             </div>
 
             <div className="result-card solution">
-              <span className="result-label">Missed-call recovery at your conversion rate</span>
+              <span className="result-label">If 95% were answered</span>
               <span className="result-value positive">
                 {formatCurrency(results.recoveredWithMybcat)}/mo
               </span>
@@ -341,11 +341,11 @@ export default function ROICalculator() {
                 <strong>{results.missedCallsPerMonth} calls</strong>
               </li>
               <li>
-                <span>Lost patient opportunities:</span>
-                <strong>{results.lostPatientsPerMonth} patients</strong>
+                <span>Possible bookings at your rate</span>
+                <strong>{results.lostPatientsPerMonth} bookings</strong>
               </li>
               <li>
-                <span>Monthly revenue loss:</span>
+                <span>Value of those bookings</span>
                 <strong>{formatCurrency(results.monthlyLostRevenue)}</strong>
               </li>
               <li>
@@ -353,12 +353,12 @@ export default function ROICalculator() {
                 <strong>{formatCurrency(results.conversionGain)}</strong>
               </li>
             </ul>
-            <p>We assume 95% of missed calls are answered and round calls and appointments to whole numbers. The conversion gain is separate from recovery. These estimates exclude service costs.</p>
+            <p>The 95% answer rate and the 5-point change are examples. We round calls and bookings to whole numbers. We don’t adjust for repeat calls, costs, open slots or no-shows. Count the two scenarios separately.</p>
           </div>
 
           <div className="cta-section">
             <p>
-              Ready to recover this revenue? Talk to our team about how mybcat can help.
+              Talk to MyBCAT about the calls your team misses and the slots you have open.
             </p>
             <a href="/contact/" className="cta-button">
               Get a Custom Analysis
@@ -489,7 +489,7 @@ export default function ROICalculator() {
 
         .form-section .hint {
           font-weight: 400;
-          color: #6c7a88;
+          color: #526771;
           margin-left: 8px;
           font-size: 12px;
         }
@@ -641,7 +641,7 @@ export default function ROICalculator() {
 
         .result-sublabel {
           font-size: 14px;
-          color: #6c7a88;
+          color: #526771;
         }
 
         .breakdown {
@@ -677,7 +677,7 @@ export default function ROICalculator() {
         }
 
         .breakdown li span {
-          color: #6c7a88;
+          color: #526771;
         }
 
         .breakdown li strong {
@@ -691,7 +691,7 @@ export default function ROICalculator() {
 
         .cta-section p {
           font-size: 15px;
-          color: #6c7a88;
+          color: #526771;
           margin-bottom: 16px;
         }
 
@@ -744,7 +744,7 @@ export default function ROICalculator() {
 
         .email-gate-header p {
           font-size: 15px;
-          color: #6c7a88;
+          color: #526771;
           margin: 0;
         }
 

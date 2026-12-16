@@ -1,87 +1,50 @@
 ---
-import { getImage } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import { isPostVisible } from '@utils/blog';
+import { calculateReadingTime } from '@utils/formatting';
+import PracticeLens from '@/components/PracticeLens.astro';
+import PracticeExamples from '@/components/PracticeExamples.astro';
+import PracticeInterview from '@/components/PracticeInterview.astro';
 import Studio from '@/layouts/Studio.astro';
-import clinicPhoto from '../../public/media/stories/clinic/after-the-last-exam.webp';
 
-const photo = await getImage({ src: clinicPhoto, width: 720, widths: [400, 720, 1080], format: 'webp' });
-const photoPath = '/media/stories/clinic/after-the-last-exam.webp';
-const photoSources = `${photo.srcSet.attribute}, ${photoPath} ${clinicPhoto.width}w`;
-const photoSizes = '(max-width: 820px) 90vw, min(43vw, 608px)';
+const articles = [
+  ['optometry-appointment-fill-rate', 'Phones & scheduling', 'open-exam-slot'],
+  ['unlocking-efficient-inventory-management-strategies-for-optometry-products', 'Practice management', 'frame-returns'],
+  ['effective-hiring-and-training-strategies-for-optometrists', 'Staffing', 'optical-staff-coaching'],
+];
+const posts = await getCollection('blog', ({ data }) => isPostVisible(data));
+const dateLabel = new Intl.DateTimeFormat('en-US', {
+  month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC',
+});
 ---
 
 <Studio
   title="Optometry Practice Operations, Staffing and AI | MyBCAT"
   description="Get help with scheduling, recall, insurance, optical orders and billing. MyBCAT runs the work, shares it with your staff or equips your team with AI."
-  image={photoPath}
+  image="/media/stories/clinic/leaving-on-time.webp"
 >
-  <link slot="head" rel="preload" as="image" imagesrcset={photoSources} imagesizes={photoSizes} fetchpriority="high" />
   <section class="hero">
-    <div class="wrap heroGrid">
-      <div class="pitch">
-        <div class="kicker">
-          <svg
-            class="ico i-glasses"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <circle cx="5.5" cy="14" r="4.5" />
-            <circle cx="18.5" cy="14" r="4.5" />
-            <path d="M10 14q2-3 4 0M1 13l2-7q.5-2 3-1m17 8-2-7q-.5-2-3-1" />
-          </svg>{' '}
-          Optometry practice operations
-        </div>
-
-        <h1>
-          The last exam is over.
-          <br />
-          <span>Why are you still here?</span>
-        </h1>
-
+    <div class="wrap opener">
+      <div class="introCopy">
+        <div class="kicker">Optometry practice support</div>
+        <h1>Last exam. <em>Then home.</em></h1>
         <p>
-          MyBCAT coordinators return patient calls, verify benefits and track down late orders so the work
-          doesn’t follow you home.
+          MyBCAT answers patient calls, checks insurance and tracks late orders so your team can leave on time.
         </p>
-
-        <p>
-          We can take it from start to finish, share it with your staff or set up AI tools and train your team
-          to handle it in-house.
-        </p>
-
-        <div class="actions">
-          <a class="btn secondary" href="/book/discovery?src=home-hero">
-            Book a Discovery Call
-          </a>
-          <a href="#work" class="btn primary">
-            Find what to hand off
-          </a>
-          <a href="#how-it-works" class="btn secondary">
-            How it works
-          </a>
-        </div>
-
-        <div class="trust">
-          <a class="text" href="/case-studies/">
-            See how one practice grew to five locations
-          </a>
+        <div class="entryLinks">
+          <div class="actions">
+            <span class="entryPair">
+              <a class="btn primary" href="/book/discovery?src=home-hero">Book a Discovery Call</a>
+              <a class="findTask" href="#work">Find what to hand off</a>
+            </span>
+            <a class="howLink" href="#how-it-works">How it works</a>
+          </div>
+          <div class="trust">
+            <a href="#interview">Watch Dr. Dittman</a>
+          </div>
         </div>
       </div>
-
-      <div class="visual">
-        <img
-          src={photoPath}
-          srcset={photoSources}
-          sizes={photoSizes}
-          width={clinicPhoto.width}
-          height={clinicPhoto.height}
-          fetchpriority="high"
-          alt="An optometrist in a white coat works alone at her laptop after dark."
-        />
-      </div>
+      <PracticeLens />
     </div>
   </section>
 
@@ -100,8 +63,8 @@ const photoSizes = '(max-width: 820px) 90vw, min(43vw, 608px)';
   </section>
   <section class="wrap section usecases jobPicker" id="work">
     <div class="kicker">What we handle</div>
-    <h2>What did you have to chase today?</h2>
-    <p>Pick a problem. Then choose who you want to handle it next time.</p>
+    <h2>What kept you late today?</h2>
+    <p>Choose a task. See what we can do for you, what we can share and what we can teach.</p>
     <div class="adCurrent" hidden>
       <span></span>
       <button class="text" type="button" data-reset>
@@ -111,132 +74,27 @@ const photoSizes = '(max-width: 820px) 90vw, min(43vw, 608px)';
     <div class="usegrid">
       <div class="usechoices" role="group" aria-label="Choose a practice problem">
         <button type="button" aria-pressed="true" data-example="coverage" aria-controls="job-coverage">
-          <svg
-            class="ico i-people"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <circle cx="9" cy="8" r="4" />
-            <path d="M2 21v-2a7 5 0 0 1 14 0v2M16 5a3 3 0 0 1 0 6m2 4a6 5 0 0 1 4 5v1" />
-          </svg>
           We’re short a person
         </button>
         <button type="button" aria-pressed="false" data-example="calls" aria-controls="job-calls">
-          <svg
-            class="ico i-calendar"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <rect x="3" y="5" width="18" height="16" rx="3" />
-            <path d="M7 3v4m10-4v4M3 10h18M8 14h2m4 0h2m-8 3h2" />
-          </svg>
           Gaps in a busy schedule
         </button>
         <button type="button" aria-pressed="false" data-example="recall" aria-controls="job-recall">
-          <svg
-            class="ico i-clock"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <circle cx="12" cy="12" r="9" />
-            <path d="M12 7v6l4 2" />
-          </svg>
           Reminders go unanswered
         </button>
         <button type="button" aria-pressed="false" data-example="benefits" aria-controls="job-benefits">
-          <svg
-            class="ico i-shield"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M12 2 3 6v5c0 6 6 10 9 11 3-1 9-5 9-11V6z" />
-            <path d="m8 12 2.5 2.5L16 9" />
-          </svg>
           Surprises at check-in
         </button>
         <button type="button" aria-pressed="false" data-example="optical" aria-controls="job-optical">
-          <svg
-            class="ico i-glasses"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <circle cx="5.5" cy="14" r="4.5" />
-            <circle cx="18.5" cy="14" r="4.5" />
-            <path d="M10 14q2-3 4 0M1 13l2-7q.5-2 3-1m17 8-2-7q-.5-2-3-1" />
-          </svg>
           Patients chasing their glasses
         </button>
         <button type="button" aria-pressed="false" data-example="inventory" aria-controls="job-inventory">
-          <svg
-            class="ico i-recall"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M4 5v6h6m-6 0a8.5 8.5 0 1 1 1 6M12 8v5l3 2" />
-          </svg>
           Missing frame credits
         </button>
         <button type="button" aria-pressed="false" data-example="billing" aria-controls="job-billing">
-          <svg
-            class="ico i-sheet"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <rect x="4" y="4" width="16" height="18" rx="3" />
-            <rect x="8" y="2" width="8" height="5" rx="1.5" fill="white" />
-            <path d="M8 12h8m-8 4h5" />
-          </svg>
           Payments that don’t add up
         </button>
         <button type="button" aria-pressed="false" data-example="manager" aria-controls="job-manager">
-          <svg
-            class="ico i-people"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <circle cx="9" cy="8" r="4" />
-            <path d="M2 21v-2a7 5 0 0 1 14 0v2M16 5a3 3 0 0 1 0 6m2 4a6 5 0 0 1 4 5v1" />
-          </svg>
           Everything needs my OK
         </button>
       </div>
@@ -979,7 +837,7 @@ const photoSizes = '(max-width: 820px) 90vw, min(43vw, 608px)';
       <div class="adSheet">
         <div class="adHead">
           <strong data-r-name>Front desk coverage</strong>
-          <span>Fictional example</span>
+          <span>Example only · Made-up numbers</span>
         </div>
         <dl class="adTotals">
           <div>
@@ -1008,20 +866,6 @@ const photoSizes = '(max-width: 820px) 90vw, min(43vw, 608px)';
       <h2>How much do you want to keep in-house?</h2>
       <div class="ways">
         <div>
-          <svg
-            class="ico i-headset"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M3 15v-3a9 9 0 0 1 18 0v3m-1 3q0 4-7 3" />
-            <rect x="3" y="12" width="4" height="7" rx="2" />
-            <rect x="17" y="12" width="4" height="7" rx="2" />
-          </svg>
           <h3>MyBCAT runs the work</h3>
           <p>
             Our manager assigns the work, arranges coverage and checks what is still open. You set the rules
@@ -1032,19 +876,6 @@ const photoSizes = '(max-width: 820px) 90vw, min(43vw, 608px)';
           </a>
         </div>
         <div>
-          <svg
-            class="ico i-people"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <circle cx="9" cy="8" r="4" />
-            <path d="M2 21v-2a7 5 0 0 1 14 0v2M16 5a3 3 0 0 1 0 6m2 4a6 5 0 0 1 4 5v1" />
-          </svg>
           <h3>We work alongside your team</h3>
           <p>
             Keep the steps you do well. We take a shift, a backlog or a specific follow-up and agree on
@@ -1055,20 +886,6 @@ const photoSizes = '(max-width: 820px) 90vw, min(43vw, 608px)';
           </a>
         </div>
         <div>
-          <svg
-            class="ico i-sheet"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <rect x="4" y="4" width="16" height="18" rx="3" />
-            <rect x="8" y="2" width="8" height="5" rx="1.5" fill="white" />
-            <path d="M8 12h8m-8 4h5" />
-          </svg>
           <h3>We equip your staff</h3>
           <p>
             We tailor the process to your office, set up approved AI tools where useful and coach your people.
@@ -1086,34 +903,10 @@ const photoSizes = '(max-width: 820px) 90vw, min(43vw, 608px)';
       </div>
     </div>
   </section>
-  <section class="wrap section quote">
-    <div>
-      <div class="kicker">From a practice owner</div>
-      <blockquote>
-        “You have taken a process that we were challenged with, we struggled, and once we got the little kinks
-        figured out, you just run with it.”
-      </blockquote>
-      <p>
-        <strong>Dr. Michael Dittman</strong>
-        <br />
-        Owner, Dittman Eye Care · 5 locations
-      </p>
-      <a href="/case-studies/" class="text">
-        Read the practice story
-      </a>
-    </div>
-    <video
-      controls
-      playsinline
-      preload="none"
-      poster="/media/final-optimized-landscape.webp"
-      aria-label="Dr. Dittman on working with MyBCAT"
-      src="/media/dittman-optimized.mp4"
-    ></video>
-  </section>
+  <PracticeInterview />
   <section class="wrap section hands">
     <div>
-      <div class="kicker">AI in a real office routine</div>
+      <div class="kicker">A sample order</div>
       <h2>A shipment isn’t a pair of glasses ready for pickup.</h2>
       <p>
         AI can flag a delayed shipment and draft an update. A MyBCAT coordinator can follow up with the lab.
@@ -1135,21 +928,7 @@ const photoSizes = '(max-width: 820px) 90vw, min(43vw, 608px)';
 
     <div class="handoff">
       <div class="kicker">
-        <svg
-          class="ico i-glasses"
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <circle cx="5.5" cy="14" r="4.5" />
-          <circle cx="18.5" cy="14" r="4.5" />
-          <path d="M10 14q2-3 4 0M1 13l2-7q.5-2 3-1m17 8-2-7q-.5-2-3-1" />
-        </svg>
-        Illustrative order review
+        Example only
       </div>
       <h3>Order 104 · Pickup on hold</h3>
       <ul>
@@ -1185,60 +964,31 @@ const photoSizes = '(max-width: 820px) 90vw, min(43vw, 608px)';
       </a>
     </div>
     <div class="readgrid photoPosts">
-      <a class="postlink" href="/blog/optometry-appointment-fill-rate/">
-        <img
-          src="/media/stories/clinic/open-exam-slot.webp"
-          width="1536"
-          height="1024"
-          loading="lazy"
-          decoding="async"
-          alt=""
-        />
-        <div>
-          <span class="posttopic">Phones &amp; scheduling</span>
-          <h3>Optometry Appointment Fill Rate: What an Open Slot Costs</h3>
-          <span class="postmeta">
-            <time datetime="2026-11-26">Nov 26, 2026</time> · 7 min read
-          </span>
-        </div>
-      </a>
-      <a
-        class="postlink"
-        href="/blog/unlocking-efficient-inventory-management-strategies-for-optometry-products/"
-      >
-        <img
-          src="/media/stories/clinic/frame-returns.webp"
-          width="1536"
-          height="1024"
-          loading="lazy"
-          decoding="async"
-          alt=""
-        />
-        <div>
-          <span class="posttopic">Practice management</span>
-          <h3>Efficient Inventory Management Strategies for Optometry</h3>
-          <span class="postmeta">
-            <time datetime="2023-11-16">Nov 16, 2023</time> · 9 min read
-          </span>
-        </div>
-      </a>
-      <a class="postlink" href="/blog/effective-hiring-and-training-strategies-for-optometrists/">
-        <img
-          src="/media/stories/clinic/optical-staff-coaching.webp"
-          width="1536"
-          height="1024"
-          loading="lazy"
-          decoding="async"
-          alt=""
-        />
-        <div>
-          <span class="posttopic">Staffing</span>
-          <h3>Hiring and Training Strategies for Optometry Staff Teams</h3>
-          <span class="postmeta">
-            <time datetime="2023-11-07">Nov 7, 2023</time> · 10 min read
-          </span>
-        </div>
-      </a>
+      {articles.map(([slug, topic, photo]) => {
+        const article = posts.find(post => post.slug === slug);
+        if (!article) return null;
+        const { publishDate, title } = article.data;
+        return (
+          <a class="postlink" href={`/blog/${slug}/`}>
+            <img
+              src={`/media/stories/clinic/${photo}.webp`}
+              width="1536"
+              height="1024"
+              loading="lazy"
+              decoding="async"
+              alt=""
+            />
+            <div>
+              <span class="posttopic">{topic}</span>
+              <h3>{title}</h3>
+              <span class="postmeta">
+                <time datetime={publishDate.toISOString().slice(0, 10)}>{dateLabel.format(publishDate)}</time>
+                {' · '}{calculateReadingTime(article.body)} min read
+              </span>
+            </div>
+          </a>
+        );
+      })}
     </div>
   </section>
   <section class="wrap section questions">
@@ -1434,138 +1184,7 @@ const photoSizes = '(max-width: 820px) 90vw, min(43vw, 608px)';
       </details>
     </div>
   </section>
-  <script is:inline type="application/json" id="scopeData">
-    {
-      "coverage": [
-        "Front desk coverage",
-        "Who takes over at lunch?",
-        42,
-        "requests",
-        37,
-        "resolved",
-        5,
-        "open callbacks",
-        "The backup coordinator takes the five callbacks and checks each one against the schedule before the afternoon shift.",
-        "Your desk lead decides which urgent scheduling exceptions can use a reserved slot.",
-        "Count requests still open at the handoff and how long the oldest has waited.",
-        "One office needs weekday lunch relief from noon to 2 p.m. Include a trained backup and a daily list of unresolved calls.",
-        "A caller already has a visit at a second location. Should anyone add a second booking?",
-        "Your staff handle check-in. We cover agreed hours or overflow, own the callback list and give your lead the unresolved items at shift change."
-      ],
-      "calls": [
-        "Phones and scheduling",
-        "Which callers still need an answer?",
-        32,
-        "requests",
-        26,
-        "scheduled",
-        6,
-        "need follow-up",
-        "The scheduling coordinator checks the six open requests against the approved appointment types and returns the calls.",
-        "Your scheduler approves departures from the booking rules.",
-        "Divide appointments booked by eligible appointment requests. Review cancellations separately.",
-        "Cover two busy morning hours at two offices. Include scheduling, same-day callbacks and supervisor review.",
-        "The assistant suggests the first open slot. Is it the right visit type?",
-        "Your team answers first. We pick up overflow and work missed requests. Your scheduler approves exceptions to the booking rules."
-      ],
-      "recall": [
-        "Patient recall",
-        "Who’s still waiting for a call?",
-        60,
-        "due for review",
-        48,
-        "reviewed",
-        12,
-        "to check",
-        "The recall coordinator checks the remaining names against current bookings and contact preferences before reaching out.",
-        "Your office sets the recall rules and decides how to handle a disputed due date.",
-        "Track completed exams separately from bookings. Compare weeks with similar doctor hours and open slots.",
-        "Review 60 names each week at one location. Remove existing appointments, follow contact preferences and track attendance where available.",
-        "Yesterday’s list says a patient is due. The patient booked this morning. Should a reminder go out?",
-        "Your office approves the list and sends the first reminder. We work the nonresponses, check for existing bookings and follow up on requests."
-      ],
-      "benefits": [
-        "Insurance verification",
-        "Which benefits still need a call before tomorrow?",
-        24,
-        "visits",
-        18,
-        "checked",
-        6,
-        "to verify",
-        "The verification coordinator follows up with payers on six open checks and records the source and time of each response.",
-        "Your insurance lead reviews conflicting answers before anyone discusses an estimate with a patient.",
-        "Count unresolved checks per 100 scheduled visits at the agreed cutoff.",
-        "Review 24 visits for tomorrow at one office. Include payer follow-up, a 4 p.m. exception list and a backup for absences.",
-        "A portal says active, but the plan details disagree. Is the estimate ready to share?",
-        "Your staff run the first check. We follow up on missing benefits with payers and bring conflicting answers to your insurance lead."
-      ],
-      "optical": [
-        "Optical orders",
-        "Who is checking with the lab today?",
-        16,
-        "open orders",
-        13,
-        "on track",
-        3,
-        "past due",
-        "The optical coordinator checks the three late orders with the lab and sets a time for the next patient update.",
-        "Your optician checks the finished glasses before anyone offers pickup.",
-        "Count overdue orders without an update by the promised time.",
-        "Track 16 open orders across two labs. Include follow-up on delays and patient updates through a confirmed handoff to the optician.",
-        "The lab says shipped. Can the assistant tell the patient to come in?",
-        "Your optician checks the actual pair. We chase late shipments, keep the patient updated and wait for your optician’s approval before confirming pickup."
-      ],
-      "inventory": [
-        "Inventory and vendor credits",
-        "Did the vendor actually credit the return?",
-        15,
-        "returns",
-        11,
-        "credited",
-        4,
-        "unmatched",
-        "The inventory coordinator matches each return to the statement and follows up with the vendor on the four gaps.",
-        "Your buyer approves substitutions. Your accounting lead authorizes any adjustment.",
-        "Compare the value of credits still missing with the prior statement. Keep pending requests separate from posted credits.",
-        "Match 15 returns to one monthly statement. Include vendor follow-up and a list of missing credits for the buyer.",
-        "The vendor accepted a return. Has the credit appeared on the statement?",
-        "Your opticians ship returns. We match each item to the vendor statement and follow up on missing credits. Your manager approves adjustments."
-      ],
-      "billing": [
-        "Billing and reconciliation",
-        "Which deposits still need an explanation?",
-        22,
-        "deposits",
-        19,
-        "matched",
-        3,
-        "unresolved",
-        "The billing coordinator compares the three exceptions with the remittance records and flags possible duplicates.",
-        "Your billing lead approves a correction before anyone posts an adjustment.",
-        "Track the count, age and value of unmatched deposits after each review.",
-        "Compare 22 deposits with remittance records each week. Include discrepancy research and a handoff to your billing lead.",
-        "Two deposits show the same amount. Is that enough to mark one as a duplicate?",
-        "Your team posts payments. We research unmatched deposits and duplicate references, then hand your billing lead a short list of decisions."
-      ],
-      "manager": [
-        "Multi-location operations",
-        "Which offices still need your help?",
-        5,
-        "offices",
-        3,
-        "up to date",
-        2,
-        "need review",
-        "The group coordinator checks the open work at two locations, assigns a backup and sets the next review time.",
-        "Your operations lead approves changes to staffing or local rules.",
-        "Compare overdue work per 100 requests by location using the same cutoff.",
-        "Review five offices at the end of each shift. Include local exceptions, backup assignments and a weekly review with the group lead.",
-        "Two locations report different totals. Did they use the same deadline and volume?",
-        "Your leads supervise their teams. We compare decisions across offices, review a sample together and help clarify the rules that keep triggering questions."
-      ]
-    }
-  </script>
+  <PracticeExamples />
   <section class="wrap feature-episode">
     <img
       loading="lazy"
@@ -1589,7 +1208,7 @@ const photoSizes = '(max-width: 820px) 90vw, min(43vw, 608px)';
   <section class="endcap finishDay" id="closing-time">
     <div class="wrap">
       <div>
-        <h2>What would get you out the door on time?</h2>
+        <h2>What would get you home on time?</h2>
         <p>
           Start with the task that kept you late yesterday. We’ll work out who can take it on, who covers for
           them and how you’ll know it’s done.

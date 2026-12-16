@@ -19,6 +19,7 @@ interface Props {
 }
 
 import { cover } from '@utils/journal';
+import { calculateReadingTime } from '@utils/formatting';
 const { post } = Astro.props;
 const featuredImage = cover(post.slug, post.data.featuredImage);
 const { title, description, publishDate, modifiedDate, author, category, tags, relatedPosts, seoTitle, seoDescription, canonical, cluster, ctaTheme, funnel, ctaId, faqs } = post.data;
@@ -64,7 +65,7 @@ const metaDescription = seoDescription || description;
 // Calculate reading time and word count (rough estimate: 200 words per minute)
 const content = post.body || '';
 const wordCount = content.split(/\s+/).length;
-const readingTime = Math.ceil(wordCount / 200);
+const readingTime = calculateReadingTime(content);
 
 // Author URL map for schema and linking
 const authorUrlMap: Record<string, string> = {
@@ -151,7 +152,7 @@ const authorInfo = authorData[author] || { role: '', image: '' };
       <h1 class="post-title" itemprop="headline">{title}</h1>
       <p class="post-description" itemprop="description">{description}</p>
       {topCta === 'booking' && (
-        <p class="post-booking"><a class="post-booking-cta" href={cta.topHref ?? discoveryBookingHref('blog-top')}>{cta.topText ?? BOOKING_LABEL}</a></p>
+        <p class="post-booking"><a class="post-booking-cta" href={cta.topHref ?? discoveryBookingHref('blog-top')}>{cta.topText ?? BOOKING_LABEL}</a>{cta.topNote && <small style="display:block;margin-top:.65rem">{cta.topNote}</small>}</p>
       )}
       {topCta === 'confidential' && (
         <p class="post-booking"><a class="post-booking-cta" href={CONFIDENTIAL_HREF}>{CONFIDENTIAL_LABEL}</a></p>

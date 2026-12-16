@@ -6,6 +6,13 @@ This is a review branch. Keep the current domain, forms and CRM settings in plac
 
 Keep [the protected preview](https://mybcat-new-git-codex-mybcat-lead-podcast-handoff-mybcat.vercel.app/) on Vercel. This update supersedes the December 15 inventory and test instructions where they differ. Keep the PR in draft. No production release or new mail to a real inbox is authorized.
 
+### Pricing, design and sources
+
+- [Pricing](../src/pages/pricing.astro) shows a weekly example at the [public starting rate](https://mybcat.com/pricing/) for phone staff. At $10 per hour, 20 hours comes to $200 per week. The slider illustrates the math. Confirm minimum hours, setup fees and current rates with sales before release. Office tasks, AI calls and training need their own quotes.
+- The [homepage lens](../src/components/PracticeLens.astro) switches between two clinic scenes. It works with a keyboard, with reduced motion and without JavaScript. [Browser tests](../tests/studio.spec.ts) cover the lens, weekly estimates, service selections and links to the quote form.
+- The [Dittman story](../src/pages/case-studies/dittman-eye-care.astro) uses the recorded interview and the practice's [Pennsylvania directory](https://www.dittmaneyecare.com/locations/). The recording supports call handling and billing. It does not establish the previous savings figures. Check the [transcribed captions](../public/media/dittman.en.vtt) against the recording before publication.
+- The fill-rate campaign brief reports 6,252 of 7,034 slots filled and 6,550 of 7,199 across two periods with MyBCAT. The [results page](../src/pages/case-studies/index.astro) identifies the periods and denominators. Neither period is a baseline without MyBCAT.
+
 ### One test customer, December 16 at 04:45 UTC
 
 On [6b515ea](https://github.com/AnkitClassicVision/mybcat-new/commit/6b515eac5e7e9cdb70c00ce0d3de367d2a894489), the 390 px QR kit test lost a successful reply and retried. Both saves returned the same receipt and booking ticket. Twenty held one new person, one linked note and one assigned follow-up task. No new deal appeared. The test consumer delivered one alert and one kit to Mailpit. Both attachments matched the source files. Replaying the task added zero messages.

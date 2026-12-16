@@ -28,7 +28,7 @@ faqs:
   - question: "What does this fill rate data not show?"
     answer: "It does not show lift. We do not yet know whether, and how much, any of this came from our work. Both periods in our fill rate reporting were with MyBCAT, so the data shows only where schedules ended up. Lift tracking, which compares each schedule on Monday morning with Friday close, started the week of Nov 23, 2026. We will share results when they exist."
   - question: "What happens in a fill rate review?"
-    answer: "It is a 15-minute call. We go through how you count slots offered and slots filled, and how to put your open slots into the formula. Bring schedule totals for a recent week, not patient details."
+    answer: "It is a 15-minute review. Google reserves a 30-minute slot for this review. We go through how you count slots offered and slots filled, and how to put your open slots into the formula. Bring schedule totals for a recent week, not patient details."
 ---
 
 Appointment fill rate is the share of the slots your schedule offered that patients actually used. Across the 17 optometry practices in our fill rate reporting, it was 91.0% from Oct 24 to Nov 14, 2026, and the average practice still had about 13 open slots a week.

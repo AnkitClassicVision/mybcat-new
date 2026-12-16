@@ -50,7 +50,8 @@ test('the hero carries no figure, and the cost figures state their basis', () =>
   const page = read(pageFile);
   const hero = page.match(/heroSubtitle="([^"]+)"/)[1];
   assert.doesNotMatch(hero, /half|\$|%/);
-  for (const sentence of page.match(/[^.>]*\$45,000\+[^.<]*\./g)) assert.match(sentence, /40 hours a week/);
+  assert.doesNotMatch(page, /\$45,000|half as much/);
+  assert.match(page, /Phone coverage starts at \$\{startingHourlyRate\} an hour/);
   assert.doesNotMatch(page.match(/^\s*title="([^"]+)"/m)[1], /^Optometry Practice Finances:/);
 });
 

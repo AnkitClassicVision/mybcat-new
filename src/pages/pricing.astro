@@ -1,556 +1,343 @@
 ---
 import Studio from '@/layouts/Studio.astro';
+import PracticeExamples from '@/components/PracticeExamples.astro';
+import { startingHourlyRate } from '@data/pricing';
+
+const title = 'Optometry Phone Support and Office Help Pricing | MyBCAT';
+const description = `Phone help starts at $${startingHourlyRate} an hour. Try a weekly cost example and ask for a price for calls, office tasks or AI training.`;
+const hours = 20;
+const hourChoices = [5, 10, 15, 20, 25, 30, 35, 40];
+
+const options = [
+  {
+    id: 'phone', title: 'Phone calls', price: `From $${startingHourlyRate} an hour`,
+    copy: 'We answer calls, book visits and call people back. Tell us when your phones get busy.',
+    links: [
+      ['live', 'Ask about phone staff'],
+      ['ai', 'Ask about AI calls'],
+      ['hybrid', 'Ask about both'],
+    ],
+    note: 'AI calls have a separate price based on how many calls you get and how long they last.',
+  },
+  {
+    id: 'operations', title: 'Office tasks', price: 'Price depends on the job',
+    copy: 'We can check insurance, track glasses or follow up on bills. We can do the whole job or just part of it.',
+    links: [['operations', 'Hand off a job'], ['shared', 'Split the work']],
+    note: 'Tell us how many items you have each week and when you need them done.',
+  },
+  {
+    id: 'training', title: 'AI setup and training', price: 'Priced by project',
+    copy: 'We can set up a tool, teach your team to use it, or do both. Tell us how many people need help.',
+    links: [['consulting', 'Ask about setup'], ['training', 'Ask about training']],
+    note: 'Ask about any extra fees for software or ongoing help.',
+  },
+];
 ---
-
-<Studio
-  title="Optometry Office Support &amp; AI Training Pricing | MyBCAT"
-  description="Compare pricing for managed office work, live coordinators, an AI receptionist, AI consulting and AI training. Request a practice-specific quote."
->
-  <Fragment slot="head">
-    <script is:inline type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "WebPage",
-        "name": "Optometry Office Support & AI Training Pricing | MyBCAT",
-        "description": "Compare pricing for managed office work, live coordinators, an AI receptionist, AI consulting and AI training. Request a practice-specific quote.",
-        "isPartOf": { "@type": "WebSite", "url": "https://mybcat.com/", "name": "MyBCAT" },
-        "url": "https://mybcat.com/pricing/"
-      }
-    </script>
-  </Fragment>
-  <section class="entry wrap adPrice">
-    <div>
-      <div class="kicker">Pricing for practice support</div>
-      <h1>What would it cost to get this off your plate?</h1>
-      <p>
-        A few hours of backup, a managed department and a one-time AI setup need different quotes. Choose how
-        much work you want us to take on.
-      </p>
-      <div class="actions">
-        <a class="btn secondary" href="/book/discovery?src=pricing-hero">
-          Book a Discovery Call
-        </a>
-        <a href="/contact/?interest=operations" class="btn primary">
-          Request a quote
-        </a>
-        <a href="#phone" class="btn secondary">
-          Compare phone coverage
-        </a>
-      </div>
-    </div>
-    <aside id="scope" class="adScope">
-      <div class="adHead">
-        <strong data-s-kind>Managed work</strong>
-        <span>Sample scope</span>
-      </div>
-
-      <h2 data-s-name>Insurance verification</h2>
-      <p data-s-brief>
-        Review 24 visits for tomorrow at one office. Include payer follow-up, a 4 p.m. exception list and a
-        backup for absences.
-      </p>
-      <p data-s-basis>
-        Base the quote on volume, systems, deadlines and the number of exceptions that need investigation.
-      </p>
-
-      <div class="adNext">
-        <a data-s-quote href="/contact/?interest=operations&amp;workflow=benefits" class="btn primary">
-          Discuss this scope
-        </a>
-        <a data-s-next class="text" href="/solutions/insurance-verification/#sample-report">
-          Review a sample report
-        </a>
-      </div>
-
-      <div class="adTools">
-        <a class="text" href="/#work" data-s-change>
-          Change task
-        </a>
-        <button type="button" class="text" hidden data-reset>
-          Start over
-        </button>
-      </div>
-    </aside>
-  </section>
-  <section class="mist ownership">
-    <div class="wrap section">
-      <div class="kicker">Who does the work</div>
-      <h2>Three ways to scope your quote.</h2>
-      <div class="ways">
-        <div>
-          <svg
-            class="ico i-headset"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M3 15v-3a9 9 0 0 1 18 0v3m-1 3q0 4-7 3" />
-            <rect x="3" y="12" width="4" height="7" rx="2" />
-            <rect x="17" y="12" width="4" height="7" rx="2" />
-          </svg>
-          <h3>MyBCAT runs the work</h3>
-          <p>
-            Our manager assigns the work, arranges coverage and checks what is still open. You set the rules
-            and keep the decisions that require your authority.
-          </p>
-          <a class="text" href="/contact/?interest=operations">
-            Hand this off
-          </a>
-        </div>
-        <div>
-          <svg
-            class="ico i-people"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <circle cx="9" cy="8" r="4" />
-            <path d="M2 21v-2a7 5 0 0 1 14 0v2M16 5a3 3 0 0 1 0 6m2 4a6 5 0 0 1 4 5v1" />
-          </svg>
-          <h3>We work alongside your team</h3>
-          <p>
-            Keep the steps you do well. We take a shift, a backlog or a specific follow-up and agree on
-            exactly when it comes back to your staff.
-          </p>
-          <a class="text" href="/contact/?interest=shared">
-            Plan shared coverage
-          </a>
-        </div>
-        <div>
-          <svg
-            class="ico i-sheet"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <rect x="4" y="4" width="16" height="18" rx="3" />
-            <rect x="8" y="2" width="8" height="5" rx="1.5" fill="white" />
-            <path d="M8 12h8m-8 4h5" />
-          </svg>
-          <h3>We equip your staff</h3>
-          <p>
-            We tailor the process to your office, set up approved AI tools where useful and coach your people.
-            Your manager checks performance after training.
-          </p>
-          <a class="text" href="/contact/?interest=training">
-            Equip my team
-          </a>
-        </div>
-      </div>
-    </div>
-  </section>
-  <section id="operations" class="lined">
-    <div class="wrap section split detail">
+<Studio title={title} description={description}>
+  <script slot="head" is:inline type="application/ld+json" set:html={JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: title,
+    description,
+    isPartOf: { '@type': 'WebSite', url: 'https://mybcat.com/', name: 'MyBCAT' },
+    url: 'https://mybcat.com/pricing/',
+  })} />
+  <section class="priceIntro">
+    <div class="wrap adPrice">
       <div>
-        <div class="kicker">Managed office work</div>
-        <h2>What could you stop checking after hours?</h2>
-      </div>
-      <div>
-        <p>
-          For optical orders, benefit checks, payment matching and other tasks, the quote depends on monthly
-          volume, the systems involved and how often someone needs to investigate a discrepancy. We agree on
-          approval limits and reporting before work starts.
-        </p>
-        <a href="/contact/?interest=operations" class="btn secondary">
-          Request a managed service quote
-        </a>
-      </div>
-    </div>
-  </section>
-  <section id="shared" class="mist">
-    <div class="wrap section split detail">
-      <div>
-        <div class="kicker">Shared coverage</div>
-        <h2>Have one shift or one backlog in mind?</h2>
-      </div>
-      <div>
-        <p>
-          Tell us how many items your team finishes in a normal week, what remains and when you need it
-          cleared. We price the hours, follow-up and exceptions assigned to our coordinators.
-        </p>
-        <a href="/contact/?interest=shared" class="btn secondary">
-          Price shared coverage
-        </a>
-      </div>
-    </div>
-  </section>
-  <section id="phone" class="wrap section">
-    <div class="kicker">Phone coverage</div>
-    <h2>Do you need people, AI or both?</h2>
-    <div class="columns plans">
-      <div class="service">
-        <svg
-          class="ico i-headset"
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <path d="M3 15v-3a9 9 0 0 1 18 0v3m-1 3q0 4-7 3" />
-          <rect x="3" y="12" width="4" height="7" rx="2" />
-          <rect x="17" y="12" width="4" height="7" rx="2" />
-        </svg>
-        <h3>Live coordinators</h3>
-        <p>For offices losing calls during the day.</p>
-        <b>What shapes the quote</b>
-        <p>Staffed hours, call peaks, provider rules and follow-up work.</p>
-        <a href="/contact/?interest=live" class="btn secondary">
-          Request a live team quote
-        </a>
-      </div>
-      <div class="service">
-        <svg
-          class="ico i-wave"
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <path d="M3 10v4m4-8v12m5-16v20m5-15v10m4-8v6" />
-        </svg>
-        <h3>AI receptionist</h3>
-        <p>For overflow, evenings and weekends.</p>
-        <b>What shapes the quote</b>
-        <p>Expected call volume, call length, supported tasks and escalation paths.</p>
-        <a href="/contact/?interest=ai" class="btn secondary">
-          Request an AI quote
-        </a>
-      </div>
-      <div class="service">
-        <svg
-          class="ico i-people"
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <circle cx="9" cy="8" r="4" />
-          <path d="M2 21v-2a7 5 0 0 1 14 0v2M16 5a3 3 0 0 1 0 6m2 4a6 5 0 0 1 4 5v1" />
-        </svg>
-        <h3>Combined coverage</h3>
-        <p>For groups that want one process across sites.</p>
-        <b>What shapes the quote</b>
-        <p>Staffed hours plus AI usage, office-specific schedules and recall volume.</p>
-        <a href="/contact/?interest=hybrid" class="btn secondary">
-          Request a combined quote
-        </a>
-      </div>
-    </div>
-  </section>
-  <section id="compare" class="mist">
-    <div class="wrap section split detail">
-      <div>
-        <div class="kicker">Compare options</div>
-        <h2>What should you bring to a pricing call?</h2>
-      </div>
-      <div>
-        <p>
-          An estimate of weekly calls, the hours when your team needs help and the name of your scheduling
-          system. Leave out patient details.
-        </p>
-        <p>
-          For a fair comparison, ask each provider about setup, minimum spend, coverage outside normal hours
-          and how they handle calls that need a person.
-        </p>
+        <div class="kicker">Pricing</div>
+        <h1>Phone help from <em>${startingHourlyRate} an hour.</em></h1>
+        <p>Our team answers your calls and books visits. You tell us when you need help.</p>
         <div class="actions">
-          <a class="btn primary" target="_blank" rel="noopener" href="/book/discovery?src=pricing-plans">
-            <svg
-              class="ico i-calendar"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <rect x="3" y="5" width="18" height="16" rx="3" />
-              <path d="M7 3v4m10-4v4M3 10h18M8 14h2m4 0h2m-8 3h2" />
-            </svg>
-            Discuss pricing
-          </a>
-          <a href="/compare/build-vs-buy/" class="btn secondary">
-            Compare in-house costs
-          </a>
+          <a href="/contact/?interest=live" class="btn primary" data-price-contact>Get my price</a>
+          <a href="/book/discovery?src=pricing-hero" class="text">Book a Discovery Call</a>
         </div>
+        <a class="otherPrices text" href="#options">Office tasks and AI pricing ↓</a>
+      </div>
+
+      <div class="priceDemo" data-rate={startingHourlyRate}>
+        <div class="demoLabel">Example cost per week</div>
+        <output for="hours" aria-live="polite" aria-atomic="true">
+          <strong id="weekCost">${hours * startingHourlyRate}</strong>
+          <span><span id="weekHours">{hours}</span> hours × ${startingHourlyRate}</span>
+        </output>
+        <div class="hourPicker" hidden>
+          <label for="hours">Pick your hours per week</label>
+          <input type="range" id="hours" min={hourChoices[0]} max={hourChoices.at(-1)} step="5" value={hours} aria-describedby="priceNote" />
+          <div class="ticks" aria-hidden="true">
+            {hourChoices.map(n => <span>{n}</span>)}
+          </div>
+        </div>
+        <p id="priceNote">This uses our starting price. Your cost may be higher. Ask about minimum hours and setup fees.</p>
       </div>
     </div>
   </section>
-  <section id="consulting" class="lined">
-    <div class="wrap section split detail">
-      <div>
-        <div class="kicker">AI consulting</div>
-        <h2>Need a project estimate?</h2>
-      </div>
-      <div>
-        <p>
-          A workflow assessment, <a href="/ai-implementation/">workspace configuration and testing</a> can be
-          priced as a project. We separate that work from recurring management, ongoing support and any vendor
-          subscriptions. Confirm usage and license costs before choosing a platform.
-        </p>
-        <a href="/contact/?interest=consulting" class="btn secondary">
-          Discuss consulting fees
-        </a>
-      </div>
-    </div>
-  </section>
-  <section id="training" class="mist">
-    <div class="wrap section split detail">
-      <div>
-        <div class="kicker">AI training for optometry teams</div>
-        <h2>What will AI training cost?</h2>
-      </div>
-      <div>
-        <p>
-          You can book AI training on its own or include it in a workflow rollout. Your quote depends on team
-          size, locations, tools, the tasks you want to practice and follow-up coaching.
-        </p>
-        <p>
-          Choose one task to start, or <a href="/optometry-staff-training/#practice">try an AI exercise</a>{' '}
-          before you ask for a quote.
-        </p>
-        <a href="/contact/?interest=training" class="btn primary">
-          Request an AI training quote
-        </a>
-      </div>
-    </div>
-  </section>
-  <section class="wrap section questions">
+
+  <section class="wrap pickedTask" id="scope" hidden>
     <div>
-      <div class="kicker">Common questions</div>
-      <h2>Before you decide.</h2>
+      <div class="kicker">Your example · <span data-s-kind></span></div>
+      <h2 data-s-name></h2>
+      <p data-s-brief></p>
+      <p data-s-basis></p>
     </div>
     <div>
-      <details>
-        <summary>
-          Do you work with single-location practices?
-          <svg
-            class="ico i-plus"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M12 4v16M4 12h16" />
-          </svg>
-        </summary>
-        <p>
-          Yes. We review call patterns and staffing for single offices and groups. With multiple sites, we
-          also map provider schedules, appointment types and location-specific rules.
-        </p>
-      </details>
-      <details>
-        <summary>
-          Can we start with one location?
-          <svg
-            class="ico i-plus"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M12 4v16M4 12h16" />
-          </svg>
-        </summary>
-        <p>
-          Yes. Start with one office and one recurring issue. Compare the backlog, time spent and completed
-          work before deciding whether to expand.
-        </p>
-      </details>
-      <details>
-        <summary>
-          How do I estimate what we could recover?
-          <svg
-            class="ico i-plus"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M12 4v16M4 12h16" />
-          </svg>
-        </summary>
-        <p>
-          Use the <a href="/resources/roi-calculator/">missed call calculator</a> to compare realistic
-          appointment capacity and visit contribution with a proposed fee.
-        </p>
-      </details>
+      <a data-s-quote href="/contact/?interest=operations" class="btn primary">Get a price for this task</a>
+      <a data-s-next class="text" href="/how-it-works/">See a sample report</a>
+      <div class="adTools">
+        <a class="text" href="/#work" data-s-change>Change task</a>
+        <button type="button" class="text" data-reset>Start over</button>
+      </div>
     </div>
   </section>
-  <script is:inline type="application/json" id="scopeData">
-    {
-      "coverage": [
-        "Front desk coverage",
-        "Who takes over at lunch?",
-        42,
-        "requests",
-        37,
-        "resolved",
-        5,
-        "open callbacks",
-        "The backup coordinator takes the five callbacks and checks each one against the schedule before the afternoon shift.",
-        "Your desk lead decides which urgent scheduling exceptions can use a reserved slot.",
-        "Count requests still open at the handoff and how long the oldest has waited.",
-        "One office needs weekday lunch relief from noon to 2 p.m. Include a trained backup and a daily list of unresolved calls.",
-        "A caller already has a visit at a second location. Should anyone add a second booking?",
-        "Your staff handle check-in. We cover agreed hours or overflow, own the callback list and give your lead the unresolved items at shift change."
-      ],
-      "calls": [
-        "Phones and scheduling",
-        "Which callers still need an answer?",
-        32,
-        "requests",
-        26,
-        "scheduled",
-        6,
-        "need follow-up",
-        "The scheduling coordinator checks the six open requests against the approved appointment types and returns the calls.",
-        "Your scheduler approves departures from the booking rules.",
-        "Divide appointments booked by eligible appointment requests. Review cancellations separately.",
-        "Cover two busy morning hours at two offices. Include scheduling, same-day callbacks and supervisor review.",
-        "The assistant suggests the first open slot. Is it the right visit type?",
-        "Your team answers first. We pick up overflow and work missed requests. Your scheduler approves exceptions to the booking rules."
-      ],
-      "recall": [
-        "Patient recall",
-        "Who’s still waiting for a call?",
-        60,
-        "due for review",
-        48,
-        "reviewed",
-        12,
-        "to check",
-        "The recall coordinator checks the remaining names against current bookings and contact preferences before reaching out.",
-        "Your office sets the recall rules and decides how to handle a disputed due date.",
-        "Track completed exams separately from bookings. Compare weeks with similar doctor hours and open slots.",
-        "Review 60 names each week at one location. Remove existing appointments, follow contact preferences and track attendance where available.",
-        "Yesterday’s list says a patient is due. The patient booked this morning. Should a reminder go out?",
-        "Your office approves the list and sends the first reminder. We work the nonresponses, check for existing bookings and follow up on requests."
-      ],
-      "benefits": [
-        "Insurance verification",
-        "Which benefits still need a call before tomorrow?",
-        24,
-        "visits",
-        18,
-        "checked",
-        6,
-        "to verify",
-        "The verification coordinator follows up with payers on six open checks and records the source and time of each response.",
-        "Your insurance lead reviews conflicting answers before anyone discusses an estimate with a patient.",
-        "Count unresolved checks per 100 scheduled visits at the agreed cutoff.",
-        "Review 24 visits for tomorrow at one office. Include payer follow-up, a 4 p.m. exception list and a backup for absences.",
-        "A portal says active, but the plan details disagree. Is the estimate ready to share?",
-        "Your staff run the first check. We follow up on missing benefits with payers and bring conflicting answers to your insurance lead."
-      ],
-      "optical": [
-        "Optical orders",
-        "Who is checking with the lab today?",
-        16,
-        "open orders",
-        13,
-        "on track",
-        3,
-        "past due",
-        "The optical coordinator checks the three late orders with the lab and sets a time for the next patient update.",
-        "Your optician checks the finished glasses before anyone offers pickup.",
-        "Count overdue orders without an update by the promised time.",
-        "Track 16 open orders across two labs. Include follow-up on delays and patient updates through a confirmed handoff to the optician.",
-        "The lab says shipped. Can the assistant tell the patient to come in?",
-        "Your optician checks the actual pair. We chase late shipments, keep the patient updated and wait for your optician’s approval before confirming pickup."
-      ],
-      "inventory": [
-        "Inventory and vendor credits",
-        "Did the vendor actually credit the return?",
-        15,
-        "returns",
-        11,
-        "credited",
-        4,
-        "unmatched",
-        "The inventory coordinator matches each return to the statement and follows up with the vendor on the four gaps.",
-        "Your buyer approves substitutions. Your accounting lead authorizes any adjustment.",
-        "Compare the value of credits still missing with the prior statement. Keep pending requests separate from posted credits.",
-        "Match 15 returns to one monthly statement. Include vendor follow-up and a list of missing credits for the buyer.",
-        "The vendor accepted a return. Has the credit appeared on the statement?",
-        "Your opticians ship returns. We match each item to the vendor statement and follow up on missing credits. Your manager approves adjustments."
-      ],
-      "billing": [
-        "Billing and reconciliation",
-        "Which deposits still need an explanation?",
-        22,
-        "deposits",
-        19,
-        "matched",
-        3,
-        "unresolved",
-        "The billing coordinator compares the three exceptions with the remittance records and flags possible duplicates.",
-        "Your billing lead approves a correction before anyone posts an adjustment.",
-        "Track the count, age and value of unmatched deposits after each review.",
-        "Compare 22 deposits with remittance records each week. Include discrepancy research and a handoff to your billing lead.",
-        "Two deposits show the same amount. Is that enough to mark one as a duplicate?",
-        "Your team posts payments. We research unmatched deposits and duplicate references, then hand your billing lead a short list of decisions."
-      ],
-      "manager": [
-        "Multi-location operations",
-        "Which offices still need your help?",
-        5,
-        "offices",
-        3,
-        "up to date",
-        2,
-        "need review",
-        "The group coordinator checks the open work at two locations, assigns a backup and sets the next review time.",
-        "Your operations lead approves changes to staffing or local rules.",
-        "Compare overdue work per 100 requests by location using the same cutoff.",
-        "Review five offices at the end of each shift. Include local exceptions, backup assignments and a weekly review with the group lead.",
-        "Two locations report different totals. Did they use the same deadline and volume?",
-        "Your leads supervise their teams. We compare decisions across offices, review a sample together and help clarify the rules that keep triggering questions."
-      ]
-    }
-  </script>
-  <section class="endcap">
+
+  <section id="options" class="wrap choices">
+    <h2>What do you need?</h2>
+    {options.map(({id, title, price, copy, links, note}, i) => (
+      <details id={id}>
+        <summary>
+          <span class="indexNo" aria-hidden="true">0{i+1}</span>
+          <strong>{title}</strong>
+          <span class="basis">{price}</span>
+          <span class="toggle" aria-hidden="true"></span>
+        </summary>
+        <div class="choiceBody">
+          <div>
+            <p>{copy}</p>
+            <p>{note}</p>
+            {id === 'training' && <p><a href="/ai-implementation/">See a setup</a> or <a href="/optometry-staff-training/#practice">try a staff exercise</a>.</p>}
+          </div>
+          <div>
+            {links.map(([interest, label]) => (
+              <a href={'/contact/?interest=' + interest} class="text" id={['shared', 'consulting'].includes(interest) ? interest : undefined}>{label}</a>
+            ))}
+          </div>
+        </div>
+      </details>
+    ))}
+  </section>
+
+  <section id="compare" class="pricePrep">
     <div class="wrap">
       <div>
-        <h2>What would you like off your plate first?</h2>
-        <p>
-          Bring one example from a busy day. We’ll talk through who could take it over, what stays with you
-          and how you’ll know it’s done. No patient details needed.
-        </p>
+        <h2>Ready for a quote?</h2>
+        <p>Tell us what you need help with, how often and what tools you use. Estimates are fine. Leave out patient details.</p>
+        <a class="btn primary" target="_blank" rel="noopener" href="/book/discovery?src=pricing-plans">Discuss pricing</a>
       </div>
-      <a href="/contact/?interest=operations" class="btn white">
-        Talk to our team
-      </a>
+      <div class="priceLinks">
+        <a href="/compare/build-vs-buy/">Compare the cost of hiring</a>
+        <a href="/resources/roi-calculator/">See what missed calls could cost</a>
+        <a href="/contact/?interest=operations">Request a quote</a>
+      </div>
     </div>
   </section>
+  <PracticeExamples />
 </Studio>
+
+<script>
+  const demo = document.querySelector<HTMLElement>('.priceDemo')!;
+  const range = demo.querySelector<HTMLInputElement>('#hours')!;
+  const rate = Number(demo.dataset.rate);
+  const ticks = demo.querySelectorAll('.ticks span');
+  function showWeek() {
+    const hours = range.valueAsNumber;
+    demo.querySelector('#weekCost')!.textContent = '$' + hours * rate;
+    demo.querySelector('#weekHours')!.textContent = String(hours);
+    range.setAttribute('aria-valuetext', hours + ' hours per week');
+    ticks.forEach(tick => tick.classList.toggle('selected', tick.textContent === String(hours)));
+    range.style.setProperty('--fill', ((hours - Number(range.min)) / (Number(range.max) - Number(range.min))) * 100 + '%');
+  }
+  range.addEventListener('input', showWeek);
+  showWeek();
+  demo.querySelector<HTMLElement>('.hourPicker')!.hidden = false;
+
+  // Keep old links to individual services usable after grouping them.
+  function openOption() {
+    const target = document.getElementById(location.hash.slice(1));
+    const detail = target?.closest<HTMLDetailsElement>('.choices details');
+    if (detail) {
+      detail.open = true;
+      detail.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
+  }
+  window.addEventListener('hashchange', openOption);
+  openOption();
+</script>
+
+<style>
+  .priceIntro {
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+  }
+  .adPrice {
+    padding-block: clamp(48px, 6vw, 96px);
+    gap: 7%;
+    grid-template-columns: 1.09fr 1fr;
+  }
+  .adPrice h1 {
+    margin: 24px 0 16px;
+    font: 400 clamp(3.1rem, 5.6vw, 5.6rem)/.99 var(--display);
+    letter-spacing: -.045em;
+    word-spacing: .035em;
+  }
+  .adPrice h1 em {
+    display: block;
+    color: var(--sea);
+  }
+  .adPrice > div > p {
+    max-width: 44ch;
+    text-wrap: pretty;
+  }
+  .actions { gap: 12px 24px; margin-top: 26px; }
+  .otherPrices { display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; font-size: .94rem; }
+  .priceDemo {
+    background: var(--ink);
+    color: #fff;
+    padding: clamp(24px, 3.3vw, 54px);
+    border-radius: 5px;
+    font-variant-numeric: tabular-nums;
+  }
+  .demoLabel { font-weight: 650; font-size: 1.07rem; }
+  output {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    font: 600 clamp(1rem, 1.38vw, 1.28rem)/1.3 var(--title);
+    padding: 30px 0 20px;
+    border-bottom: 1px dashed #719994;
+    color: #e1f6ed;
+  }
+  output strong {
+    font: 400 clamp(4.4rem, 6.3vw, 6rem)/.86 var(--display);
+    color: var(--lime);
+    letter-spacing: -.055em;
+  }
+  .hourPicker { margin: 24px auto; }
+  .hourPicker label { display: block; font-size: .975rem; }
+  #hours {
+    --fill: 42.86%;
+    appearance: none;
+    width: 100%;
+    cursor: pointer;
+    /* Extend the native slider over the tick labels so the numbers work by touch. */
+    height: 66px;
+    padding: 0 0 22px;
+    box-sizing: border-box;
+    display: block;
+    margin: 0;
+    accent-color: var(--lime);
+    background: linear-gradient(to right, var(--lime) var(--fill), #60807c var(--fill)) center / 100% 4px no-repeat;
+    background-origin: content-box;
+  }
+  #hours::-webkit-slider-thumb {
+    appearance: none;
+    background: var(--lime);
+    width: 25px;
+    height: 25px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 5px #c3f6a72b;
+  }
+  #hours::-moz-range-thumb {
+    background: var(--lime);
+    width: 25px;
+    height: 25px;
+    border: 0;
+    border-radius: 50%;
+    box-shadow: 0 0 0 5px #c3f6a72b;
+  }
+  #hours:focus-visible { outline-color: var(--lime); }
+  .ticks {
+    display: flex;
+    justify-content: space-between;
+    font-size: .88rem;
+    line-height: 22px;
+    margin-top: -22px;
+    pointer-events: none;
+    color: #d5eae4;
+  }
+  .ticks span { text-align: center; width: 25px; }
+  .ticks .selected { color: var(--lime); font-weight: 800; }
+  #priceNote { font-size: .925rem; line-height: 1.45; color: #d5eae4; }
+  .choices { padding-block: clamp(48px, 5.5vw, 88px); }
+  .choices h2 { margin: 0 0 32px; }
+  .choices details { border-top: 1px solid var(--line); }
+  .choices details:last-child { border-bottom: 1px solid var(--line); }
+  .choices summary {
+    list-style: none;
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr) auto 32px;
+    align-items: center;
+    gap: 22px;
+    padding-block: 24px;
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary strong {
+    font: 400 clamp(1.9rem, 2.65vw, 2.85rem)/1.08 var(--display);
+    letter-spacing: -.042em;
+    padding-top: .13em;
+  }
+  summary:hover strong, details[open] strong, .indexNo, .basis { color: var(--sea); }
+  .indexNo { font-size: .87rem; font-variant-numeric: tabular-nums; }
+  .basis { font: 680 1rem/1.3 var(--title); }
+  .toggle {
+    background: linear-gradient(currentColor 0 0) center/20px 2px no-repeat,
+                linear-gradient(currentColor 0 0) center/2px 20px no-repeat;
+    height: 28px;
+  }
+  details[open] .toggle { background-size: 20px 2px, 2px 0; }
+  .choiceBody, .pickedTask, .pricePrep .wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(265px, .64fr);
+    gap: 7%;
+  }
+  .choiceBody { padding: 0 54px 24px 74px; }
+  .choiceBody p, .pickedTask p { max-width: 53ch; margin-bottom: 10px; }
+  .choiceBody a.text, .pickedTask a.text { display: flex; align-items: center; min-height: 44px; }
+  .pickedTask { border-bottom: 1px solid var(--line); padding-block: 44px; align-items: center; }
+  .pickedTask h2 { margin-bottom: 12px; }
+  .pickedTask .btn { margin-bottom: 10px; }
+  .pricePrep { background: var(--pale); }
+  .pricePrep .wrap { padding-block: clamp(40px, 5vw, 80px); align-items: center; }
+  .pricePrep h2 { margin-top: 0; }
+  .pricePrep p { max-width: 48ch; }
+  .priceLinks a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1em;
+    padding-block: 17px;
+    border-bottom: 1px solid #bbd6cd;
+    color: var(--sea);
+    font-weight: 650;
+  }
+  .priceLinks a::after { content: '→' / ''; }
+  .priceLinks a:hover { text-decoration: underline; }
+  @media (max-width: 850px) {
+    .adPrice, .pickedTask, .pricePrep .wrap, .choiceBody { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+    .adPrice { padding-block: 28px 34px; gap: 14px; }
+    .adPrice h1 { font-size: clamp(2.5rem, 12vw, 4.25rem); margin: 16px 0 10px; }
+    .adPrice .actions { display: flex; align-items: center; gap: 5px 17px; margin-top: 16px; }
+    .adPrice .actions a { font-size: .93rem; width: auto; padding-inline: 0; }
+    .adPrice .actions .primary { padding-inline: 18px; }
+    .adPrice .actions .text { padding-block: 12px; }
+    .otherPrices { margin-top: 0; }
+    .priceDemo { padding: 24px; }
+    output { padding-block: 20px 14px; }
+    output strong { font-size: 3.65rem; }
+    .hourPicker { margin: 14px auto; }
+    .choices summary { grid-template-columns: 31px 1fr 28px; gap: 4px 8px; padding-block: 18px; }
+    .indexNo, .toggle { grid-row: 1/3; }
+    .toggle { grid-column: 3; }
+    .basis { grid-column: 2; font-size: .9rem; }
+    .choiceBody { padding: 0 0 20px 39px; gap: 4px; }
+  }
+  @media (max-width: 370px) {
+    .priceDemo { padding: 18px; }
+    output { gap: 6px 10px; }
+    output strong { font-size: 3.05rem; }
+    .adPrice .actions a { font-size: .84rem; }
+    .adPrice .actions .primary { padding-inline: 12px; }
+    .choiceBody { padding-left: 0; }
+  }
+</style>

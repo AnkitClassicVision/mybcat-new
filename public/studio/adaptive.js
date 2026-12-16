@@ -142,72 +142,39 @@
       strip.hidden = !active;
       strip.querySelector('span').textContent = name + ' · ' + labels[mode];
       if (active) {
-        prep('.pitch .trust a', 'See the ' + name.toLowerCase() + ' example');
-        one('.pitch .trust a').href = '#sample-report';
+        prep('.hero .trust a', 'See the ' + name.toLowerCase() + ' example');
+        one('.hero .trust a').href = '#sample-report';
       } else {
-        link('.pitch .trust a', '/case-studies/', 'See how one practice grew to five locations');
+        link('.hero .trust a', '#interview', 'Watch Dr. Dittman');
       }
     }
-    const sharedScope = {
-      coverage: 'For example, ask us to cover lunch and follow up on five outstanding callbacks.',
-      calls: 'For example, send us six booking requests still open after the morning rush.',
-      recall: 'For example, start with the 12 names still awaiting review after the first reminder.',
-      benefits: 'For example, your team checks 24 visits. We take over the six that still need verification.',
-      optical: 'For example, ask us to follow up with the lab on three overdue orders.',
-      inventory: 'For example, ask us to investigate four missing credits on this month’s statement.',
-      billing: 'For example, have us research the three deposits that did not match.',
-      manager: 'For example, ask us to review two offices with outstanding work at shift change.',
-    };
     function updatePrice(active) {
       const [name, , , , , , , , , , , scope, challenge, shared] = info();
-      one('.adPrice').dataset.task = task;
-      one('.adPrice').dataset.selected = String(active);
-      one('.adPrice').dataset.view = mode;
-      const team = mode === 'training',
-        split = mode === 'shared',
-        compare = ['coverage', 'calls'].includes(task);
+      const team = mode === 'training';
+      const split = mode === 'shared';
+      const compare = ['coverage', 'calls'].includes(task);
+      one('#scope').hidden = !active;
       prep('[data-s-name]', name);
-      prep('[data-s-kind]', labels[mode]);
-      prep(
-        '[data-s-brief]',
-        team
-          ? challenge +
-              ' Start with one team, a practice-owned workspace and two fictional cases for this task.'
-          : split
-            ? shared
-            : scope,
-      );
-      prep(
-        '[data-s-basis]',
-        team
-          ? 'Price setup and coaching as a project. Quote ongoing review or staff coverage separately.'
-          : split
-            ? sharedScope[task] + ' Include the time your staff still spend on approvals.'
-            : compare
-              ? 'Compare the same hours, supervision and backup when you price an in-house hire.'
-              : 'Base the quote on volume, systems, deadlines and the number of exceptions that need investigation.',
-      );
-      link(
-        '[data-s-quote]',
-        request(),
-        team ? 'Plan team training' : split ? 'Discuss shared coverage' : 'Discuss this scope',
-      );
-      link(
-        '.adPrice .actions .primary',
-        active ? request() : '/contact/?interest=operations',
-        team ? 'Request a project quote' : 'Request a quote',
-      );
+      prep('[data-s-kind]', team ? 'Your team learns' : split ? 'We share it' : 'We handle it');
+      prep('[data-s-brief]', team ? challenge : split ? shared : scope);
+      prep('[data-s-basis]', team
+        ? 'We price the class by team size and what you want to learn.'
+        : split
+          ? 'Tell us which steps you want us to take and when you need help.'
+          : 'Tell us how much work you have each week and when it needs to be done.');
+      link('[data-s-quote]', request(), team ? 'Ask about training' : 'Get a price for this task');
       link(
         '[data-s-next]',
         team ? '/ai-implementation/' : compare ? '/compare/build-vs-buy/' : routes[task] + '#sample-report',
-        team ? 'See a custom AI setup' : compare ? 'Compare in-house costs' : 'Review a sample report',
+        team ? 'See an AI setup' : compare ? 'Compare costs' : 'See a sample report',
       );
-      link('[data-s-change]', active ? '/' + current() + '#work' : '/#work');
-      one('[data-reset]').hidden = !active;
+      link('[data-s-change]', '/' + current() + '#work');
     }
-    function choose() {
-      task = one('[data-example][aria-pressed="true"]').dataset.example;
-      mode = one('[data-mode][aria-pressed="true"]').dataset.mode;
+    function choose(event) {
+      // Read the actual choice, independent of the update order of the other seven panels.
+      const choice = event.currentTarget.dataset;
+      task = choice.example || task;
+      mode = choice.mode || mode;
       remember(task, mode, true);
       history.replaceState(history.state, '', '/' + current() + '#work');
       updateReport(true);
@@ -227,14 +194,14 @@
         forget();
         task = pricing ? 'benefits' : 'coverage';
         mode = 'operations';
-        history.replaceState(history.state, '', path + (home ? '#work' : '#scope'));
+        history.replaceState(history.state, '', path + (home ? '#work' : ''));
         if (home) {
           window.selectPracticeTask(task, mode);
           updateReport(false);
           one('[data-example="coverage"]').focus();
         } else {
           updatePrice(false);
-          one('[data-s-change]').focus();
+          one('[data-price-contact]').focus();
         }
       });
     }

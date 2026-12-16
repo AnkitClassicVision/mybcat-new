@@ -4,6 +4,9 @@
   const burger = $('.burger'),
     menu = $('nav'),
     chooser = all('.dropdown > button');
+  for (const link of menu.querySelectorAll('a')) {
+    if (link.pathname === location.pathname) link.setAttribute('aria-current', 'page');
+  }
   function hideMenus() {
     chooser.forEach((b) => {
       b.setAttribute('aria-expanded', 'false');

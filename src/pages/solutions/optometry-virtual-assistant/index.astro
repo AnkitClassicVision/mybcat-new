@@ -1,4 +1,5 @@
 ---
+import PracticeInterview from '@/components/PracticeInterview.astro';
 import Studio from '@/layouts/Studio.astro';
 ---
 
@@ -147,31 +148,7 @@ import Studio from '@/layouts/Studio.astro';
       />
     </div>
   </section>
-  <section class="wrap section quote">
-    <div>
-      <div class="kicker">From a practice owner</div>
-      <blockquote>
-        “You have taken a process that we were challenged with, we struggled, and once we got the little kinks
-        figured out, you just run with it.”
-      </blockquote>
-      <p>
-        <strong>Dr. Michael Dittman</strong>
-        <br />
-        Owner, Dittman Eye Care · 5 locations
-      </p>
-      <a href="/case-studies/" class="text">
-        Read the practice story
-      </a>
-    </div>
-    <video
-      controls
-      playsinline
-      preload="none"
-      poster="/media/final-optimized-landscape.webp"
-      aria-label="Dr. Dittman on working with MyBCAT"
-      src="/media/dittman-optimized.mp4"
-    ></video>
-  </section>
+  <PracticeInterview />
   <section class="mist ownership">
     <div class="wrap section">
       <div class="kicker">Who does the work</div>

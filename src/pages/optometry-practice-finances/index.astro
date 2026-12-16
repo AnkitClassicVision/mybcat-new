@@ -13,6 +13,7 @@ import Quote from '@/components/sections/Quote.astro';
 import CTA from '@/components/sections/CTA.astro';
 import { serializeSchema } from '@utils/schema';
 import { company } from '@data/company';
+import { startingHourlyRate } from '@data/pricing';
 import { testimonials } from '@data/testimonials';
 import { discoveryBookingHref } from '@data/navigation';
 import { BOOKING_LABEL } from '@utils/booking.mjs';
@@ -58,7 +59,7 @@ const faqs = [
   },
   {
     question: 'How much does MyBCAT cost compared with an in-office receptionist?',
-    answer: 'Our pricing page lists plans starting at $10/hr and puts a full-time receptionist at $45,000+ a year for 40 hours a week. By our own estimate, the same work often costs about half as much with us. Your numbers will differ, and a discovery call works them out.'
+    answer: `Phone coverage starts at $${startingHourlyRate} an hour. Ask for a quote for the hours and tasks you need. Compare it with the cost of wages, benefits, training and backup for the same hours.`
   },
   {
     question: 'Is MyBCAT a virtual assistant staffing agency?',
@@ -107,14 +108,15 @@ const serviceSchema = {
         <p>Across the 17 optometry practices in our fill rate reporting, 91.0% of appointment slots were filled from Oct 24 to Nov 14, 2026 (6,550 of 7,199), compared with 88.9% in the earlier window, Sept 19 to Oct 3 (6,252 of 7,034).</p>
         <p>Both periods were with MyBCAT, so this shows only where schedules ended up, not whether, or how much, our work changed them.</p>
         <p class="fill-rate-links">{fillRatePostLive && <a href={fillRatePostHref}>How we measure fill rate and what an open slot costs</a>}<a class="fill-rate-cta" href={fillRateBookingHref}>Book a 15-minute fill rate review</a></p>
+        <p>Google reserves a 30-minute slot for this review.</p>
       </aside>
     </section>
 
     <section class="finance-section" aria-labelledby="bottom-line-title">
       <p class="section-label">Bottom line</p>
-      <h2 id="bottom-line-title">Lower front-desk labor cost</h2>
-      <p>Our <a href="/pricing/">pricing page</a> compares a full-time receptionist, at $45,000+ a year with salary, benefits, and training for 40 hours a week, with MyBCAT plans starting at $10/hr.</p>
-      <p>By our own estimate, the same front-desk work often costs about half as much with us as it does in the office. Your numbers will differ, so a discovery call works them out for your practice.</p>
+      <h2 id="bottom-line-title">What does it cost to cover your front desk?</h2>
+      <p><a href="/pricing/">Phone coverage starts at ${startingHourlyRate} an hour</a>. Your quote depends on how many calls you get, when you need help and which tasks we handle.</p>
+      <p>Compare the same hours and tasks. Add up wages, benefits, training and backup at your office. Then <a href="/compare/build-vs-buy/">compare that cost with your quote</a> and the work your team will keep.</p>
       <Quote quote={profitQuote.quote} author={profitQuote.author} title={[profitQuote.title, profitQuote.company].filter(Boolean).join(', ')} />
     </section>
 

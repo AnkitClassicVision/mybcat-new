@@ -14,7 +14,8 @@ import { company } from '@data/company';
 import { execSync } from 'node:child_process';
 
 export function getStaticPaths() {
-  return caseStudies.map(study => ({
+  // The filmed interview has its own page without the metrics template.
+  return caseStudies.filter(study => study.slug !== 'dittman-eye-care').map(study => ({
     params: { slug: study.slug },
     props: { study }
   }));
@@ -291,7 +292,7 @@ const articleSchema = generateArticleSchema({
             <a href={`/case-studies/${other.slug}/`} class="other-card">
               <span class="other-industry">{other.industry}</span>
               <h4>{other.client}</h4>
-              <p>{other.metrics[0].value} {other.metrics[0].label}</p>
+              <p>{other.metrics.length ? other.metrics[0].value + ' ' + other.metrics[0].label : other.title}</p>
             </a>
           ))}
         </div>
