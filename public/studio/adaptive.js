@@ -95,7 +95,7 @@
         if (pricing) {
           prep('[data-s-name]', name);
           prep('[data-s-question]', title);
-          prep('[data-s-kind]', training ? 'Your training' : shared ? 'How we share the work' : 'Your specialist');
+          prep('[data-s-kind]', training ? 'Your training' : shared ? 'How we share the work' : 'Our team at work');
           prep('[data-s-brief]', action);
           prep('[data-s-tools]', training ? 'What you’ll practice' : 'Our software');
           prep('[data-s-tech]', training

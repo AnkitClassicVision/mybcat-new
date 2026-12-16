@@ -52,7 +52,7 @@ const options = [
         <p>Our optometry specialists use software we build. Your price depends on the work you choose.</p>
 
         <div class="goalLabel">
-          <label for="practice-goal">Your goal</label>
+          <label for="practice-goal">Pick your goal</label>
           <button type="button" class="text" data-reset hidden>Start over</button>
         </div>
         <div class="taskSelect goalPicker">
@@ -74,7 +74,7 @@ const options = [
         </div>
         <dl aria-labelledby="case-question">
           <div class="workExample">
-            <dt data-s-kind>Your specialist</dt>
+            <dt data-s-kind>Our team at work</dt>
             <dd data-s-brief>{first.specialist}</dd>
           </div>
           <div>
@@ -89,14 +89,17 @@ const options = [
       </div>
 
       <figure class="hiring ph-no-capture ph-mask inspectletIgnore" aria-labelledby="hiring-title">
-        <figcaption id="hiring-title">In-house hire · Example</figcaption>
+        <figcaption id="hiring-title">Hiring example</figcaption>
         <div class="annual">
-          <output id="annual-cost" for="monthly-pay monthly-support" aria-label="Annual in-house cost">
-            {dollars((pay + support) * 12)}
-          </output>
-          <span id="annual-period">a year</span>
+          Hiring your own employee could cost
+          <span class="annualTotal">
+            <output id="annual-cost" for="monthly-pay monthly-support" aria-label="Annual in-house cost">
+              {dollars((pay + support) * 12)}
+            </output>
+            a year.
+          </span>
         </div>
-        <p class="comparisonNote">Your MyBCAT quote is separate.</p>
+        <p class="comparisonNote">Compare that with your MyBCAT quote.</p>
         <div id="cost-error" role="alert" hidden>Enter both monthly costs in whole dollars from 0 to 999,999.</div>
         <details id="edit-costs">
           <summary>See costs</summary>
@@ -106,7 +109,7 @@ const options = [
           <div class="costFields" hidden>
             {[
               { id: 'monthly-pay', label: 'Monthly pay and benefits', value: pay },
-              { id: 'monthly-support', label: 'Monthly support and tools', value: support },
+              { id: 'monthly-support', label: 'Monthly backup, supervision and tools', value: support },
             ].map(({ id, label, value }) => (
               <label>
                 {label}
@@ -184,9 +187,7 @@ const options = [
   const costs = document.querySelector<HTMLDetailsElement>('#edit-costs')!;
   const fields = Array.from(costs.querySelectorAll('input'));
   const annual = document.getElementById('annual-cost')!;
-  const period = document.getElementById('annual-period')!;
-  const caption = document.getElementById('monthly-cost')!;
-  const amounts = caption.querySelectorAll('span');
+  const sentence = document.querySelector<HTMLElement>('.hiring .annual')!;
   const error = document.getElementById('cost-error')!;
   const label = document.getElementById('hiring-title')!;
   const exampleLabel = label.textContent;
@@ -200,12 +201,10 @@ const options = [
     const values = fields.map(parseCost);
     const valid = values.every(Number.isFinite);
     fields.forEach((field, i) => field.setAttribute('aria-invalid', String(!Number.isFinite(values[i]))));
-    label.textContent = fields.every((field, i) => values[i] === Number(field.defaultValue)) ? exampleLabel : 'Your in-house estimate';
+    label.textContent = fields.every((field, i) => values[i] === Number(field.defaultValue)) ? exampleLabel : 'Your hiring estimate';
     annual.textContent = valid ? money.format(12 * (values[0] + values[1])) : '—';
-    period.hidden = !valid;
-    caption.hidden = !valid;
+    sentence.hidden = !valid;
     error.hidden = valid;
-    if (valid) values.forEach((amount, i) => (amounts[i].textContent = money.format(amount)));
   }
   function resetCost() {
     for (const field of fields) field.value = field.defaultValue;
@@ -224,6 +223,8 @@ const options = [
     costs.open = false;
     resetCost();
   });
+  // Without JavaScript the disclosure shows a static breakdown instead of editable inputs.
+  document.getElementById('monthly-cost')!.hidden = true;
   costs.querySelector('summary')!.textContent = 'Edit costs';
   costs.querySelector<HTMLElement>('.costFields')!.hidden = false;
   reset.hidden = false;
@@ -338,17 +339,10 @@ const options = [
   .priceIntro .quoteDetails dd { margin: 6px 0 0; text-wrap: pretty; }
   .priceIntro .adPrice .actions { margin: 24px 0 0; }
   .hiring { position: relative; margin: 27px 0 0; color: var(--copy); }
-  .hiring figcaption { padding-right: 6.4em; margin: 0; font-size: .98rem; font-weight: 600; letter-spacing: -.015em; }
-  .annual { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; margin-block: 3px; }
-  .annual output {
-    font-size: clamp(1.6rem, 2.12vw, 2rem);
-    color: var(--ink);
-    font-weight: 600;
-    line-height: 1.22;
-    letter-spacing: -.035em;
-    font-variant-numeric: tabular-nums;
-  }
-  .hiring .comparisonNote { font-size: .94rem; margin: 0; }
+  .hiring figcaption { padding-right: 6.1em; margin: 0; font-weight: 700; color: var(--sea); letter-spacing: -.015em; }
+  .annual { margin-block: 4px; font-size: clamp(.95rem, 1.31vw, 1.13rem); line-height: 1.5; letter-spacing: -.017em; text-wrap: pretty; }
+  .annualTotal { display: inline-block; max-width: 100%; color: var(--ink); font-weight: 600; }
+  .hiring .comparisonNote { font-size: .94rem; margin: 0; letter-spacing: -.012em; }
   #monthly-cost { margin-top: 12px; }
   #monthly-cost, #cost-error { font-size: .94rem; line-height: 1.52; }
   #monthly-cost span { font-weight: 600; }
@@ -378,7 +372,7 @@ const options = [
     margin: 0 3px 4px 0;
   }
   #edit-costs[open] summary::after { rotate: 225deg; margin-block: 4px 0; }
-  .costFields { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; margin-top: 16px; }
+  .costFields { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; margin-top: 10px; }
   .costFields label { display: flex; flex-direction: column; justify-content: end; font-size: .86rem; font-weight: 600; }
   .costFields label > span {
     display: flex;
@@ -421,7 +415,7 @@ const options = [
     .priceIntro .ownershipModes { margin-top: 5px; }
     .priceIntro .ownershipModes button { font-size: .9rem; }
     .priceIntro .workExample dt { color: var(--sea); font-size: 1rem; }
-    .hiring figcaption { font-size: .9rem; }
+    .hiring figcaption { font-size: 1rem; }
     .hiring .comparisonNote, #monthly-cost, #cost-error { font-size: .9rem; }
     #edit-costs summary { font-size: .855rem; }
   }
@@ -449,12 +443,14 @@ const options = [
     /* Make room for the controls when a small screen scrolls to the cost fields. */
     body:has(.priceIntro) > header { position: relative; }
   }
-  @media (max-width: 540px) and (max-height: 615px) {
+  @media (max-width: 540px) and (max-height: 650px) {
     .priceIntro .adPrice { padding-block: 14px; }
-    .priceIntro .priceLead p { display: none; }
-    .priceIntro .priceLead h1 { margin-bottom: 2px; }
     .priceIntro .goalLabel { margin: 0; }
     .priceIntro .adPrice .actions, .priceIntro .hiring { margin-top: 12px; }
+  }
+  @media (max-width: 540px) and (max-height: 615px) {
+    .priceIntro .priceLead p { display: none; }
+    .priceIntro .priceLead h1 { margin-bottom: 2px; }
     .priceIntro .quoteDetails .workExample dd { font-size: .925rem; line-height: 1.39; }
   }
   @media (scripting: none) {

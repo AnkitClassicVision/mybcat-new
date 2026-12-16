@@ -215,6 +215,7 @@ nav,
   align-items: center;
 }
 .mast {
+  container: mast / inline-size;
   height: 84px;
   justify-content: space-between;
   gap: 25px;
@@ -492,6 +493,9 @@ details[open] .i-plus {
 footer {
   padding: 65px 0 27px;
 }
+footer > .wrap {
+  container: footer / inline-size;
+}
 .fgrid {
   display: grid;
   grid-template-columns: 1.6fr 1fr 1fr 1fr;
@@ -557,6 +561,9 @@ footer {
     height: 72px;
     gap: 10px;
   }
+}
+/* At a 970px viewport the navigation has 893px to work with. Allow for larger text too. */
+@container mast (width < max(893px, 55.8rem)) {
   .topcta {
     margin-left: auto;
   }
@@ -593,6 +600,26 @@ footer {
     box-shadow: none;
     background: var(--pale);
   }
+}
+@container mast (width < 17rem) {
+  /* Keep the home link and its accessible name, using the logo alone. */
+  .mast a.brand {
+    gap: 0;
+    font-size: 0;
+  }
+  .mast a.brand img {
+    width: 44px;
+    height: 44px;
+    margin: 0;
+  }
+  .mast .fly a {
+    overflow-wrap: anywhere;
+  }
+  .mast .fly a::after {
+    display: none;
+  }
+}
+@media (max-width: 970px) {
   .logos {
     gap: 3%;
   }
@@ -655,6 +682,8 @@ footer {
     justify-items: start;
     padding-block: 54px;
   }
+}
+@container footer (width < max(755px, 47rem)) {
   .fgrid {
     grid-template-columns: 1fr 1fr;
     gap: 35px 20px;
@@ -665,6 +694,11 @@ footer {
   }
   .legal span {
     width: 100%;
+  }
+}
+@container footer (width < 17rem) {
+  .fgrid {
+    grid-template-columns: 1fr;
   }
 }
 @media (max-width: 540px) {

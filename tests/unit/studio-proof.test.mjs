@@ -36,7 +36,7 @@ test('pricing leads with practice goals, expert help and a quote without publish
   assert.match(pricing, /Pricing for <span>your practice<\/span>/);
   assert.match(pricing, /Our optometry specialists use software we build/);
   assert.match(pricing, /Your price depends on the work you choose/);
-  assert.match(pricing, /<label for="practice-goal">Your goal<\/label>/);
+  assert.match(pricing, /<label for="practice-goal">Pick your goal<\/label>/);
   assert.match(pricing, /data-mode="operations".*We handle it.*data-mode="shared".*We share it.*data-mode="training".*We train you/s);
   assert.match(pricing, /Practice Intelligence dashboard/);
   assert.match(pricing, /What changes the price/);
@@ -50,8 +50,9 @@ test('only the in-house example shows dollar amounts and it agrees with the hiri
   const pricing = page('pricing/');
   const hiring = pricing.match(/<figure [^>]*aria-labelledby="hiring-title"[^>]*>.*?<\/figure>/s)?.[0];
   assert.ok(hiring);
-  assert.match(hiring, /In-house hire · Example/);
-  assert.match(hiring, /Your MyBCAT quote is separate\./);
+  assert.match(hiring, /Hiring example/);
+  assert.match(hiring, /Hiring your own employee could cost[^$]+\$68,400/);
+  assert.match(hiring, /Compare that with your MyBCAT quote\./);
   assert.match(hiring, /ph-no-capture ph-mask inspectletIgnore/);
   assert.doesNotMatch(hiring, /<input [^>]*\bname=/);
   assert.doesNotMatch(pricing.replace(hiring, ''), /\$\d+/);
