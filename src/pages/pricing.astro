@@ -2,10 +2,12 @@
 import Studio from '@/layouts/Studio.astro';
 import PracticeExamples from '@/components/PracticeExamples.astro';
 import { problems } from '@data/practice-solutions';
+import examples from '@data/practice-examples.json';
 
 const title = 'Pricing for Optometry Practice Operations | MyBCAT';
 const description = 'Choose a goal for your practice. See how MyBCAT combines optometry specialists and custom software, what affects the price and how to get a written quote.';
 const first = problems[0];
+const sample = examples[first.id];
 
 // Same hypothetical monthly costs as the in-house side of /compare/build-vs-buy/.
 const pay = 4800;
@@ -46,65 +48,37 @@ const options = [
   <section id="scope" class="priceIntro">
     <div class="wrap adPrice">
       <div class="priceLead">
-        <div class="kicker">Pricing</div>
-        <h1>How much <span>will it cost?</span></h1>
-        <p>Each practice gets its own quote. Compare our specialists and software with a new hire.</p>
+        <h1>Pricing for <span>your practice</span></h1>
+        <p>Our optometry specialists use software we build. Your price depends on the work you choose.</p>
 
-        <figure class="hiring ph-no-capture ph-mask" aria-labelledby="hiring-title">
-          <figcaption id="hiring-title">One in-house hire · Example</figcaption>
-          <div class="annual">
-            <output id="annual-cost" for="monthly-pay monthly-support" aria-label="Annual in-house cost">
-              {dollars((pay + support) * 12)}
-            </output>
-            <span>a year</span>
-          </div>
-          <div id="monthly-cost">
-            <span>{dollars(pay)}</span> in pay and benefits + <span>{dollars(support)}</span> for backup, supervision and tools each month.
-          </div>
-          <div id="cost-error" role="alert" hidden>Enter both monthly costs in whole dollars from 0 to 999,999.</div>
-          <details id="edit-costs" hidden>
-            <summary>Edit costs</summary>
-            <div class="costFields">
-              {[
-                { id: 'monthly-pay', label: 'Monthly pay and benefits', value: pay },
-                { id: 'monthly-support', label: 'Monthly support and tools', value: support },
-              ].map(({ id, label, value }) => (
-                <label>
-                  {label}
-                  <span>
-                    $
-                    <input
-                      id={id} value={value} type="number" min="0" max="999999" step="1"
-                      inputmode="numeric" autocomplete="off" aria-describedby="cost-error" required
-                    />
-                  </span>
-                </label>
-              ))}
-            </div>
-            <button type="button" class="text">Reset example</button>
-          </details>
-        </figure>
-
-        <label class="taskSelect goalPicker">
-          <span>Your goal</span>
-          <select data-task-choice aria-controls="quoteDetails">
-            {problems.map(({id, goal}) => <option value={id}>{goal}</option>)}
-          </select>
-        </label>
-      </div>
-
-      <div class="quoteDetails" id="quoteDetails">
-        <div class="exampleIntro">
-          <span>MyBCAT <span aria-hidden="true">·</span> <span data-s-name>Phones and scheduling</span></span>
+        <div class="goalLabel">
+          <label for="practice-goal">Your goal</label>
           <button type="button" class="text" data-reset hidden>Start over</button>
         </div>
-        <dl aria-live="polite" aria-atomic="true">
-          <div>
+        <div class="taskSelect goalPicker">
+          <select id="practice-goal" data-task-choice aria-controls="quoteDetails">
+            {problems.map(({id, goal}) => <option value={id}>{goal}</option>)}
+          </select>
+        </div>
+        <div class="ownershipModes" role="group" aria-label="Who does the work?">
+          <button type="button" data-mode="operations" aria-controls="quoteDetails" aria-pressed="true">We handle it</button>
+          <button type="button" data-mode="shared" aria-controls="quoteDetails" aria-pressed="false">We share it</button>
+          <button type="button" data-mode="training" aria-controls="quoteDetails" aria-pressed="false">We train you</button>
+        </div>
+      </div>
+
+      <div class="quoteDetails" id="quoteDetails" aria-live="polite">
+        <div class="caseHeading">
+          <div class="exampleIntro" data-s-name>{sample[0]}</div>
+          <p id="case-question" data-s-question>{sample[1]}</p>
+        </div>
+        <dl aria-labelledby="case-question">
+          <div class="workExample">
             <dt data-s-kind>Your specialist</dt>
             <dd data-s-brief>{first.specialist}</dd>
           </div>
           <div>
-            <dt data-s-tools>The technology</dt>
+            <dt data-s-tools>Our software</dt>
             <dd data-s-tech>{first.software}</dd>
           </div>
           <div>
@@ -113,6 +87,42 @@ const options = [
           </div>
         </dl>
       </div>
+
+      <figure class="hiring ph-no-capture ph-mask inspectletIgnore" aria-labelledby="hiring-title">
+        <figcaption id="hiring-title">In-house hire · Example</figcaption>
+        <div class="annual">
+          <output id="annual-cost" for="monthly-pay monthly-support" aria-label="Annual in-house cost">
+            {dollars((pay + support) * 12)}
+          </output>
+          <span id="annual-period">a year</span>
+        </div>
+        <p class="comparisonNote">Your MyBCAT quote is separate.</p>
+        <div id="cost-error" role="alert" hidden>Enter both monthly costs in whole dollars from 0 to 999,999.</div>
+        <details id="edit-costs">
+          <summary>See costs</summary>
+          <div id="monthly-cost">
+            <span>{dollars(pay)}</span> in pay and benefits + <span>{dollars(support)}</span> for backup, supervision and tools each month.
+          </div>
+          <div class="costFields" hidden>
+            {[
+              { id: 'monthly-pay', label: 'Monthly pay and benefits', value: pay },
+              { id: 'monthly-support', label: 'Monthly support and tools', value: support },
+            ].map(({ id, label, value }) => (
+              <label>
+                {label}
+                <span>
+                  <span aria-hidden="true">$</span>
+                  <input
+                    id={id} value={value} type="text" inputmode="numeric"
+                    autocomplete="off" aria-describedby="cost-error" required
+                  />
+                </span>
+              </label>
+            ))}
+          </div>
+          <button type="button" class="text" hidden>Reset example</button>
+        </details>
+      </figure>
       <div class="actions">
         <a href="/contact/?interest=operations&amp;workflow=calls" class="btn primary" data-s-quote>Get a written quote</a>
         <a href="/book/discovery?src=pricing-hero" class="text">Book a Discovery Call</a>
@@ -122,9 +132,8 @@ const options = [
 
   <section id="options" class="wrap choices">
     <div>
-      <div class="kicker">Ways to work together</div>
-      <h2>Have a service in mind?</h2>
-      <p>We can run the work, share it with your staff or train your own team.</p>
+      <h2>What should you bring to a pricing call?</h2>
+      <p>Rough numbers are enough. Pick the work you need help with.</p>
     </div>
     <div>
       {options.map(({id, title, copy, links}) => (
@@ -145,15 +154,15 @@ const options = [
 
   <section id="compare" class="wrap pricePrep">
     <div>
-      <h2>Bring us an example.</h2>
-      <p>Tell us what gets stuck, how often and which tools you use. Estimates are fine. Leave out patient details.</p>
-      <a class="btn primary" target="_blank" rel="noopener" href="/book/discovery?src=pricing-plans">Discuss pricing</a>
+      <h2>Is it worth it?</h2>
+      <p>Compare a quote with what you spend today or the visits you could fit into open slots. Leave out patient details.</p>
+      <a class="text" target="_blank" rel="noopener" href="/book/discovery?src=pricing-plans">Discuss pricing</a>
     </div>
     <div class="priceLinks">
       <a href="/compare/build-vs-buy/">Compare the cost of hiring</a>
       <a href="/resources/roi-calculator/">See what missed calls could cost</a>
       <a data-s-change href="/?issue=calls&amp;mode=operations#work">See how the work gets done</a>
-      <a href="/contact/?interest=operations">Request a quote</a>
+      <a data-s-request href="/contact/?interest=operations">Request a quote</a>
     </div>
   </section>
   <PracticeExamples />
@@ -175,65 +184,72 @@ const options = [
   const costs = document.querySelector<HTMLDetailsElement>('#edit-costs')!;
   const fields = Array.from(costs.querySelectorAll('input'));
   const annual = document.getElementById('annual-cost')!;
+  const period = document.getElementById('annual-period')!;
   const caption = document.getElementById('monthly-cost')!;
   const amounts = caption.querySelectorAll('span');
   const error = document.getElementById('cost-error')!;
   const label = document.getElementById('hiring-title')!;
   const exampleLabel = label.textContent;
   const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+  // Allow pasted whole-dollar costs with optional US thousands separators.
+  function parseCost(field: HTMLInputElement) {
+    const value = field.value.trim();
+    return /^(?:\d{1,6}|\d{1,3},\d{3})$/.test(value) ? Number(value.replace(',', '')) : NaN;
+  }
   function updateCost() {
-    const valid = fields.every(field => field.validity.valid);
-    label.textContent = fields.every(field => field.value === field.defaultValue) ? exampleLabel : 'Your in-house estimate';
-    annual.textContent = valid ? money.format(12 * (fields[0].valueAsNumber + fields[1].valueAsNumber)) : '—';
+    const values = fields.map(parseCost);
+    const valid = values.every(Number.isFinite);
+    fields.forEach((field, i) => field.setAttribute('aria-invalid', String(!Number.isFinite(values[i]))));
+    label.textContent = fields.every((field, i) => values[i] === Number(field.defaultValue)) ? exampleLabel : 'Your in-house estimate';
+    annual.textContent = valid ? money.format(12 * (values[0] + values[1])) : '—';
+    period.hidden = !valid;
     caption.hidden = !valid;
     error.hidden = valid;
-    if (valid) fields.forEach((field, i) => (amounts[i].textContent = money.format(field.valueAsNumber)));
+    if (valid) values.forEach((amount, i) => (amounts[i].textContent = money.format(amount)));
   }
   function resetCost() {
     for (const field of fields) field.value = field.defaultValue;
     updateCost();
   }
-  costs.addEventListener('input', updateCost);
-  costs.querySelector('button')!.addEventListener('click', resetCost);
+  costs.addEventListener('input', event => {
+    const field = event.target;
+    if (field instanceof HTMLInputElement && field.value.trim().startsWith('$')) {
+      field.value = field.value.trim().slice(1).trimStart();
+    }
+    updateCost();
+  });
+  const reset = costs.querySelector('button')!;
+  reset.addEventListener('click', resetCost);
   document.querySelector('[data-reset]')!.addEventListener('click', () => {
     costs.open = false;
     resetCost();
   });
-  costs.hidden = false;
+  costs.querySelector('summary')!.textContent = 'Edit costs';
+  costs.querySelector<HTMLElement>('.costFields')!.hidden = false;
+  reset.hidden = false;
   window.addEventListener('pageshow', updateCost);
 </script>
 
 <style is:global>
-  .priceIntro .adPrice { padding-block: clamp(44px, min(5vw, 7vh), 92px); }
-  .priceIntro .adPrice h1 { margin-block: 18px; }
-  .priceIntro .adPrice .actions { margin-top: 26px; }
-  .priceLead .goalPicker {
-    position: relative;
-    margin-top: 26px;
-    width: min(100%, 460px);
-    --indent: 126px;
-  }
-  .priceLead .goalPicker span {
-    position: absolute;
-    top: 50%;
-    left: 22px;
-    translate: 0 -50%;
-    border-right: 1px solid var(--line);
-    padding-right: 20px;
-    pointer-events: none;
-  }
+  .priceIntro .adPrice { padding-block: clamp(32px, 6.5vh, 96px); }
+  .priceIntro .adPrice h1 { font-size: clamp(3.1rem, 5.05vw, 4.75rem); margin: 0 0 20px; letter-spacing: -.04em; }
+  .priceIntro .priceLead p { margin: 0; max-width: 43ch; }
+  .priceLead, .hiring { width: min(100%, 482px); }
+  .goalLabel, .priceIntro .ownershipModes { display: flex; align-items: center; }
+  .goalLabel { justify-content: space-between; font-weight: 600; margin-top: 16px; min-height: 44px; }
+  .goalLabel button { min-height: 44px; font-size: .88rem; }
+  .priceLead .goalPicker { position: relative; width: 100%; margin: 0; }
   .priceLead .goalPicker select {
     display: flex;
     align-items: center;
-    padding: 10px 62px 10px var(--indent);
+    padding: 10px 62px 10px 22px;
     margin: 0;
     border: 1px solid #a5bebf;
     border-radius: 32px;
     background: white;
-    box-shadow: 0 5px 18px rgb(39 52 60 / 5%);
     font-size: clamp(1.05rem, 1.5vw, 1.26rem);
     letter-spacing: -.026em;
-    min-height: 62px;
+    min-height: 58px;
   }
   .priceLead .goalPicker::after {
     content: '';
@@ -248,10 +264,12 @@ const options = [
     pointer-events: none;
   }
   .priceLead .goalPicker select:is(:hover,:focus) { border-color: var(--sea); }
-  .priceLead .goalPicker select:focus-visible, .costFields input:focus-visible, #edit-costs summary:focus-visible {
+  .priceIntro :focus-visible:not(.costFields input),
+  .costFields label > span:focus-within {
     outline: 2px solid var(--sea);
     outline-offset: 3px;
   }
+  .costFields label > span:focus-within input:focus-visible { outline: none; }
   .goalPicker:has(select:open)::after { rotate: .5turn; }
   @supports (appearance: base-select) {
     .priceLead .goalPicker select, .goalPicker select::picker(select) { appearance: base-select; }
@@ -259,7 +277,7 @@ const options = [
     .goalPicker select::picker(select) {
       margin-block: 6px;
       border: 1px solid var(--line);
-      border-radius: 19px;
+      border-radius: 16px;
       background: white;
       padding: 6px;
       box-shadow: 0 16px 48px rgb(22 55 62 / 14%);
@@ -277,23 +295,68 @@ const options = [
     .goalPicker option:is(:hover,:focus-visible) { background-color: var(--pale); }
     .goalPicker option::checkmark { order: 1; margin-left: auto; }
   }
-  .hiring { position: relative; margin: 28px 0 0; max-width: 460px; color: var(--copy); }
-  .hiring figcaption { padding-right: 5.9em; color: var(--ink); margin: 0; font-size: 1.03rem; font-weight: 600; line-height: 1.5; letter-spacing: -.016em; }
-  .annual { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 10px; margin-block: 4px; }
+
+  .priceIntro .ownershipModes { margin: 8px 0 0; gap: 0; width: 100%; }
+  .priceIntro .ownershipModes button {
+    flex: 1 1 0;
+    padding-inline: 2px;
+    min-height: 46px;
+    color: var(--copy);
+    transition: color .16s ease;
+  }
+  .priceIntro .ownershipModes button:hover { color: var(--sea); }
+  .priceIntro .ownershipModes button[aria-pressed=true] { font-weight: 700; color: var(--sea); }
+  .priceIntro .quoteDetails { grid-row: 1 / 4; max-width: 574px; }
+  .quoteDetails .caseHeading .exampleIntro {
+    display: block;
+    min-height: 0;
+    font-size: .95rem;
+    color: var(--sea);
+  }
+  .priceIntro .caseHeading p {
+    font: 700 clamp(1.78rem, 2.48vw, 2.42rem)/1.16 var(--title);
+    color: var(--ink);
+    text-wrap: balance;
+    letter-spacing: -.035em;
+    margin: 12px 0 0;
+  }
+  .caseHeading .exampleIntro::before {
+    content: "";
+    display: inline-block;
+    width: 26px;
+    height: 2px;
+    background-color: var(--gold);
+    margin-right: 10px;
+    vertical-align: middle;
+  }
+  .priceIntro .quoteDetails dl { margin: 28px 0 0; }
+  .priceIntro .quoteDetails dl > div { padding: 0; }
+  .priceIntro .quoteDetails dl > div::before, .priceIntro .quoteDetails dl > div::after { content: none; }
+  .priceIntro .quoteDetails dl > div + div { margin-top: 24px; }
+  .priceIntro .quoteDetails dl > div:last-child { border-top: 1px solid var(--line); padding-top: 20px; }
+  .priceIntro .quoteDetails dt { font-size: clamp(1.12rem, 1.45vw, 1.35rem); }
+  .priceIntro .quoteDetails dd { margin: 6px 0 0; text-wrap: pretty; }
+  .priceIntro .adPrice .actions { margin: 24px 0 0; }
+  .hiring { position: relative; margin: 27px 0 0; color: var(--copy); }
+  .hiring figcaption { padding-right: 6.4em; margin: 0; font-size: .98rem; font-weight: 600; letter-spacing: -.015em; }
+  .annual { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; margin-block: 3px; }
   .annual output {
-    font-size: clamp(2.3rem,3.35vw,3.6rem);
+    font-size: clamp(1.6rem, 2.12vw, 2rem);
     color: var(--ink);
     font-weight: 600;
-    line-height: 1.15;
-    letter-spacing: -.055em;
+    line-height: 1.22;
+    letter-spacing: -.035em;
+    font-variant-numeric: tabular-nums;
   }
+  .hiring .comparisonNote { font-size: .94rem; margin: 0; }
+  #monthly-cost { margin-top: 12px; }
   #monthly-cost, #cost-error { font-size: .94rem; line-height: 1.52; }
   #monthly-cost span { font-weight: 600; }
-  #cost-error { color: #9d312c; }
+  #cost-error { color: #9d312c; margin-top: 10px; }
   #edit-costs summary {
     position: absolute;
     right: 0;
-    top: -10px;
+    top: -11px;
     display: inline-flex;
     align-items: center;
     gap: 9px;
@@ -317,7 +380,7 @@ const options = [
   #edit-costs[open] summary::after { rotate: 225deg; margin-block: 4px 0; }
   .costFields { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; margin-top: 16px; }
   .costFields label { display: flex; flex-direction: column; justify-content: end; font-size: .86rem; font-weight: 600; }
-  .costFields span {
+  .costFields label > span {
     display: flex;
     gap: 7px;
     align-items: center;
@@ -328,45 +391,74 @@ const options = [
     margin-top: 6px;
   }
   .costFields input { min-width: 0; width: 100%; font-size: 1rem; min-height: 46px; color: var(--ink); }
-  .costFields span:has(:invalid) { border-color: #9d312c; }
+  .costFields label > span:has([aria-invalid="true"]) { border-color: #9d312c; }
   #edit-costs button { min-height: 44px; font-size: .9rem; }
+
   @media (min-width: 901px) and (max-width: 970px), (max-width: 339px) {
     .priceIntro .adPrice .btn::after { display: none; }
     .priceIntro .adPrice .actions { column-gap: 10px; }
   }
-  @media (max-width: 339px) {
-    .priceIntro .adPrice .actions a.btn { padding-inline: 8px; }
-  }
   @media (max-width: 900px) {
-    .priceIntro .adPrice { padding-block: 35px; }
-    .priceIntro .adPrice .actions { margin: 3px 0 8px; }
-    .priceLead .goalPicker, .hiring { width: 100%; max-width: none; margin-top: 21px; }
+    .priceIntro .adPrice { padding-block: 32px; gap: 0; }
+    .priceIntro .priceLead, .priceIntro .hiring { width: 100%; }
+    .priceIntro .priceLead h1 { font-size: clamp(2.2rem, 7vw, 3.55rem); margin-bottom: 12px; }
+    .priceIntro .priceLead h1 span { display: inline; }
+    .priceIntro .quoteDetails, .priceIntro .quoteDetails dl { display: contents; }
+    .caseHeading { display: none; }
+    .priceIntro .quoteDetails .workExample { margin-top: 20px; }
+    .priceIntro .adPrice .actions { grid-row: 4; margin: 20px 0 0; }
+    .priceIntro .hiring { grid-row: 3; margin-top: 22px; }
+    .priceIntro .quoteDetails dl > div:nth-child(2) { grid-row: 5; margin-top: 38px; }
+    .priceIntro .quoteDetails dl > div:last-child { grid-row: 6; }
+    .goalLabel { margin-top: 8px; }
   }
-  @media (max-width: 460px), (min-width: 901px) and (max-width: 1000px) {
-    .priceLead .goalPicker { --indent: 103px; }
-    .priceLead .goalPicker span { left: 16px; font-size: .85rem; padding-right: 10px; }
-    .priceLead .goalPicker select { padding-right: 47px; font-size: 1rem; min-height: 56px; }
+  @media (max-width: 540px) {
+    .priceIntro .priceLead h1 { font-size: 10.25vw; }
+    .priceIntro .priceLead h1 span { display: block; }
+    .priceIntro .priceLead p { font-size: 1rem; line-height: 1.45; }
+    .priceIntro .priceLead .goalPicker select { min-height: 52px; font-size: 1.07rem; padding: 8px 54px 8px 18px; }
     .priceLead .goalPicker::after { width: 34px; right: 9px; }
-    .annual output { font-size: 2.15rem; }
-    #monthly-cost, #cost-error { font-size: .89rem; }
-    .hiring figcaption { font-size: .94rem; }
-    #edit-costs summary { font-size: .85rem; }
+    .priceIntro .ownershipModes { margin-top: 5px; }
+    .priceIntro .ownershipModes button { font-size: .9rem; }
+    .priceIntro .workExample dt { color: var(--sea); font-size: 1rem; }
+    .hiring figcaption { font-size: .9rem; }
+    .hiring .comparisonNote, #monthly-cost, #cost-error { font-size: .9rem; }
+    #edit-costs summary { font-size: .855rem; }
   }
-  @media (max-width: 424px) {
-    .priceLead .goalPicker { --indent: 19px; }
-    .priceLead .goalPicker span { clip-path: inset(50%); }
-    .priceLead .goalPicker select { font-size: 1.075rem; }
-    .hiring figcaption { font-size: .91rem; }
+  @media (max-height: 790px) {
+    .priceIntro .adPrice { padding-block: 24px; }
+    .priceIntro .priceLead h1 { font-size: clamp(2.1rem, 5.52vw, 3.75rem); margin-bottom: 10px; }
+    .priceIntro .goalLabel { margin-top: 4px; }
+    .priceIntro .adPrice .actions, .priceIntro .quoteDetails .workExample, .priceIntro .hiring { margin-top: 16px; }
   }
-  @media (max-height: 735px) {
-    .priceIntro .adPrice { padding-block: 28px; }
-    .priceIntro .adPrice h1 { font-size: clamp(2.15rem, 6.5vw, 4rem); margin-block: 12px; }
-    .priceLead .goalPicker, .priceLead .hiring { margin-top: 18px; }
-    .priceIntro .priceLead p { margin-bottom: 0; }
+  @media (max-width: 540px) and (max-height: 735px) {
+    .priceIntro .priceLead h1 { font-size: 7.05vw; }
+    .priceIntro .priceLead h1 span { display: inline; }
+    .priceIntro .priceLead p { font-size: .95rem; }
+    .priceIntro .adPrice { padding-block: 18px; }
+    .priceIntro .priceLead .goalPicker select { min-height: 48px; }
+    .priceIntro .quoteDetails .workExample { margin-top: 12px; }
+    .priceIntro .quoteDetails .workExample dd { font-size: .94rem; line-height: 1.42; margin-top: 4px; }
   }
-  @media (max-height: 600px) and (max-width: 425px) {
-    .priceIntro .adPrice { padding-block: 20px; }
-    .priceLead .goalPicker, .priceLead .hiring { margin-top: 12px; }
+  @media (max-width: 365px) {
+    .priceIntro .adPrice .actions a.btn { padding-inline: 8px; }
+    .priceIntro .ownershipModes button { font-size: .825rem; }
+    .hiring .comparisonNote { font-size: .86rem; }
+  }
+  @media (max-height: 615px) {
+    /* Make room for the controls when a small screen scrolls to the cost fields. */
+    body:has(.priceIntro) > header { position: relative; }
+  }
+  @media (max-width: 540px) and (max-height: 615px) {
+    .priceIntro .adPrice { padding-block: 14px; }
+    .priceIntro .priceLead p { display: none; }
+    .priceIntro .priceLead h1 { margin-bottom: 2px; }
+    .priceIntro .goalLabel { margin: 0; }
+    .priceIntro .adPrice .actions, .priceIntro .hiring { margin-top: 12px; }
+    .priceIntro .quoteDetails .workExample dd { font-size: .925rem; line-height: 1.39; }
+  }
+  @media (scripting: none) {
+    .priceIntro :is(.goalLabel,.ownershipModes,.goalPicker) { display: none; }
   }
   @media (prefers-reduced-motion: no-preference) {
     .priceLead .goalPicker::after { transition: rotate .2s ease; }

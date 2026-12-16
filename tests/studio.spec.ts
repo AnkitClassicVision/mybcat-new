@@ -10,7 +10,8 @@ test('each goal explains the specialists, tools and price before requesting a qu
   await expect(goal).toHaveValue('calls');
   await expect(goal.locator('option')).toHaveCount(8);
   await expect(page.locator('main')).not.toContainText('$10');
-  await expect(page.locator('h1')).toHaveText('How much will it cost?');
+  await expect(page.locator('h1')).toHaveText('Pricing for your practice');
+  await expect(page.locator('label[for="practice-goal"]')).toBeVisible();
   await expect(page.locator('[data-s-quote]')).toBeInViewport({ ratio: 1 });
   const factors = new Set();
   for (const id of issues) {
@@ -30,6 +31,37 @@ test('each goal explains the specialists, tools and price before requesting a qu
   await expect(page).toHaveURL('/pricing/');
 });
 
+test('on a small phone each service shows the work before the hiring example and quote', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/pricing/');
+  await expect(page.locator('label[for="practice-goal"]')).toBeInViewport({ ratio: 1 });
+  const group = page.getByRole('group', { name: 'Who does the work?' });
+  const examples = new Set();
+  for (const mode of modes) {
+    const button = group.locator('[data-mode="' + mode + '"]');
+    await button.press('Enter');
+    await expect(button).toHaveAttribute('aria-pressed', 'true');
+    await expect(group.getByRole('button', { pressed: true })).toHaveCount(1);
+    await expect(page.locator('[data-s-quote]')).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('.adPrice .actions .text')).toBeInViewport({ ratio: 1 });
+    const work = page.locator('[data-s-brief]');
+    examples.add(await work.innerText());
+    const hire = page.locator('.hiring');
+    await expect(hire).toContainText('Your MyBCAT quote is separate.');
+    expect(await work.evaluate(el => el.getBoundingClientRect().bottom)).toBeLessThan(
+      await hire.evaluate(el => el.getBoundingClientRect().top),
+    );
+    expect(await hire.evaluate(el => el.getBoundingClientRect().bottom)).toBeLessThan(
+      await page.locator('[data-s-quote]').evaluate(el => el.getBoundingClientRect().top),
+    );
+    expect(await page.locator('#quoteDetails').evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
+  }
+  expect(examples.size).toBe(3);
+  await page.getByRole('button', { name: 'Start over' }).press('Enter');
+  await expect(group.getByRole('button', { pressed: true })).toHaveText('We handle it');
+});
+
 test('changing hiring costs keeps the same quote and booking, even on a narrow phone', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('/pricing/?issue=billing&mode=shared#scope');
@@ -42,7 +74,8 @@ test('changing hiring costs keeps the same quote and booking, even on a narrow p
   await expect(goal).toHaveValue('billing');
   await expect(page.locator('.adPrice .actions .text')).toBeInViewport({ ratio: 1 });
   await edit.press('Enter');
-  await pay.fill('6000');
+  await pay.fill('$6,000');
+  await expect(pay).toHaveValue('6,000');
   await support.fill('750');
   await expect(annual).toHaveText('$81,000');
   await expect(page.locator('#hiring-title')).toHaveText('Your in-house estimate');
@@ -51,21 +84,33 @@ test('changing hiring costs keeps the same quote and booking, even on a narrow p
   await expect(page).toHaveURL('/pricing/?issue=billing&mode=shared#scope');
   await expect(page.locator('[data-s-quote]')).toHaveAttribute('href', '/contact/?interest=shared&workflow=billing');
   await expect(page.locator('.adPrice .actions .text')).toHaveAttribute('href', '/book/discovery?src=pricing-hero');
+  const stored = await page.evaluate(() => JSON.stringify([localStorage, sessionStorage]));
+  expect(stored).not.toMatch(/\b(?:6,?000|81,?000)\b/);
   const title = await page.locator('#hiring-title').evaluate(el => {
     const range = document.createRange();
     range.selectNodeContents(el);
     return range.getBoundingClientRect().right;
   });
   expect(title).toBeLessThan(await edit.evaluate(el => el.getBoundingClientRect().left));
-  for (const invalid of ['', '-1', '12.5', '1000000']) {
+  for (const invalid of ['', '-1', '12.5', '1000000', '4,70', '1e3']) {
     await support.fill(invalid);
+    await expect(support).toHaveAttribute('aria-invalid', 'true');
     await expect(annual).toHaveText('—');
+    await expect(page.locator('#annual-period')).toBeHidden();
     await expect(page.locator('#cost-error')).toBeVisible();
     await expect(page.locator('#monthly-cost')).toBeHidden();
   }
+  expect(await page.locator('#cost-error').evaluate(el => el.getBoundingClientRect().bottom)).toBeLessThan(
+    await pay.evaluate(el => el.getBoundingClientRect().top),
+  );
+  await edit.click();
+  await expect(page.locator('#cost-error')).toBeVisible();
+  await edit.click();
   await pay.fill('0');
   await support.fill('0');
   await expect(annual).toHaveText('$0');
+  await expect(support).toHaveAttribute('aria-invalid', 'false');
+  await expect(page.locator('#annual-period')).toBeVisible();
   await expect(page.locator('#cost-error')).toBeHidden();
   await page.getByRole('button', { name: 'Reset example' }).click();
   await expect(annual).toHaveText('$68,400');
@@ -117,11 +162,13 @@ test('the example, quote and contact form agree for every practice problem and w
     await page.locator('[data-scope-link]').click();
     const picker = page.locator('[data-task-choice]');
     await expect(picker).toHaveValue('manager');
+    await expect(way).toHaveAttribute('aria-pressed', 'true');
     const kind = mode === 'training' ? 'Your training' : mode === 'shared' ? 'How we share the work' : 'Your specialist';
     await expect(page.locator('[data-s-kind]')).toHaveText(kind);
     for (const id of issues) {
       await picker.selectOption(id);
       await expect(page.locator('[data-s-quote]')).toHaveAttribute('href', '/contact/?interest=' + mode + '&workflow=' + id);
+      await expect(page.locator('[data-s-request]')).toHaveAttribute('href', '/contact/?interest=' + mode + '&workflow=' + id);
       await expect(page.locator('[data-s-change]')).toHaveAttribute('href', '/?issue=' + id + '&mode=' + mode + '#work');
       await page.locator('[data-s-quote]').click();
       await expect(page.locator('#cf-interest')).toHaveValue(mode);
@@ -132,6 +179,7 @@ test('the example, quote and contact form agree for every practice problem and w
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       await page.goBack();
       await expect(picker).toHaveValue(id);
+      await expect(way).toHaveAttribute('aria-pressed', 'true');
     }
   }
 });
@@ -235,7 +283,16 @@ test('the example, inquiry links and service details work without JavaScript', a
     await expect(page.locator('#sample-report')).toContainText('Practice Intelligence');
     await page.locator('[data-scope-link]').click();
     await expect(page.locator('#annual-cost')).toHaveText('$68,400');
-    await expect(page.locator('#edit-costs')).toBeHidden();
+    await expect(page.locator('.adPrice [data-task-choice]')).toBeHidden();
+    await expect(page.locator('.adPrice .ownershipModes')).toBeHidden();
+    const costs = page.locator('#edit-costs summary');
+    await expect(costs).toHaveText('See costs');
+    await costs.click();
+    await expect(page.locator('#monthly-cost')).toBeVisible();
+    await expect(page.locator('#monthly-cost')).toContainText('$4,800');
+    await expect(page.locator('#monthly-cost')).toContainText('$900');
+    await expect(page.locator('#monthly-pay')).toBeHidden();
+    await expect(page.locator('#edit-costs button')).toBeHidden();
     await expect(page.locator('#quoteDetails')).toContainText('scheduling specialist');
     await expect(page.locator('[data-s-basis]')).toContainText('how many offices');
     await page.locator('#operations summary').click();

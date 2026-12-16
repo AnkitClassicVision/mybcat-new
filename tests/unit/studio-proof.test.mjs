@@ -33,8 +33,11 @@ test('the eight practice examples balance and match both pages', afterBuild, () 
 
 test('pricing leads with practice goals, expert help and a quote without publishing generic hourly estimates', afterBuild, () => {
   const pricing = page('pricing/');
-  assert.match(pricing, /How much <span>will it cost\?<\/span>/);
-  assert.match(pricing, /Each practice gets its own quote/);
+  assert.match(pricing, /Pricing for <span>your practice<\/span>/);
+  assert.match(pricing, /Our optometry specialists use software we build/);
+  assert.match(pricing, /Your price depends on the work you choose/);
+  assert.match(pricing, /<label for="practice-goal">Your goal<\/label>/);
+  assert.match(pricing, /data-mode="operations".*We handle it.*data-mode="shared".*We share it.*data-mode="training".*We train you/s);
   assert.match(pricing, /Practice Intelligence dashboard/);
   assert.match(pricing, /What changes the price/);
   assert.doesNotMatch(pricing, /weekCost|data-rate=|type="range"|hourly rate/i);
@@ -47,7 +50,10 @@ test('only the in-house example shows dollar amounts and it agrees with the hiri
   const pricing = page('pricing/');
   const hiring = pricing.match(/<figure [^>]*aria-labelledby="hiring-title"[^>]*>.*?<\/figure>/s)?.[0];
   assert.ok(hiring);
-  assert.match(hiring, /One in-house hire · Example/);
+  assert.match(hiring, /In-house hire · Example/);
+  assert.match(hiring, /Your MyBCAT quote is separate\./);
+  assert.match(hiring, /ph-no-capture ph-mask inspectletIgnore/);
+  assert.doesNotMatch(hiring, /<input [^>]*\bname=/);
   assert.doesNotMatch(pricing.replace(hiring, ''), /\$\d+/);
   const calculator = page('compare/build-vs-buy/');
   const amount = (html, id) => {
@@ -61,6 +67,9 @@ test('only the in-house example shows dollar amounts and it agrees with the hiri
   assert.equal(amount(hiring, 'monthly-support'), support);
   const money = n => '$' + n.toLocaleString('en-US');
   assert.deepEqual(hiring.match(/\$[\d,]+/g), [money((pay + support) * 12), money(pay), money(support)]);
+  assert.ok(pricing.indexOf('data-s-brief') > pricing.indexOf('id="practice-goal"'));
+  assert.ok(pricing.indexOf('data-s-brief') < pricing.indexOf(hiring));
+  assert.ok(pricing.indexOf(hiring) < pricing.indexOf('data-s-quote'));
   assert.ok(pricing.indexOf(hiring) < pricing.indexOf('/book/discovery?src=pricing-hero'));
 });
 

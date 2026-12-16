@@ -78,7 +78,7 @@
       const { examples, problems } = JSON.parse(one('#scopeData').textContent);
       const picker = one('[data-task-choice]');
       const reset = one('[data-reset]');
-      const buttons = many('.jobPicker [data-example], .jobPicker [data-mode]');
+      const buttons = many('.jobPicker [data-example], .jobPicker [data-mode], .adPrice [data-mode]');
       function render(active) {
         const problem = problems.find((item) => item.id === task);
         const [name, title, total, totalLabel, done, doneLabel, open, openLabel, , decision, measure, , challenge, handoff] = examples[task];
@@ -88,23 +88,25 @@
           : shared ? handoff : problem.specialist;
         picker.value = task;
         reset.hidden = !active;
+        buttons.forEach((button) => {
+          const selected = button.dataset.example === task || button.dataset.mode === mode;
+          button.setAttribute('aria-pressed', String(selected));
+        });
         if (pricing) {
           prep('[data-s-name]', name);
+          prep('[data-s-question]', title);
           prep('[data-s-kind]', training ? 'Your training' : shared ? 'How we share the work' : 'Your specialist');
           prep('[data-s-brief]', action);
-          prep('[data-s-tools]', training ? 'What you’ll practice' : 'The technology');
+          prep('[data-s-tools]', training ? 'What you’ll practice' : 'Our software');
           prep('[data-s-tech]', training
             ? 'Your team practices checking the source records before acting on an AI suggestion. ' + decision
             : problem.software);
           prep('[data-s-basis]', training ? 'How many people need training, which tools they use and what you want them to practice.'
             : shared ? 'Which steps we take on, when you need us and how much work your staff keep.' : problem.factors);
           link('[data-s-quote]', request());
+          link('[data-s-request]', active ? request() : '/contact/?interest=operations');
           link('[data-s-change]', '/' + current() + '#work');
         } else {
-          buttons.forEach((button) => {
-            const selected = button.dataset.example === task || button.dataset.mode === mode;
-            button.setAttribute('aria-pressed', String(selected));
-          });
           one('#sample-report').dataset.task = task;
           prep('[data-r-title]', title);
           many('.adTotals dd').forEach((n, i) => (n.textContent = [total, done, open][i]));
@@ -137,7 +139,7 @@
         remember(task, mode, true);
         showSelection(true);
         if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          const updated = one(pricing ? '#quoteDetails dl' : '#sample-report [aria-atomic]');
+          const updated = one(pricing ? '#quoteDetails .workExample' : '#sample-report [aria-atomic]');
           updated.animate?.([{ opacity: .6, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], 220);
         }
       }
