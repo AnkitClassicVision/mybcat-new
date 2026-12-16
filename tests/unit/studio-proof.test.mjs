@@ -76,3 +76,48 @@ test('the featured dates and reading times agree with the linked articles', afte
     assert.equal(card.match(/\d+ min read/)[0], post.match(/post-reading-time"[^>]*>(\d+ min read)/)[1], route);
   }
 });
+
+test('quotes, comparisons and public data agree on the scope of the phone rate', afterBuild, () => {
+  const amount = page('pricing/').match(/data-rate="(\d+)"/)[1];
+  const rate = 'Phone coverage starts at $' + amount + ' an hour.';
+  const feed = JSON.parse(read('api/public/truth-layer.json'));
+  const prices = feed.claimsEvidenceMap.filter(row => row.evidenceUrls.includes('https://mybcat.com/pricing/'));
+  assert.equal(prices.length, 1);
+  assert.equal(prices[0].claim, rate);
+  assert.match(prices[0].constraint, /minimum hours and setup fees/);
+  const comparisons = JSON.parse(read('api/public/comparisons.json')).items;
+  assert.ok(comparisons.length > 0);
+  for (const route of ['faq/', 'truth-layer/', 'compare/', ...comparisons.map(x => 'compare/' + x.slug + '/')]) {
+    const html = page(route);
+    assert.ok(html.includes(rate), route);
+    assert.doesNotMatch(html, /listed on Enterprise|tiered by scope|outcome-based pricing|pay for results|Starter plans/i);
+  }
+  assert.ok(read('llms.txt').includes(rate));
+  assert.doesNotMatch(page('enterprise/'), /no setup fees|Live in 5-7 Days|100% HIPAA|95%\+ calls/i);
+  for (const route of ['idoc/', 'ods-on-finance/']) {
+    const html = page(route);
+    assert.match(html, /\$250/);
+    assert.doesNotMatch(html, /less than \$10/i);
+    assert.match(html, /class="table-wrap" tabindex="0"/);
+  }
+});
+
+test('the two service pages keep their booking placements and require separate quotes', afterBuild, () => {
+  const services = JSON.parse(read('api/public/solutions.json')).items;
+  for (const slug of ['virtual-medical-scribe', 'integrations']) {
+    const html = page('solutions/' + slug + '/');
+    for (const position of ['hero', 'cta']) {
+      assert.ok(html.includes('/book/discovery?src=' + slug + '-' + position), slug + ' ' + position);
+    }
+    assert.ok(html.includes('id="how-it-works"'));
+    assert.match(html, /Get a written quote/);
+    const service = services.find(x => x.slug === slug);
+    assert.ok(service);
+    assert.doesNotMatch(html + JSON.stringify(service), /Enterprise tier|50\+ EHR|100% Integration|98% Provider|\$10\/hr/i);
+  }
+  const security = page('hipaa-compliance/');
+  for (const id of ['access-control', 'audit-logs', 'mfa', 'device-policies', 'incident-response']) {
+    assert.ok(security.includes('id="' + id + '"'));
+  }
+  assert.match(security, /www\.hhs\.gov\/hipaa\/for-professionals\/privacy\/guidance\/business-associates/);
+});

@@ -1,3 +1,5 @@
+import { phonePricingSummary } from './pricing';
+
 /**
  * Competitor data for comparison pages
  * Each competitor has comparison features, advantages, and FAQs
@@ -23,6 +25,7 @@ export interface Competitor {
   description: string;
   metaDescription: string;
   pricing: string;
+  pricingSource?: string;
   model: string;
   website?: string;
 
@@ -57,18 +60,19 @@ export const competitors: Competitor[] = [
     headline: 'Hello Rache vs MyBCAT for Optometry Front Desk Work',
     description: 'Hello Rache sells hourly healthcare virtual assistants. My Business Care Team sells a managed optometry front desk: scheduling, recall, no-show recovery, and coverage when someone is out. Use this page to compare published rates, ownership of QA, and workflow fit. Then read the optometry industry page and the published pricing page for context.',
     metaDescription: 'Compare Hello Rache hourly VA staffing with MyBCAT managed optometry front-desk coverage, published starting rates, QA ownership, and recall workflows.',
-    pricing: '$9.50/hour (rate already published on this page)',
+    pricing: '$9.50 an hour',
+    pricingSource: 'https://hellorache.com/pricing/',
     model: 'Hourly VA staffing',
     website: 'hellorache.com',
 
     features: [
       {
-        category: 'Published pricing (not an apples-to-apples quote)',
+        category: 'Published prices and scope',
         items: [
-          { name: 'Public rate shown on this site', mybcat: 'Starting at $10/hr on /pricing/', competitor: '$9.50/hour (this page)' },
+          { name: 'Published rate', mybcat: phonePricingSummary, competitor: '$9.50 an hour for a virtual assistant' },
           { name: 'What that rate buys', mybcat: 'Managed answering / front-desk service', competitor: 'Hourly VA hours you supervise' },
-          { name: 'Scribe work', mybcat: 'Listed on Enterprise at /pricing/', competitor: 'Not a published MyBCAT comparison point' },
-          { name: 'Hidden-cost check', mybcat: 'Training, QA, and backup included', competitor: 'Owner time for coaching and coverage' },
+          { name: 'Scribe work', mybcat: 'Request a separate scribe quote', competitor: 'Confirm tasks and hours with Hello Rache' },
+          { name: 'What to ask', mybcat: 'Which hours and tasks will the team cover?', competitor: 'Who handles coaching and backup?' },
         ]
       },
       {
@@ -107,7 +111,7 @@ export const competitors: Competitor[] = [
       'Team coverage means one absence does not shut down your front desk',
       'Overflow backup protects after-hours and spike missed-call risk',
       'Reporting shows calls, bookings, and QA instead of hours logged',
-      'Published MyBCAT starting rate is a managed-service floor, not a VA hourly bid',
+      'An hourly starting price for phone staff',
       'Built around optometry recall, scheduling, and eye-care EHR usage'
     ],
 
@@ -138,11 +142,11 @@ export const competitors: Competitor[] = [
     faqs: [
       {
         question: 'How does Hello Rache pricing compare with My Business Care Team?',
-        answer: 'This page already lists Hello Rache at $9.50/hour. MyBCAT publishes Starter, Scale, and Enterprise at Starting at $10/hr on /pricing/. Those figures are not the same SKU. Hello Rache is hourly VA staffing. MyBCAT is a managed front-desk service. Do not treat $10 vs $9.50 as a quote. Add owner time for training, QA, and backup before you call either option cheaper.'
+        answer: phonePricingSummary + ' Hello Rache lists $9.50 an hour for a healthcare virtual assistant. Compare the same hours and tasks, including how you will cover absences.'
       },
       {
-        question: 'Does MyBCAT invent a Hello Rache package price on this page?',
-        answer: 'No. The only Hello Rache dollar figure used here is the $9.50/hour rate already published on this comparison page. We do not invent monthly packages, seat counts, or testimonials. Ask Hello Rache for a current quote if you need their latest offer.'
+        question: 'How can I compare the weekly cost?',
+        answer: 'Multiply each hourly price by the hours you need each week. Check minimum hours, setup fees and any tools you pay for separately.'
       },
       {
         question: 'What should optometry practices evaluate before choosing Hello Rache?',
@@ -158,7 +162,7 @@ export const competitors: Competitor[] = [
       },
       {
         question: 'What makes My Business Care Team a stronger Hello Rache alternative?',
-        answer: 'Management burden, coverage continuity, and optometry workflow depth. You get a managed team, scheduling support, recall programs, QA visibility, and backup instead of one hourly VA. Start with published rates on /pricing/, then book a scoped conversation if the model fits.'
+        answer: 'Ask both teams how they handle training, call reviews and backup coverage. Check that the hours, tasks and reporting you need appear in your quote.'
       }
     ]
   },
@@ -166,12 +170,13 @@ export const competitors: Competitor[] = [
   {
     slug: 'vs-hireteem',
     name: 'HireTeem',
-    tagline: 'Managed Platform vs Hourly VA Model',
+    tagline: 'Managed phone support and virtual assistant staffing',
     headline: 'HireTeem Alternative: B2B Call Center Software',
-    description: 'Compare My Business Care Team\'s managed patient acquisition platform with HireTeem\'s hourly virtual assistant staffing. Learn which approach best fits your practice\'s needs and growth goals.',
+    description: 'Compare My Business Care Team\'s managed patient acquisition platform with HireTeem\'s virtual assistant staffing. Learn which approach best fits your practice\'s needs and growth goals.',
     metaDescription: 'Looking for a HireTeem alternative? MyBCAT offers enterprise call center solutions with advanced analytics and seamless CRM integration. Compare features today.',
-    pricing: '$11/hour',
-    model: 'Hourly VA staffing',
+    pricing: 'a monthly fee for a full-time assistant',
+    pricingSource: 'https://www.hireteem.com/',
+    model: 'Virtual assistant staffing',
     website: 'hireteem.com',
 
     features: [
@@ -179,7 +184,7 @@ export const competitors: Competitor[] = [
         category: 'Service Model',
         items: [
           { name: 'Management style', mybcat: 'Fully managed', competitor: 'You manage the VA' },
-          { name: 'Pricing model', mybcat: 'Outcome-based', competitor: 'Hourly ($11/hr)' },
+          { name: 'Pricing model', mybcat: phonePricingSummary, competitor: 'Full-time monthly fee' },
           { name: 'Coverage model', mybcat: 'Team + AI backup', competitor: 'Single dedicated VA' },
           { name: 'Sick/vacation coverage', mybcat: 'Automatic', competitor: 'You arrange' },
         ]
@@ -223,7 +228,7 @@ export const competitors: Competitor[] = [
     ],
 
     competitorStrengths: [
-      'Competitive hourly rate for budget-conscious practices',
+      'A published fee for a full-time assistant',
       'Revenue cycle management services available',
       'Dedicated VA relationship over time',
       'Healthcare-specific focus (not generalist)',
@@ -241,15 +246,15 @@ export const competitors: Competitor[] = [
       { competitor: 'Self-managed VA', mybcat: 'Fully managed team' },
       { competitor: 'Single VA coverage', mybcat: 'Team + AI always available' },
       { competitor: 'No tech platform', mybcat: 'Real-time analytics dashboard' },
-      { competitor: 'Pay by the hour', mybcat: 'Pay for results' },
+      { competitor: 'Full-time assistant on a monthly plan', mybcat: 'Staffed phone hours and separately quoted work' },
       { competitor: 'General healthcare', mybcat: 'Your specialty expertise' },
       { competitor: 'You do QA', mybcat: 'Continuous quality assurance' }
     ],
 
     faqs: [
       {
-        question: 'How does My Business Care Team pricing compare to HireTeem\'s $11/hour?',
-        answer: 'My Business Care Team\'s outcome-based pricing means you pay for results, not hours logged. When you factor in management time, coverage gaps, and the technology platform we provide, most practices find My Business Care Team delivers better ROI despite different pricing models.'
+        question: 'How do I compare MyBCAT and HireTeem prices?',
+        answer: phonePricingSummary + ' Teem publishes a monthly fee for a full-time assistant. Ask each provider for the total cost of covering the same month, including any setup fees.'
       },
       {
         question: 'Does HireTeem offer better revenue cycle services?',
@@ -273,7 +278,7 @@ export const competitors: Competitor[] = [
     headline: 'MyBCAT vs Hiring a Virtual Assistant: What\'s the Difference?',
     description: 'Should you hire a virtual assistant or use a managed service like My Business Care Team? Compare the true costs, management requirements, and outcomes of each approach for your healthcare practice.',
     metaDescription: 'Compare hiring a virtual assistant vs using MyBCAT for your medical practice. Understand the real costs, management burden, and results of each option.',
-    pricing: '$8-15/hour',
+    pricing: 'a rate you agree with your assistant',
     model: 'Self-managed staffing',
 
     features: [
@@ -326,7 +331,7 @@ export const competitors: Competitor[] = [
     ],
 
     competitorStrengths: [
-      'Lower apparent hourly cost ($8-15/hr typical)',
+      'Ability to negotiate a rate directly',
       'Direct relationship with your VA',
       'Full control over tasks and priorities',
       'Can handle tasks beyond phone work',
@@ -513,7 +518,7 @@ export const competitors: Competitor[] = [
       {
         category: 'Business Model',
         items: [
-          { name: 'Pricing approach', mybcat: 'Outcome-based', competitor: 'Per seat/usage' },
+          { name: 'Pricing approach', mybcat: phonePricingSummary, competitor: 'Per seat/usage' },
           { name: 'Scalability', mybcat: 'Instant', competitor: 'Instant' },
           { name: '24/7 availability', mybcat: 'AI + human', competitor: 'AI only' },
           { name: 'Accountability', mybcat: 'We own results', competitor: 'You own results' },
@@ -580,7 +585,8 @@ export const competitors: Competitor[] = [
     headline: 'MyBCAT vs My Mountain Mover: Managed Service or VA Staffing?',
     description: 'Compare My Business Care Team\'s fully managed patient acquisition platform with My Mountain Mover\'s virtual assistant placement service. Understand differences in specialization, management, and healthcare workflow expertise.',
     metaDescription: 'MyBCAT vs My Mountain Mover comparison for healthcare practices. Managed service with EHR integration vs VA placement. See which fits your practice.',
-    pricing: '$8-12/hour',
+    pricing: 'a flat monthly rate',
+    pricingSource: 'https://mymountainmover.com/get-started/',
     model: 'VA staffing agency',
     website: 'mymountainmover.com',
     features: [
@@ -588,7 +594,7 @@ export const competitors: Competitor[] = [
         category: 'Service Model',
         items: [
           { name: 'Management style', mybcat: 'Fully managed with QA', competitor: 'You manage the VA' },
-          { name: 'Pricing model', mybcat: 'Outcome-based', competitor: 'Hourly ($8-12/hr)' },
+          { name: 'Pricing model', mybcat: phonePricingSummary, competitor: 'Flat monthly rate' },
           { name: 'Healthcare specialization', mybcat: 'Optometry/dental/vet focused', competitor: 'General healthcare VA' },
           { name: 'Coverage for sick/vacation', mybcat: 'Automatic backup', competitor: 'You arrange replacement' },
         ]
@@ -620,7 +626,7 @@ export const competitors: Competitor[] = [
       'Designed for multi-location healthcare groups (3+ locations)'
     ],
     competitorStrengths: [
-      'Lower hourly rate for budget-conscious solo practices',
+      'A monthly rate to use in a staffing budget',
       'Broader VA placement beyond healthcare (admin, marketing, etc.)',
       'Direct relationship with your specific VA',
       'Flexible hours without minimum commitments'
@@ -643,7 +649,7 @@ export const competitors: Competitor[] = [
       },
       {
         question: 'Is My Mountain Mover cheaper?',
-        answer: 'Hourly rate is lower ($8-12/hr vs our managed pricing). But factor in your time managing the VA, training costs, coverage gaps during sick days, and no quality monitoring — the total cost of ownership is often comparable.'
+        answer: phonePricingSummary + ' My Mountain Mover publishes a flat monthly rate. Compare totals for the same duties and hours, including training and backup coverage.'
       },
       {
         question: 'Can My Mountain Mover VAs work in my EHR?',
@@ -744,7 +750,7 @@ export const competitors: Competitor[] = [
         category: 'Service Model',
         items: [
           { name: 'Specialization', mybcat: 'Optometry/eye care focused', competitor: 'General medical' },
-          { name: 'Pricing model', mybcat: 'Outcome-based', competitor: 'Per-minute billing' },
+          { name: 'Pricing model', mybcat: phonePricingSummary, competitor: 'Per-minute billing' },
           { name: 'Service scope', mybcat: 'Answering + admin + recall', competitor: 'Phone answering only' },
           { name: 'EHR scheduling', mybcat: 'Direct booking in EHR', competitor: 'Message relay to staff' },
         ]
@@ -772,7 +778,7 @@ export const competitors: Competitor[] = [
       'Goes beyond answering — insurance verification, recall, referrals',
       'Direct EHR booking (not message relay that requires staff follow-up)',
       'Optometry-specific training: VSP, EyeMed, vision vs medical routing',
-      'Outcome-based pricing aligned with your revenue, not call duration',
+      'A quote for the hours and tasks you choose',
       'Built for multi-location groups, not just single practices'
     ],
     competitorStrengths: [
@@ -790,7 +796,7 @@ export const competitors: Competitor[] = [
       { competitor: 'Takes a message, your staff follows up', mybcat: 'Books the appointment directly in your EHR' },
       { competitor: 'General medical training', mybcat: 'Trained on optometry insurance, terminology, and workflows' },
       { competitor: 'Phone answering only', mybcat: 'Full admin support: insurance, recall, referrals, intake' },
-      { competitor: 'Per-minute billing adds up fast', mybcat: 'Outcome-based pricing tied to appointments booked' }
+      { competitor: 'Per-minute billing adds up fast', mybcat: 'An hourly starting rate for phone coverage' }
     ],
     faqs: [
       {

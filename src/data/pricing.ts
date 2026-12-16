@@ -23,6 +23,8 @@ export interface PricingTier {
 
 // Advertised starting rate for staffed phone coverage. Project work needs its own quote.
 export const startingHourlyRate = 10;
+export const phonePricingSummary = `Phone coverage starts at $${startingHourlyRate} an hour.`;
+export const phonePricingNote = 'Ask about minimum hours and setup fees. Office work, software, AI calls and training need separate quotes.';
 
 export const pricingTiers: PricingTier[] = [
   {

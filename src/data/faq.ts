@@ -1,3 +1,5 @@
+import { phonePricingSummary, phonePricingNote } from './pricing';
+
 /**
  * FAQ data for FAQ sections and page
  * Organized by category for flexibility
@@ -12,106 +14,106 @@ export interface FAQ {
 export const faqs: FAQ[] = [
   // General
   {
-    question: 'How is this different from hiring a $10/hr VA?',
-    answer: 'VAs from gig platforms require you to train, manage, and replace them. We arrive ready-trained on optometry workflows, insurance (VSP vs EyeMed), and your EMR. You buy a managed team and results, not a person to babysit.',
+    question: 'Who manages the team?',
+    answer: 'MyBCAT manages the people doing the work. Your practice sets the rules for scheduling, access and when to ask for help.',
     category: 'general'
   },
   {
     question: 'Do your team members actually understand healthcare?',
-    answer: 'Yes. We train specifically on healthcare workflows-insurance verification, recall protocols, and your provider preferences. This isn\'t generic call center staff reading scripts.',
+    answer: 'We train the team on your scheduling rules, insurance checks and follow-up tasks. Your practice shows us which questions to send back to your staff.',
     category: 'general'
   },
   {
-    question: 'We\'re scaling to 5+ locations. Can you handle that?',
-    answer: 'That\'s exactly who we built this for. We function as your centralized intake backbone across every location-one team, one playbook, one dashboard.',
+    question: 'Can you cover more than one office?',
+    answer: 'We can plan coverage across offices. Start with the rules for each location, which schedules we can use and who handles exceptions.',
     category: 'general'
   },
   {
     question: 'What happens when someone on your team is sick?',
-    answer: 'Unlike hiring a single VA, we operate as a team with built-in redundancy. If one coordinator is out, another trained team member covers seamlessly. You never experience gaps in coverage.',
+    answer: 'Agree on backup hours and a contact for missed calls. Ask who will cover each shift and what happens when a request is still open.',
     category: 'general'
   },
   {
-    question: 'Will patients know they\'re not talking to someone in my office?',
-    answer: 'No. We answer as your practice using your greeting. Patients experience us as an extension of your team. We\'re trained on your office protocols, provider schedules, and can answer questions about your practice just like your front desk would.',
+    question: 'How will you answer our phones?',
+    answer: 'We agree on a greeting with your office. Choose how staff introduce themselves and when to transfer calls to the practice.',
     category: 'general'
   },
   {
     question: 'What if a patient has a complex question you can\'t answer?',
-    answer: 'We handle the common calls that take up 80% of your phone time—scheduling, insurance questions, directions, hours. For clinical questions or situations requiring your staff, we warm-transfer to your team or take a detailed message with priority flagging.',
+    answer: 'We can help with office questions such as hours and scheduling. Clinical questions go to the person your practice has named for that type of call.',
     category: 'general'
   },
   {
-    question: 'I\'m worried about losing control of my patient experience.',
-    answer: 'You have full visibility. Every call is recorded and available in your dashboard. You approve our scripts, set our protocols, and we follow your playbook. Think of us as your front desk\'s best friend—we handle overflow and after-hours so they can focus on in-office patients.',
+    question: 'Can I choose how calls are handled?',
+    answer: 'Yes. Share the greeting, booking rules and situations your staff should handle. Decide how to review sample calls and give feedback.',
     category: 'general'
   },
 
   // Onboarding
   {
     question: 'How fast can we get started?',
-    answer: 'Full team integration takes 1-4 weeks depending on your workflows and EHR complexity. Simple setups can go live in as little as one week.',
+    answer: 'Start dates depend on staff training, software access and a test of the job. Ask for a timeline that lists who needs to do each step.',
     category: 'onboarding'
   },
   {
     question: 'How do you learn our specific workflows?',
-    answer: 'We start with a detailed discovery call to understand your practice. Then we shadow your current processes, document your protocols, and train our team on your specific needs before going live.',
+    answer: 'Show us a typical request using made-up details. We write down the steps, check the exceptions with you and try the task together.',
     category: 'onboarding'
   },
   {
-    question: 'What EMR/PM systems do you work with?',
-    answer: 'We integrate with most major systems including Eyefinity, RevolutionEHR, Dentrix, Eaglesoft, Open Dental, ModMed, AdvancedMD, and many others. If you use it, we likely support it.',
+    question: 'Which practice systems can you use?',
+    answer: 'Tell us the software name and version. We check the permissions, license and vendor rules before confirming how the team can work in it.',
     category: 'onboarding'
   },
 
   // Security
   {
     question: 'What about HIPAA compliance?',
-    answer: 'Our team operates under a full Business Associate Agreement (BAA). All data stays within HIPAA-compliant systems with the same security protocols as US-based staff.',
+    answer: 'Review the business associate agreement and the safeguards for your systems with your privacy lead. Leave patient information out of website forms.',
     category: 'security'
   },
   {
     question: 'Where is patient data stored?',
-    answer: 'Patient data stays in your existing systems. We access your EMR/PM just like your in-house staff would, following all your existing security protocols and access controls.',
+    answer: 'Ask for a list of the systems that will hold records, messages or recordings for your service. Check who can see them and how long they are kept.',
     category: 'security'
   },
   {
     question: 'Do you sign a BAA?',
-    answer: 'Yes, we sign a Business Associate Agreement with every client before any patient information is accessed. This is non-negotiable for us.',
+    answer: 'We can provide a business associate agreement (BAA) before sharing patient information. Check what the agreement covers with your privacy lead.',
     category: 'security'
   },
 
   // Pricing
   {
     question: 'How does pricing work?',
-    answer: 'We use transparent weekly pricing based on your practice size and service level. No hidden fees, no per-call charges. You know exactly what you\'re paying each week.',
+    answer: phonePricingSummary + ' ' + phonePricingNote,
     category: 'pricing'
   },
   {
     question: 'Is there a contract?',
-    answer: 'We offer month-to-month service after an initial 90-day commitment. The 90 days allows proper training and integration. After that, you can cancel with 30 days notice.',
+    answer: 'Ask for the agreement with your quote. Check the start date, minimum term, renewal date and how much notice you need to give to cancel.',
     category: 'pricing'
   },
   {
-    question: 'What\'s the ROI?',
-    answer: 'Most practices see positive ROI within the first month. With the average missed call representing $2,400 in patient lifetime value, capturing just a few additional patients per month pays for the service.',
+    question: 'How can I tell if the cost is worth it?',
+    answer: 'Compare the cost of coverage with the value of extra visits that patients actually attend. Subtract your cost of providing those visits before you count a gain.',
     category: 'pricing'
   },
 
   // Technical
   {
     question: 'How do you connect to our phone system?',
-    answer: 'We support multiple integration methods-call forwarding, VoIP integration, or direct phone system connection. We\'ll recommend the best approach based on your current setup.',
+    answer: 'Depending on your system, you may be able to forward calls or connect through your phone provider. Test the routing, transfers and backup number first.',
     category: 'technical'
   },
   {
     question: 'Can we still see call recordings?',
-    answer: 'Yes, all calls are recorded and available for your review. You\'ll have access to a dashboard where you can listen to calls, review metrics, and track performance.',
+    answer: 'Ask which calls can be recorded, what notice is needed, who can listen and how long recordings are kept. Confirm the settings for your phone system.',
     category: 'technical'
   },
   {
     question: 'What hours are you available?',
-    answer: 'All plans include 24/7 coverage. The difference is in customization: Starter plans use our standard workflows, Scale plans offer moderate customization to match your protocols, and Enterprise plans include full workflow customization with dedicated support.',
+    answer: 'List the hours you need, including any nights, weekends and holidays. Ask which hours the quote covers and who will return calls outside that window.',
     category: 'technical'
   }
 ];

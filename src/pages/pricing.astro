@@ -164,6 +164,8 @@ const options = [
 </script>
 
 <style>
+  /* Land on the selected task without moving the quote link under a tap. */
+  :global(html:has(.pickedTask:target)) { scroll-behavior: auto; }
   .priceIntro {
     background: var(--paper);
     border-bottom: 1px solid var(--line);

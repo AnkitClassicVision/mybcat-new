@@ -43,6 +43,7 @@ test('a task quote keeps its service and the hourly quote stays on phones', asyn
   await expect(page.locator('[data-s-name]')).toHaveText('Phones and scheduling');
   await expect(page.locator('[data-price-contact]')).toHaveAttribute('href', '/contact/?interest=live');
   await expect(page.locator('[data-s-quote]')).toHaveAttribute('href', '/contact/?interest=shared&workflow=calls');
+  await expect(page.locator('[data-s-quote]')).toBeInViewport();
   await page.locator('[data-s-quote]').click();
   await expect(page.locator('#cf-interest')).toHaveValue('shared');
   await expect(page.locator('#workflow')).toHaveValue('calls');
@@ -93,4 +94,20 @@ test('the starting rate and written quote remain available without JavaScript', 
   } finally {
     await page.close();
   }
+});
+
+test('a visitor can compare rates, expand the details and try a weekly cost', async ({ page }) => {
+  await page.goto('/compare/');
+  await page.getByRole('link', { name: 'MyBCAT and Hello Rache' }).click();
+  const prices = page.locator('.rates');
+  await expect(prices).toContainText('Phone coverage starts at $10 an hour.');
+  await expect(prices.getByRole('link', { name: 'Check the provider’s price' })).toHaveAttribute(
+    'href', 'https://hellorache.com/pricing/',
+  );
+  const group = page.locator('#comparison details').first();
+  await group.locator('summary').press('Enter');
+  await expect(group.getByRole('table')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await prices.getByRole('link', { name: 'Try a weekly example' }).click();
+  await expect(page.locator('#weekCost')).toHaveText('$200');
 });

@@ -26,8 +26,8 @@ const description = 'iDoc members book a MyBCAT discovery call and get $250 off 
       <div class="shell hero-grid">
         <div class="hero-copy">
           <p class="eyebrow">Exclusive for iDoc members</p>
-          <h1>Get your tasks completed, your books full, and get results for less than $10 an hour.</h1>
-          <p class="lead">Instead of just another person to manage who isn't even in your office.</p>
+          <h1>Get help with calls and save $250 on setup.</h1>
+          <p class="lead">Tell us when the phones get busy. We’ll go over coverage, the hourly rate and how to use your member offer.</p>
           <img class="hero-photo" src="/images/landing/partner-lp/reception.webp" alt="Bright optometry practice reception area" width="1200" height="800" />
           <div class="trust-row">
             <img src="/images/ankit_headshot.webp" alt="Ankit Patel" width="72" height="72" />
@@ -121,24 +121,24 @@ const description = 'iDoc members book a MyBCAT discovery call and get $250 off 
         <h2 id="benefits-title">Steady support for the work beyond the exam room</h2>
       </div>
       <div class="benefit-grid">
-        <article><span>01</span><h3>Optometry-specialized agents</h3><p>Trained for the field, not a generic VA.</p></article>
-        <article><span>02</span><h3>All-inclusive management</h3><p>We hire, train, supervise, and replace.</p></article>
-        <article><span>03</span><h3>Coverage that does not leave with one person</h3><p>Backup is automatic.</p></article>
+        <article><span>01</span><h3>Help with eye care calls</h3><p>We follow your rules for exams, insurance and orders.</p></article>
+        <article><span>02</span><h3>Team management</h3><p>MyBCAT hires, trains and supervises the team.</p></article>
+        <article><span>03</span><h3>Backup coverage</h3><p>Plan who takes calls when someone is out.</p></article>
       </div>
     </section>
 
     <section class="section comparison-section">
       <div class="shell">
         <div class="section-heading"><p class="eyebrow">See the operating difference</p><h2>Less management stays on your desk</h2></div>
-        <div class="table-wrap">
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Compare staffing responsibilities">
           <table>
             <thead><tr><th scope="col">Responsibility</th><th scope="col">In-house hire</th><th scope="col">Generic VA</th><th scope="col">MyBCAT</th></tr></thead>
             <tbody>
               <tr><th scope="row">Recruit / train / manage</th><td>You</td><td>You</td><td>We do</td></tr>
-              <tr><th scope="row">Optometry workflows</th><td>You train them</td><td>Maybe</td><td>Pre-trained (VSP, EyeMed, Eyefinity)</td></tr>
-              <tr><th scope="row">Sick / vacation coverage</th><td>You scramble</td><td>You scramble</td><td>Automatic backup</td></tr>
+              <tr><th scope="row">Optometry workflows</th><td>You train them</td><td>Check experience</td><td>Train on your office rules</td></tr>
+              <tr><th scope="row">Sick / vacation coverage</th><td>You arrange it</td><td>Check the agreement</td><td>Agree on backup hours</td></tr>
               <tr><th scope="row">Quality monitoring</th><td>You</td><td>You</td><td>Supervisor-managed</td></tr>
-              <tr><th scope="row">HIPAA / BAA</th><td>You</td><td>Varies</td><td>Yes</td></tr>
+              <tr><th scope="row">Access to records</th><td>Set staff permissions</td><td>Check access terms</td><td>Review access and the BAA</td></tr>
             </tbody>
           </table>
         </div>
@@ -237,6 +237,8 @@ const description = 'iDoc members book a MyBCAT discovery call and get $250 off 
   .benefit-grid article > span { color: var(--oceanic-teal); font-size: 13px; font-weight: 800; }
   .benefit-grid h3 { margin: 30px 0 10px; font-size: 21px; }
   .comparison-section { background: white; }
+  .legal a { text-decoration: underline; text-underline-offset: .18em; }
+  .table-wrap:focus-visible { outline: 3px solid var(--oceanic-teal); outline-offset: 3px; }
   .table-wrap { overflow-x: auto; border: 1px solid #d9e1e5; border-radius: 16px; }
   table { width: 100%; border-collapse: collapse; min-width: 760px; }
   th, td { padding: 18px 20px; border-bottom: 1px solid #e4e9ec; text-align: left; }
@@ -253,6 +255,7 @@ const description = 'iDoc members book a MyBCAT discovery call and get $250 off 
   .logo-row { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 38px; padding: 30px; border-radius: 16px; background: white; }
   .logo-row img { width: auto; max-width: 170px; max-height: 62px; }
   .final-cta { padding: 82px 0; background: linear-gradient(135deg, rgba(0,96,100,.94), rgba(33,150,154,.82)); text-align: center; }
+  .final-cta .cta-button { background: #fff; color: var(--oceanic-teal); }
   .final-cta h2 { margin: 0 0 24px; color: white; font-size: clamp(2rem, 4vw, 3.4rem); }
   @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; gap: 42px; } .benefit-grid { grid-template-columns: 1fr; } .process-grid { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 600px) { .shell { width: min(100% - 28px, 1160px); } .hero { padding-top: 24px; } .brand-row { align-items: flex-start; margin-bottom: 42px; } .partner-badge span { display: none; } .partner-badge img { max-width: 82px; } h1 { font-size: 2.55rem; } .offer-strip { align-items: flex-start; flex-direction: column; gap: 8px; } .claim-steps { flex-direction: column; gap: 8px; } .field-row, .process-grid { grid-template-columns: 1fr; } .section { padding: 64px 0; } }

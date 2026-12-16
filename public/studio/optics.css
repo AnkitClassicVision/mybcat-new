@@ -212,6 +212,12 @@ header { background: var(--paper); border-color: #143c311f; }
     radial-gradient(circle at 63% center,#0174618a 0 15px, transparent 16px);
 }
 .ownership .ways > div:nth-child(3)::before { transform: scaleX(-1); }
+.questionList details { border-bottom: 1px solid var(--line); }
+.questionList details + details { margin-top: 1.25rem; }
+.questionList details[open] { padding-bottom: 1rem; }
+.questionList summary { padding: .25rem 0 1.25rem; font-weight: 700; font-size: 1.1rem; cursor: pointer; }
+.questionList summary::marker { color: var(--sea); }
+.questionList :is(p, ul) { margin: 0; }
 @media (max-width: 1000px) {
   .entryLinks, .entryPair { gap: 10px 16px; }
   .introCopy .btn { font-size: .918rem; padding-inline: 15px; gap: 7px; }

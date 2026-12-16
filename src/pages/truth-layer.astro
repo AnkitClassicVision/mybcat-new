@@ -5,6 +5,7 @@
  * Content rules: public-safe, no PHI, no private client details, no unsupported claims.
  */
 import PageLayout from '@/layouts/PageLayout.astro';
+import { phonePricingSummary, phonePricingNote } from '@data/pricing';
 
 const claims = [
   {
@@ -35,11 +36,11 @@ const claims = [
     constraint: 'Specific service scope is configured by client need, practice specialty, system access, compliance requirements, and staffing model.'
   },
   {
-    claim: 'MyBCAT pricing is tiered by scope, with public starting points shown on the pricing page.',
+    claim: phonePricingSummary,
     evidence: [
       { label: 'Pricing', href: '/pricing/' }
     ],
-    constraint: 'Published prices are starting points. Final pricing depends on call volume, location count, coverage hours, workflow complexity, integrations, and implementation scope.'
+    constraint: phonePricingNote,
   },
   {
     claim: 'MyBCAT is designed for HIPAA-aware healthcare operations and provides BAAs for clients.',
@@ -273,7 +274,7 @@ const openClarifications = [
 
   .claim-label {
     display: inline-block;
-    color: var(--copper-500, #b45309);
+    color: var(--oceanic-teal, #006064);
     font-size: 0.78rem;
     font-weight: 700;
     letter-spacing: 0.08em;
