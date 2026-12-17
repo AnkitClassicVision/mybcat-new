@@ -5671,6 +5671,112 @@
         "rule_id": "optometry-auto-release-v1",
         "approved_at": "2026-12-16T08:17:14.123Z"
       }
+    },
+    {
+      "id": "ai-appointment-booking-for-optometry-practices",
+      "slot": 66,
+      "funnel": "service",
+      "buyer_stage": "consideration",
+      "content_cluster": "ai-projects",
+      "topic": "AI Appointment Booking for Optometry Practices",
+      "keyword": "ai appointment booking for optometry practices",
+      "suggested_title": "AI Appointment Booking for Optometry Practices",
+      "slug": "ai-appointment-booking-for-optometry-practices",
+      "content_action": "scheduled-release",
+      "intended_crm_outcome": "operator-inquiry",
+      "cannibalization_note": "Automatic check of the target term and slug against 243 existing post slugs and titles: distinct. Closest: ai-call-answering-for-optometry (0.333), ai-insurance-verification-for-optometry (0.333), ai-receptionist-for-optometry-practice (0.333). No manual study was run.",
+      "cannibalization_reviewed": true,
+      "cannibalization_check": {
+        "verdict": "distinct",
+        "method": "term_slug_title_token_containment.v2",
+        "threshold": 0.75,
+        "compared": 243,
+        "closest": [
+          {
+            "slug": "ai-call-answering-for-optometry",
+            "score": 0.333
+          },
+          {
+            "slug": "ai-insurance-verification-for-optometry",
+            "score": 0.333
+          },
+          {
+            "slug": "ai-receptionist-for-optometry-practice",
+            "score": 0.333
+          }
+        ],
+        "overlapping": [],
+        "overlap_linked": {}
+      },
+      "geography": [
+        "GA",
+        "FL",
+        "AL",
+        "TN",
+        "SC",
+        "NC"
+      ],
+      "search_intent": "commercial",
+      "category": "Technology",
+      "word_count": 2133,
+      "pillar_url": "/industries/optometry/",
+      "cta_id": "talk-to-mybcat",
+      "status": "publish_ready",
+      "research_reviewed": true,
+      "research_reviewed_at": "2026-12-17T21:33:46.712Z",
+      "claims_reviewed": true,
+      "required_external_source_count": 5,
+      "evidence_set": [
+        {
+          "title": "www.aoa.org",
+          "publisher": "www.aoa.org",
+          "url": "https://www.aoa.org/news/practice-management/perfect-your-practice/the-latest-on-ai-and-optometry",
+          "accessed_at": "2026-12-17",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "ai appointment booking for optometry practices"
+        },
+        {
+          "title": "www.aoa.org",
+          "publisher": "www.aoa.org",
+          "url": "https://www.aoa.org/news/practice-management/perfect-your-practice/new-technologies-shaping-optometrys-future",
+          "accessed_at": "2026-12-17",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "ai appointment booking for optometry practices"
+        },
+        {
+          "title": "www.aoa.org",
+          "publisher": "www.aoa.org",
+          "url": "https://www.aoa.org/practice/aoaexcel/aoaexcel-resource-updates/aoaexcel-news/aoaexcel-endorses-its-first-ever-ehr-barti-ehr",
+          "accessed_at": "2026-12-17",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "ai appointment booking for optometry practices"
+        },
+        {
+          "title": "www.hhs.gov",
+          "publisher": "www.hhs.gov",
+          "url": "https://www.hhs.gov/hipaa/for-professionals/privacy/guidance/business-associates/index.html",
+          "accessed_at": "2026-12-17",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "ai appointment booking for optometry practices"
+        },
+        {
+          "title": "pmc.ncbi.nlm.nih.gov",
+          "publisher": "pmc.ncbi.nlm.nih.gov",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11489984",
+          "accessed_at": "2026-12-17",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "ai appointment booking for optometry practices"
+        }
+      ],
+      "evidence_packet": "scheduled-post:ai-appointment-booking-for-optometry-practices",
+      "review_basis": "Automatic checks only (optometry scope, source count, term and slug overlap). No human review.",
+      "approval": {
+        "decision": "approved",
+        "mode": "automatic",
+        "owner": "standing-rule:optometry-auto-release-v1",
+        "rule_id": "optometry-auto-release-v1",
+        "approved_at": "2026-12-17T21:33:46.712Z"
+      }
     }
   ]
 }
