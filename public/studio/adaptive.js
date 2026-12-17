@@ -15,9 +15,24 @@
       billing: '/solutions/billing-support/',
       manager: '/enterprise/optometry-groups/',
     };
-    const labels = { operations: 'Managed work', shared: 'Shared work', training: 'In-house with AI' };
+    // These are also the quote form's interest values.
+    const services = {
+      operations: { heading: 'Our team at work' },
+      shared: {
+        heading: 'How we share the work',
+        price: 'The tasks we take on, the hours we cover and how much work comes in.',
+      },
+      implementation: {
+        heading: 'Custom AI setup',
+        price: 'The steps you want to automate, the tools we connect and the offices we set up.',
+      },
+      training: {
+        heading: 'Hands-on AI training',
+        price: 'The number of people, sessions and tasks your team wants to practice.',
+      },
+    };
     const valid = (k) => Object.hasOwn(routes, k),
-      model = (m) => Object.hasOwn(labels, m);
+      model = (m) => Object.hasOwn(services, m);
     const key = 'mybcat.task.v1',
       ttl = 30 * 60 * 1000;
     function forget() {
@@ -82,10 +97,18 @@
       function render(active) {
         const problem = problems.find((item) => item.id === task);
         const [name, title, total, totalLabel, done, doneLabel, open, openLabel, , decision, measure, , challenge, handoff] = examples[task];
+        const { heading, price } = services[mode];
         const training = mode === 'training';
-        const shared = mode === 'shared';
-        const action = training ? 'Our trainer walks your team through a case. ' + challenge
-          : shared ? handoff : problem.specialist;
+        const setup = mode === 'implementation';
+        const action = {
+          operations: problem.specialist,
+          shared: handoff,
+          implementation: problem.automation,
+          training: 'Our trainer uses a sample case. ' + challenge,
+        }[mode];
+        const tools = setup
+          ? 'We build a custom AI assistant in your practice’s workspace. We test it with sample cases and show your staff how to check its work.'
+          : problem.software;
         picker.value = task;
         reset.hidden = !active;
         buttons.forEach((button) => {
@@ -95,14 +118,17 @@
         if (pricing) {
           prep('[data-s-name]', name);
           prep('[data-s-question]', title);
-          prep('[data-s-kind]', training ? 'Your training' : shared ? 'How we share the work' : 'Our team at work');
+          prep('[data-s-kind]', heading);
           prep('[data-s-brief]', action);
-          prep('[data-s-tools]', training ? 'What you’ll practice' : 'Our software');
+          prep('[data-s-tools]', setup ? 'What we build for you' : training ? 'What you’ll practice' : 'Our software');
           prep('[data-s-tech]', training
-            ? 'Your team practices checking the source records before acting on an AI suggestion. ' + decision
-            : problem.software);
-          prep('[data-s-basis]', training ? 'How many people need training, which tools they use and what you want them to practice.'
-            : shared ? 'Which steps we take on, when you need us and how much work your staff keep.' : problem.factors);
+            ? 'Your staff check an AI suggestion against the original record and practice catching mistakes before they act.'
+            : tools);
+          prep('[data-s-detail]', price ? 'What your team decides' : 'What sets your price');
+          prep('[data-s-basis]', price ? decision : problem.factors);
+          one('.hiring').hidden = !!price;
+          one('.serviceCost').hidden = !price;
+          prep('[data-s-price]', price || '');
           link('[data-s-quote]', request());
           link('[data-s-request]', active ? request() : '/contact/?interest=operations');
           link('[data-s-change]', '/' + current() + '#work');
@@ -112,13 +138,14 @@
           many('.adTotals dd').forEach((n, i) => (n.textContent = [total, done, open][i]));
           many('.adTotals dt').forEach((n, i) => (n.textContent = [totalLabel, doneLabel, openLabel][i]));
           one('.progressLine span').style.width = 100 * done / total + '%';
-          prep('[data-r-tech]', problem.software);
+          prep('[data-r-tech]', tools);
           prep('[data-r-owner]', action);
           prep('[data-r-decide]', decision);
           prep('[data-r-check]', measure);
           link('[data-scope-link]', '/pricing/' + current() + '#scope');
-          link('[data-another]', training ? '/optometry-staff-training/?role=' + task + '#practice' : problem.href,
-            training ? 'Try the staff exercise' : name);
+          if (setup) link('[data-another]', '/ai-implementation/', 'See how we set up AI');
+          else if (training) link('[data-another]', '/optometry-staff-training/?role=' + task + '#practice', 'Try the staff exercise');
+          else link('[data-another]', problem.href, name);
           link('#closing-time a[href^="/contact/"]', active ? request() : '/contact/?interest=operations');
         }
       }

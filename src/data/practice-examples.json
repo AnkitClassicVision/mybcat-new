@@ -25,11 +25,11 @@
     6,
     "need follow-up",
     "The scheduling coordinator checks the six open requests against the approved appointment types and returns the calls.",
-    "Your scheduler approves departures from the booking rules.",
+    "Your scheduler decides when to make an exception to your booking rules.",
     "Divide appointments booked by eligible appointment requests. Review cancellations separately.",
     "We take calls for two hours each morning at two offices. We book visits and call people back.",
-    "The assistant suggests the first open slot. Is it the right visit type?",
-    "Your team answers first. We pick up overflow and work missed requests. Your scheduler approves exceptions to the booking rules."
+    "AI suggests the first open slot. Your staff check whether it fits the exam.",
+    "Your front desk answers first. We take overflow calls and call back anyone your team missed."
   ],
   "recall": [
     "Patient recall",

@@ -34,14 +34,22 @@ test('the eight practice examples balance and match both pages', afterBuild, () 
 test('pricing leads with practice goals, expert help and a quote without publishing generic hourly estimates', afterBuild, () => {
   const pricing = page('pricing/');
   assert.match(pricing, /Pricing for <span>your practice<\/span>/);
-  assert.match(pricing, /Our optometry specialists use software we build/);
-  assert.match(pricing, /Your price depends on the work you choose/);
+  assert.match(pricing, /optometry office support, custom AI setup or hands-on staff training/);
   assert.match(pricing, /<label for="practice-goal">Pick your goal<\/label>/);
-  assert.match(pricing, /data-mode="operations".*We handle it.*data-mode="shared".*We share it.*data-mode="training".*We train you/s);
+  for (const html of [pricing, page()]) {
+    assert.match(html, /How can we help\?/);
+    const modes = [...html.matchAll(/<button [^>]*data-mode="([^"]+)"[^>]*>(.*?)<\/button>/gs)];
+    assert.deepEqual(modes.map(([, mode, label]) => [mode, label.replace(/<[^>]*>/g, '').trim()]), [
+      ['operations', 'Do it for me'],
+      ['shared', 'Share the work'],
+      ['implementation', 'Automate with AI'],
+      ['training', 'Train my team'],
+    ]);
+  }
   assert.match(pricing, /Practice Intelligence dashboard/);
-  assert.match(pricing, /What changes the price/);
+  assert.match(pricing, /What sets your price/);
   assert.doesNotMatch(pricing, /weekCost|data-rate=|type="range"|hourly rate/i);
-  for (const interest of ['live', 'ai', 'hybrid', 'operations', 'shared', 'consulting', 'training']) {
+  for (const interest of ['live', 'ai', 'hybrid', 'operations', 'shared', 'consulting', 'implementation', 'training']) {
     assert.ok(pricing.includes('href="/contact/?interest=' + interest + '"'), interest);
   }
 });
@@ -52,7 +60,7 @@ test('only the in-house example shows dollar amounts and it agrees with the hiri
   assert.ok(hiring);
   assert.match(hiring, /Hiring example/);
   assert.match(hiring, /Hiring your own employee could cost[^$]+\$68,400/);
-  assert.match(hiring, /Compare that with your MyBCAT quote\./);
+  assert.match(hiring, /Your MyBCAT quote is separate\./);
   assert.match(hiring, /ph-no-capture ph-mask inspectletIgnore/);
   assert.doesNotMatch(hiring, /<input [^>]*\bname=/);
   assert.doesNotMatch(pricing.replace(hiring, ''), /\$\d+/);

@@ -204,12 +204,13 @@
     const showSituation = () => {
       updateTopic();
       const m = moments[workflow.value];
-      if (!m || !['operations', 'shared', 'training'].includes(type.value)) return;
+      if (!m || !['operations', 'shared', 'implementation', 'training'].includes(type.value)) return;
       $('#topic').textContent = 'Request a written quote';
       intro.textContent = m[0];
       const next = {
         operations: 'You choose which steps we take on.',
         shared: 'Your quote will spell out who does each step.',
+        implementation: 'We’ll pick one step to automate with AI and agree on what your staff will check.',
         training: 'Your team will practice on a fictional example and learn how to check the AI’s work.',
       };
       copy.textContent = m[1] + ' ' + next[type.value];

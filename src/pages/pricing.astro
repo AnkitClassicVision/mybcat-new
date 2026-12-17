@@ -32,7 +32,7 @@ const options = [
   {
     id: 'training', title: 'Custom software and AI training',
     copy: 'We look at the tools you use, what needs to connect and how many people need training. Ask us to list setup, software and ongoing support separately.',
-    links: [['consulting', 'Ask about setup'], ['training', 'Ask about training']],
+    links: [['consulting', 'Choose an AI project'], ['implementation', 'Ask about AI setup'], ['training', 'Ask about training']],
   },
 ];
 ---
@@ -49,7 +49,7 @@ const options = [
     <div class="wrap adPrice">
       <div class="priceLead">
         <h1>Pricing for <span>your practice</span></h1>
-        <p>Our optometry specialists use software we build. Your price depends on the work you choose.</p>
+        <p>Get a quote for optometry office support, custom AI setup or hands-on staff training.</p>
 
         <div class="goalLabel">
           <label for="practice-goal">Pick your goal</label>
@@ -60,11 +60,7 @@ const options = [
             {problems.map(({id, goal}) => <option value={id}>{goal}</option>)}
           </select>
         </div>
-        <div class="ownershipModes" role="group" aria-label="Who does the work?">
-          <button type="button" data-mode="operations" aria-controls="quoteDetails" aria-pressed="true">We handle it</button>
-          <button type="button" data-mode="shared" aria-controls="quoteDetails" aria-pressed="false">We share it</button>
-          <button type="button" data-mode="training" aria-controls="quoteDetails" aria-pressed="false">We train you</button>
-        </div>
+        <PracticeExamples controls="quoteDetails" />
       </div>
 
       <div class="quoteDetails" id="quoteDetails" aria-live="polite">
@@ -82,7 +78,7 @@ const options = [
             <dd data-s-tech>{first.software}</dd>
           </div>
           <div>
-            <dt>What changes the price</dt>
+            <dt data-s-detail>What sets your price</dt>
             <dd data-s-basis>{first.factors}</dd>
           </div>
         </dl>
@@ -99,7 +95,7 @@ const options = [
             a year.
           </span>
         </div>
-        <p class="comparisonNote">Compare that with your MyBCAT quote.</p>
+        <p class="comparisonNote">Your MyBCAT quote is separate.</p>
         <div id="cost-error" role="alert" hidden>Enter both monthly costs in whole dollars from 0 to 999,999.</div>
         <details id="edit-costs">
           <summary>See costs</summary>
@@ -126,6 +122,10 @@ const options = [
           <button type="button" class="text" hidden>Reset example</button>
         </details>
       </figure>
+      <div class="serviceCost" hidden>
+        <strong>What sets your price</strong>
+        <p data-s-price></p>
+      </div>
       <div class="actions">
         <a href="/contact/?interest=operations&amp;workflow=calls" class="btn primary" data-s-quote>Get a written quote</a>
         <a href="/book/discovery?src=pricing-hero" class="text">Book a Discovery Call</a>
@@ -168,7 +168,6 @@ const options = [
       <a data-s-request href="/contact/?interest=operations">Request a quote</a>
     </div>
   </section>
-  <PracticeExamples />
 </Studio>
 
 <script>
@@ -235,9 +234,8 @@ const options = [
   .priceIntro .adPrice { padding-block: clamp(32px, 6.5vh, 96px); }
   .priceIntro .adPrice h1 { font-size: clamp(3.1rem, 5.05vw, 4.75rem); margin: 0 0 20px; letter-spacing: -.04em; }
   .priceIntro .priceLead p { margin: 0; max-width: 43ch; }
-  .priceLead, .hiring { width: min(100%, 482px); }
-  .goalLabel, .priceIntro .ownershipModes { display: flex; align-items: center; }
-  .goalLabel { justify-content: space-between; font-weight: 600; margin-top: 16px; min-height: 44px; }
+  .priceLead, .hiring, .serviceCost { width: min(100%, 510px); }
+  .goalLabel { display: flex; align-items: center; justify-content: space-between; font-weight: 600; margin-top: 16px; min-height: 44px; }
   .goalLabel button { min-height: 44px; font-size: .88rem; }
   .priceLead .goalPicker { position: relative; width: 100%; margin: 0; }
   .priceLead .goalPicker select {
@@ -297,16 +295,7 @@ const options = [
     .goalPicker option::checkmark { order: 1; margin-left: auto; }
   }
 
-  .priceIntro .ownershipModes { margin: 8px 0 0; gap: 0; width: 100%; }
-  .priceIntro .ownershipModes button {
-    flex: 1 1 0;
-    padding-inline: 2px;
-    min-height: 46px;
-    color: var(--copy);
-    transition: color .16s ease;
-  }
-  .priceIntro .ownershipModes button:hover { color: var(--sea); }
-  .priceIntro .ownershipModes button[aria-pressed=true] { font-weight: 700; color: var(--sea); }
+  .priceIntro .ownershipModes { margin: 18px 0 0; }
   .priceIntro .quoteDetails { grid-row: 1 / 4; max-width: 574px; }
   .quoteDetails .caseHeading .exampleIntro {
     display: block;
@@ -338,9 +327,10 @@ const options = [
   .priceIntro .quoteDetails dt { font-size: clamp(1.12rem, 1.45vw, 1.35rem); }
   .priceIntro .quoteDetails dd { margin: 6px 0 0; text-wrap: pretty; }
   .priceIntro .adPrice .actions { margin: 24px 0 0; }
-  .hiring { position: relative; margin: 27px 0 0; color: var(--copy); }
-  .hiring figcaption { padding-right: 6.1em; margin: 0; font-weight: 700; color: var(--sea); letter-spacing: -.015em; }
-  .annual { margin-block: 4px; font-size: clamp(.95rem, 1.31vw, 1.13rem); line-height: 1.5; letter-spacing: -.017em; text-wrap: pretty; }
+  .hiring, .serviceCost { position: relative; margin: 27px 0 0; color: var(--copy); }
+  .hiring figcaption, .serviceCost strong { margin: 0; font-weight: 700; color: var(--sea); letter-spacing: -.015em; }
+  .hiring figcaption { padding-right: 6.1em; }
+  .annual, .serviceCost p { margin-block: 4px; font-size: clamp(.95rem, 1.31vw, 1.13rem); line-height: 1.5; letter-spacing: -.017em; text-wrap: pretty; }
   .annualTotal { display: inline-block; max-width: 100%; color: var(--ink); font-weight: 600; }
   .hiring .comparisonNote { font-size: .94rem; margin: 0; letter-spacing: -.012em; }
   #monthly-cost { margin-top: 12px; }
@@ -394,14 +384,14 @@ const options = [
   }
   @media (max-width: 900px) {
     .priceIntro .adPrice { padding-block: 32px; gap: 0; }
-    .priceIntro .priceLead, .priceIntro .hiring { width: 100%; }
+    .priceIntro :is(.priceLead, .hiring, .serviceCost) { width: 100%; }
     .priceIntro .priceLead h1 { font-size: clamp(2.2rem, 7vw, 3.55rem); margin-bottom: 12px; }
     .priceIntro .priceLead h1 span { display: inline; }
     .priceIntro .quoteDetails, .priceIntro .quoteDetails dl { display: contents; }
     .caseHeading { display: none; }
     .priceIntro .quoteDetails .workExample { margin-top: 20px; }
     .priceIntro .adPrice .actions { grid-row: 4; margin: 20px 0 0; }
-    .priceIntro .hiring { grid-row: 3; margin-top: 22px; }
+    .priceIntro :is(.hiring, .serviceCost) { grid-row: 3; margin-top: 22px; }
     .priceIntro .quoteDetails dl > div:nth-child(2) { grid-row: 5; margin-top: 38px; }
     .priceIntro .quoteDetails dl > div:last-child { grid-row: 6; }
     .goalLabel { margin-top: 8px; }
@@ -412,8 +402,7 @@ const options = [
     .priceIntro .priceLead p { font-size: 1rem; line-height: 1.45; }
     .priceIntro .priceLead .goalPicker select { min-height: 52px; font-size: 1.07rem; padding: 8px 54px 8px 18px; }
     .priceLead .goalPicker::after { width: 34px; right: 9px; }
-    .priceIntro .ownershipModes { margin-top: 5px; }
-    .priceIntro .ownershipModes button { font-size: .9rem; }
+    .priceIntro .ownershipModes { margin-top: 14px; }
     .priceIntro .workExample dt { color: var(--sea); font-size: 1rem; }
     .hiring figcaption { font-size: 1rem; }
     .hiring .comparisonNote, #monthly-cost, #cost-error { font-size: .9rem; }
@@ -423,7 +412,7 @@ const options = [
     .priceIntro .adPrice { padding-block: 24px; }
     .priceIntro .priceLead h1 { font-size: clamp(2.1rem, 5.52vw, 3.75rem); margin-bottom: 10px; }
     .priceIntro .goalLabel { margin-top: 4px; }
-    .priceIntro .adPrice .actions, .priceIntro .quoteDetails .workExample, .priceIntro .hiring { margin-top: 16px; }
+    .priceIntro .adPrice .actions, .priceIntro .quoteDetails .workExample, .priceIntro :is(.hiring, .serviceCost) { margin-top: 16px; }
   }
   @media (max-width: 540px) and (max-height: 735px) {
     .priceIntro .priceLead h1 { font-size: 7.05vw; }
@@ -436,7 +425,6 @@ const options = [
   }
   @media (max-width: 365px) {
     .priceIntro .adPrice .actions a.btn { padding-inline: 8px; }
-    .priceIntro .ownershipModes button { font-size: .825rem; }
     .hiring .comparisonNote { font-size: .86rem; }
   }
   @media (max-height: 615px) {
@@ -444,9 +432,12 @@ const options = [
     body:has(.priceIntro) > header { position: relative; }
   }
   @media (max-width: 540px) and (max-height: 650px) {
-    .priceIntro .adPrice { padding-block: 14px; }
+    .priceIntro .adPrice { padding-block: 10px 14px; }
     .priceIntro .goalLabel { margin: 0; }
-    .priceIntro .adPrice .actions, .priceIntro .hiring { margin-top: 12px; }
+    .priceIntro .adPrice .actions, .priceIntro :is(.hiring, .serviceCost) { margin-top: 10px; }
+    .priceIntro .ownershipModes { margin-top: 10px; }
+    .priceIntro .ownershipModes #help-question { line-height: 1.25; }
+    .priceIntro :is(.annual, .serviceCost p) { margin: 2px 0; line-height: 1.35; }
   }
   @media (max-width: 540px) and (max-height: 615px) {
     .priceIntro .priceLead p { display: none; }

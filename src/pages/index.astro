@@ -113,12 +113,8 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
         </div>
         <p data-r-tech>{first.software}</p>
       </div>
-      <div class="ownershipModes" role="group" aria-label="Who does the work">
-        <button type="button" data-mode="operations" aria-pressed="true">We handle it</button>
-        <button type="button" data-mode="shared" aria-pressed="false">We share it</button>
-        <button type="button" data-mode="training" aria-pressed="false">We train you</button>
-      </div>
-      <p aria-live="polite" data-r-owner>{first.specialist}</p>
+      <PracticeExamples controls="sample-owner" />
+      <p id="sample-owner" aria-live="polite" data-r-owner>{first.specialist}</p>
       <details>
         <summary>What does your team check?</summary>
         <p data-r-decide>{sample[9]}</p>
@@ -228,5 +224,4 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
       <a href="/contact/?interest=operations" class="text">Talk to our team</a>
     </div>
   </ClinicScene>
-  <PracticeExamples />
 </Studio>

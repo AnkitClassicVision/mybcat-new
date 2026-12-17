@@ -249,19 +249,42 @@ header { background: rgb(255 255 255 / 96%); border-color: rgb(39 52 60 / 8%); }
 .progressLine span { display: block; height: 100%; background: var(--sea); }
 #sample-report p { max-width: 60ch; font-size: 1.045rem; text-wrap: pretty; margin: 12px 0; }
 .ownershipModes {
-  display: flex;
-  gap: clamp(16px,2vw,32px);
-  border-bottom: 1px solid var(--line);
+  container: services / inline-size;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   margin: 18px 0;
 }
+.ownershipModes #help-question {
+  grid-column: 1 / -1;
+  font-weight: 600;
+  margin-bottom: 3px;
+}
 .ownershipModes button {
-  min-height: 46px;
+  min-height: 48px;
+  padding: 4px 2px;
+  line-height: 1.24;
   font-weight: 600;
   letter-spacing: -.022em;
+  text-wrap: balance;
   border-bottom: 2px solid transparent;
+  box-shadow: 0 1px var(--line);
   color: var(--copy);
+  transition: color .16s ease;
 }
 .ownershipModes button:hover, .ownershipModes button[aria-pressed=true] { color: var(--sea); border-color: var(--sea); }
+.ownershipModes button[aria-pressed=true] { font-weight: 700; }
+@container services (width < 33rem) {
+  .ownershipModes button { font-size: .91rem; }
+}
+@container services (width < 30rem) {
+  .ownershipModes button span { display: block; }
+}
+@container services (width < 20rem) {
+  .ownershipModes button { font-size: .84rem; }
+}
+@container services (width < 17.5rem) {
+  .ownershipModes button { grid-column: span 2; }
+}
 #sample-report summary {
   color: var(--sea);
   cursor: pointer;
@@ -457,8 +480,6 @@ header { background: rgb(255 255 255 / 96%); border-color: rgb(39 52 60 / 8%); }
   .introCopy .btn::after, .adPrice .btn::after { display: none; }
   .downLink { gap: 5px; }
   #sample-report p { font-size: 1rem; }
-  .ownershipModes { gap: 0; justify-content: space-between; }
-  .ownershipModes button { font-size: .91rem; }
   #sample-report .actions { flex-direction: column; align-items: flex-start; }
   .adPrice { padding-block: 34px 40px; gap: 14px; }
   .adPrice h1 { font-size: 10.75vw; }
@@ -471,7 +492,6 @@ header { background: rgb(255 255 255 / 96%); border-color: rgb(39 52 60 / 8%); }
   .introCopy .actions, .adPrice .actions { font-size: .84rem; gap: 2px 12px; }
   .introCopy .actions .btn, .adPrice .btn { padding-inline: 12px; }
   .taskSelect select { padding-right: 26px; background-size: 16px; }
-  .ownershipModes button { font-size: .825rem; }
 }
 @media (max-width: 370px) {
   .adPrice .actions a.btn { padding-inline: 10px; }

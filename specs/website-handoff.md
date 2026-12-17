@@ -2,17 +2,18 @@
 
 This is a review branch. Keep the current domain, forms and CRM settings in place until a controlled test passes. The separately hosted design review uses local test receipts only. It must never serve as the public document root.
 
-## PR 182 staging update, December 16 UTC
+## PR 182 staging update, December 17 UTC
 
 Keep [the protected preview](https://mybcat-new-git-codex-mybcat-lead-podcast-handoff-mybcat.vercel.app/) on Vercel. This update supersedes the December 15 inventory and test instructions where they differ. Keep the PR in draft. No production release or new mail to a real inbox is authorized.
 
 ### Pricing, design and sources
 
-- [Pricing](../src/pages/pricing.astro) explains what a specialist does, how the technology helps and what changes the quote. [Eight practice problems](../src/data/practice-solutions.ts) share the same identifiers on the homepage, pricing and contact form. The examples show possible work. They do not set prices, change billing terms or guarantee results.
+- [Pricing](../src/pages/pricing.astro) and the homepage share [four service choices](../src/components/PracticeExamples.astro) for [eight practice goals](../src/data/practice-solutions.ts). “Do it for me” and “Share the work” request managed or shared support. “Automate with AI” uses the existing `implementation` inquiry for a custom assistant. “Train my team” uses `training` for staff practice. Each AI example names the step a person checks.
+- Only “Do it for me” shows the editable cost of hiring an employee. The example uses $4,800 for monthly pay and benefits plus $900 for monthly support and tools. It represents neither a MyBCAT rate nor guaranteed savings. The inputs stay on the page. Changing services keeps the goal and updates the quote link, without sending the hiring amounts.
 - [FAQs](../src/data/faq.ts), the [public claims feed](../src/pages/api/public/truth-layer.json.ts) and comparisons use [the same quote guidance](../src/data/pricing.ts). The [iDoc](https://mybcat.com/idoc/) and [ODs on Finance](https://mybcat.com/ods-on-finance/) offers describe $250 off setup for members. Confirm eligibility and terms before release.
 - The enterprise, integration and scribe pages describe example tasks and questions to clarify before hiring. The [security checklist](../src/pages/hipaa-compliance.astro) links to HHS guidance. It cannot certify operational controls. This review did not verify every historical article, performance claim, competitor feature or logo permission.
 - The June 11 OB MyBCAT web styling decision pairs the editorial direction from May 31 with Inter, ink (#27343C), deep teal (#006064), a pale canvas (#F4F6F8) and a small gold accent (#D3AF5E). The [shared styles](../public/studio/optics.css) and [responsive clinic scenes](../src/components/ClinicScene.astro) apply that guidance. The [homepage](../src/pages/index.astro) opens after the last exam and closes with the same doctor heading home. These images illustrate a day at work and depict no named client.
-- [Browser tests](../tests/studio.spec.ts) check all eight problems in managed, shared and training modes, including the selected inquiry fields, reset, reduced motion, old bookmarks and the inquiry path without JavaScript. These navigation checks do not submit a lead. Recheck delivery with the connected procedure below.
+- [Browser tests](../tests/studio.spec.ts) cover all 32 combinations, the selected inquiry fields, reset, reduced motion, enlarged text, old bookmarks and the inquiry path without JavaScript. These navigation checks do not submit a lead. Recheck delivery with the connected procedure below.
 - The [Dittman story](../src/pages/case-studies/dittman-eye-care.astro) uses the recorded interview and the practice's [Pennsylvania directory](https://www.dittmaneyecare.com/locations/). The recording supports call handling and billing. It does not establish the previous savings figures. Check the [transcribed captions](../public/media/dittman.en.vtt) against the recording before publication.
 - The fill-rate campaign brief reports 6,252 of 7,034 slots filled and 6,550 of 7,199 across two periods with MyBCAT. The [results page](../src/pages/case-studies/index.astro) identifies the periods and denominators. Neither period is a baseline without MyBCAT.
 
