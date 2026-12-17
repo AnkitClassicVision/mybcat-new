@@ -309,23 +309,30 @@ test('old bookmarks lead to the relevant quote and override remembered tasks', a
   }
 });
 
-test('a phone loads a responsive clinic photo and leaves the partner logos at low priority', async ({ browser, baseURL }) => {
+test('a phone loads responsive clinic photos and leaves the partner logos at low priority', async ({ browser, baseURL }) => {
   const page = await browser.newPage({ baseURL, viewport: { width: 375, height: 667 }, deviceScaleFactor: 2 });
   try {
     await page.goto('/');
     const photo = page.locator('.hero > img');
     await expect(photo).toHaveAttribute('loading', 'eager');
     await expect(photo).toHaveAttribute('fetchpriority', 'high');
-    const size = await photo.evaluate(async (image: HTMLImageElement) => {
+    const sourceWidth = async (image: HTMLImageElement) => {
       await image.decode();
       const source = new Image();
       source.src = image.currentSrc;
       await source.decode();
       return source.naturalWidth;
-    });
+    };
+    const size = await photo.evaluate(sourceWidth);
     expect(size).toBeGreaterThanOrEqual(640);
     expect(size).toBeLessThanOrEqual(800);
     await expect(page.locator('.partners img[loading=lazy][fetchpriority=low]')).toHaveCount(6);
+    await page.goto('/pricing/');
+    const team = page.locator('main .comparison img');
+    const pixels = await team.evaluate(el => el.clientWidth * devicePixelRatio);
+    const downloaded = await team.evaluate(sourceWidth);
+    expect(downloaded).toBeGreaterThanOrEqual(pixels);
+    expect(downloaded).toBeLessThanOrEqual(pixels * 1.1);
   } finally {
     await page.close();
   }

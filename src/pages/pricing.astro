@@ -71,7 +71,8 @@ const dollars = (n: number) => '$' + n.toLocaleString('en-US');
 
     <div class="comparison">
       <Image src={team} alt="Two scheduling specialists taking calls at their desks."
-        widths={[400, 600, 800, 1100, 1400]} sizes="(max-width: 840px) 90vw, (max-width: 1460px) 41vw, 600px"
+        widths={[360, 480, 600, 704, 800, 980, 1064, 1168, 1240]}
+        sizes="(max-width: 840px) min(90vw, 620px), (max-width: 1140px) 43vw, min(41.3vw, 611px)"
         loading="eager" fetchpriority="high" quality={80} />
       <figure id="compare" class="hiring ph-no-capture ph-mask inspectletIgnore" aria-labelledby="hiring-title">
         <figcaption id="hiring-title">Hiring in-house · Example</figcaption>
@@ -233,7 +234,7 @@ const dollars = (n: number) => '$' + n.toLocaleString('en-US');
   @media (max-width: 840px) {
     .pricing { grid-template-columns: minmax(0, 1fr); max-width: 620px; gap: 36px; padding-block: 32px 48px; }
     h1 { font-size: clamp(1.55rem, 7.4vw, 3.2rem); }
-    .comparison img { aspect-ratio: 2.1; }
+    .comparison img { aspect-ratio: 1.65; }
     .hiring { margin-top: 19px; }
     .call { margin-top: 12px; }
   }
@@ -244,7 +245,6 @@ const dollars = (n: number) => '$' + n.toLocaleString('en-US');
     li a { gap: 5px 12px; padding-block: 15px; }
     .summary { grid-column: 1 / -1; font-size: .97rem; }
     .basis { font-size: .89rem; }
-    .comparison img { aspect-ratio: 1.65; }
   }
   @media (max-width: 540px) and (max-height: 670px) {
     .pricing { padding-top: 18px; }
