@@ -347,6 +347,17 @@ async function campaignTest(campaign, width) {
   if (roi) await form.locator('#companyName').fill('Example Practice');
   const btn = form.locator('[type=submit]');
   const success = page.locator(roi ? 'p[role=status]' : kit ? '#idoc-kit-thanks' : '#post-submit-state');
+  if (campaign === 'contact') {
+    const phone = form.locator('#cf-phone');
+    await phone.fill('123');
+    await btn.click();
+    assert.equal(requests.length, 0);
+    assert.equal(await phone.evaluate((el) => el === document.activeElement), true);
+    assert.equal(await phone.getAttribute('aria-invalid'), 'true');
+    assert.equal(await phone.getAttribute('aria-describedby'), 'err-phone');
+    assert.match(await form.locator('#err-phone').innerText(), /10 to 15 digits/);
+    await phone.fill('2025550101');
+  }
   const event = roi ? 'roi_calculator_email_submitted' : 'contact_form_submitted';
   const count = () =>
     page.evaluate((event) => window.captured.filter((r) => r.event === event).length, event);
@@ -375,6 +386,22 @@ async function campaignTest(campaign, width) {
   assert.equal(await success.isVisible(), false);
   gate.resolve();
   await success.waitFor();
+  if (!roi && !kit) {
+    const link = success.locator('a[href^="/book/discovery"]');
+    assert.equal(await link.getAttribute('target'), '_blank');
+    assert.match(await link.getAttribute('rel'), /noopener/);
+    await page.waitForFunction(() => {
+      const anchor = document.querySelector('#post-submit-state a[href^="/book/discovery"]');
+      const frame = document.getElementById('meetings-iframe');
+      const box = anchor.getBoundingClientRect();
+      const limit = Math.min(window.innerHeight, frame.getBoundingClientRect().top);
+      return box.height > 0 && box.top >= 0 && box.bottom <= limit;
+    }, null, { timeout: 3000 });
+  }
+  if (campaign === 'contact') {
+    assert.equal(await form.locator('[aria-invalid=true]').count(), 0);
+    assert.equal(await success.locator('h2').evaluate((el) => el === document.activeElement), true);
+  }
   assert.equal(requests.length, 7);
   for (const body of requests) assert.deepEqual(body, requests[0]);
   if (crm) Object.assign(state, await crm.readBack(email, campaign));

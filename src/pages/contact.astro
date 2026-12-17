@@ -86,6 +86,7 @@ import Studio from '@/layouts/Studio.astro';
               <input
                 type="text"
                 id="cf-firstname"
+                aria-describedby="err-firstname"
                 name="firstname"
                 maxlength="70"
                 required
@@ -105,6 +106,7 @@ import Studio from '@/layouts/Studio.astro';
               <input
                 type="text"
                 id="cf-lastname"
+                aria-describedby="err-lastname"
                 name="lastname"
                 maxlength="70"
                 required
@@ -125,6 +127,7 @@ import Studio from '@/layouts/Studio.astro';
             <input
               type="email"
               id="cf-email"
+              aria-describedby="err-email"
               name="email"
               maxlength="254"
               required
@@ -144,6 +147,7 @@ import Studio from '@/layouts/Studio.astro';
             <input
               type="tel"
               id="cf-phone"
+              aria-describedby="err-phone"
               name="mobilephone"
               maxlength="32"
               required
@@ -280,21 +284,29 @@ import Studio from '@/layouts/Studio.astro';
       </div>
 
       <div id="post-submit-state" aria-live="polite" hidden>
-        <h2>We received your request.</h2>
-
-        <p>Choose a time below. Your call is booked when Google confirms the appointment.</p>
-        <iframe id="meetings-iframe" title="Schedule a Discovery Call with MyBCAT"></iframe>
-
-        <p id="meetings-fallback" hidden>
-          <a id="meetings-fallback-link" href="/book/discovery?src=contact" target="_blank" rel="noopener">
-            Open the calendar separately
+        <h2 tabindex="-1">We received your request.</h2>
+        <p>Choose a time for your call. Google will confirm your booking.</p>
+        <p id="meetings-fallback">
+          <a href="/book/discovery?src=contact" target="_blank" rel="noopener">
+            Open Google Calendar in a new tab
           </a>
         </p>
+        <iframe id="meetings-iframe" title="Schedule a Discovery Call with MyBCAT"></iframe>
       </div>
     </div>
   </section>
 </Studio>
 <style>
+  #post-submit-state,
+  #contact-form input {
+    scroll-margin-top: 6rem;
+  }
+  #meetings-fallback a {
+    color: var(--sea);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: .2em;
+  }
   #meetings-iframe {
     width: 100%;
     height: 640px;
@@ -378,7 +390,6 @@ import Studio from '@/layouts/Studio.astro';
   (function () {
     const MEETINGS_URL =
       'https://calendar.google.com/calendar/appointments/schedules/AcZssZ21kmAUBj4aZSq7DYPJ4jkhMAVh400vqdkedNXshigCOXwWVU87EvvK4as9dXOlAqZYOruIhLog';
-    const MEETINGS_FALLBACK_URL = '/book/discovery?src=contact';
     function capture(name, properties) {
       try {
         if (leadSource() && window.posthog) window.posthog.capture(name, properties);
@@ -440,19 +451,14 @@ import Studio from '@/layouts/Studio.astro';
       const formContent = document.getElementById('form-content');
       const postSubmit = document.getElementById('post-submit-state');
       const iframe = document.getElementById('meetings-iframe');
-      const fallbackLink = document.getElementById('meetings-fallback-link');
-      if (!formContent || !postSubmit || !iframe || !fallbackLink) return;
+      if (!formContent || !postSubmit || !iframe) return;
 
       iframe.src = MEETINGS_URL;
-      fallbackLink.href = MEETINGS_FALLBACK_URL;
 
       formContent.hidden = true;
       postSubmit.hidden = false;
-      const fallback = document.getElementById('meetings-fallback');
-      if (fallback) fallback.hidden = false;
-
-      // Scroll to top of the card so the header and calendar are both visible
-      postSubmit.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      postSubmit.querySelector('h2').focus({ preventScroll: true });
+      postSubmit.scrollIntoView({ block: 'start' });
 
       const lead = leadSource();
       capture('calendar_opened', Object.assign({ source: 'contact_page' }, lead ? lead.flat : {}));
@@ -497,6 +503,7 @@ import Studio from '@/layouts/Studio.astro';
         // Clear errors
         form.querySelectorAll('.invalid').forEach(function (el) {
           el.classList.remove('invalid');
+          el.removeAttribute('aria-invalid');
         });
         form.querySelectorAll('.field-error').forEach(function (el) {
           el.textContent = '';
@@ -504,12 +511,11 @@ import Studio from '@/layouts/Studio.astro';
         });
 
         // Validate
-        let valid = true;
         [
           { id: 'cf-firstname', errId: 'err-firstname', msg: 'First name is required.' },
           { id: 'cf-lastname', errId: 'err-lastname', msg: 'Last name is required.' },
           { id: 'cf-email', errId: 'err-email', msg: 'A valid email address is required.' },
-          { id: 'cf-phone', errId: 'err-phone', msg: 'A mobile number is required.' },
+          { id: 'cf-phone', errId: 'err-phone', msg: 'Enter a phone number with 10 to 15 digits.' },
         ].forEach(function (f) {
           const el = document.getElementById(f.id);
           if (!el) return;
@@ -517,11 +523,11 @@ import Studio from '@/layouts/Studio.astro';
           const phoneDigits = f.id === 'cf-phone' ? val.replace(/\D/g, '') : '';
           const bad =
             !val ||
-            (el.type === 'email' && !/[^\s@]+@[^\s@]+\.[^\s@]+/.test(val)) ||
+            (el.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) ||
             (f.id === 'cf-phone' && (phoneDigits.length < 10 || phoneDigits.length > 15));
           if (bad) {
-            valid = false;
             el.classList.add('invalid');
+            el.setAttribute('aria-invalid', 'true');
             const err = document.getElementById(f.errId);
             if (err) {
               err.textContent = f.msg;
@@ -529,7 +535,9 @@ import Studio from '@/layouts/Studio.astro';
             }
           }
         });
-        if (!valid || !form.reportValidity()) return;
+        const invalid = form.querySelector('.invalid');
+        if (invalid) return invalid.focus();
+        if (!form.reportValidity()) return;
 
         const fields = Object.fromEntries(new FormData(form));
         const fax = fields.fax;

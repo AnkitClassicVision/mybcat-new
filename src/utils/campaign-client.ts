@@ -162,7 +162,8 @@ export function bindCampaign() {
     (document.getElementById('form-content') || form).hidden = true;
     next.hidden = false;
     next.tabIndex = -1;
-    next.focus();
+    next.focus({ preventScroll: true });
+    next.scrollIntoView({ block: 'start' });
     const iframe = next.querySelector('iframe');
     if (iframe && iframe.dataset.schedule) {
       iframe.src = iframe.dataset.schedule;

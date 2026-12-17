@@ -16,6 +16,14 @@ For a free, temporary run, the [writer](../src/utils/contact-intake.mjs) also ac
 
 For this route only, run the independent reader with `TWENTY_QA_LOOPBACK_READER=1`, `TWENTY_QA_REST_URL=http://127.0.0.1:4328/rest`, the verified workspace ID, the deployment origin and the disposable read-only credential. The URL override applies to the reader only. The browser still posts to Vercel. After the check remove the eight temporary branch settings, stop the adapter and tunnel, retire the disposable workspace and refresh the protected preview. Use the normal company test host and AWS credentials below for a standing connection.
 
+### Connected evidence, December 17 UTC
+
+On [af2187c](https://github.com/AnkitClassicVision/mybcat-new/commit/af2187cb069bd874edea1e5b14a5092c69116d74), all 14 hosted form cases passed. A separate mobile pricing inquiry also survived a lost reply. The 15 hosted inquiries produced 15 people, 15 linked notes, 15 assigned tasks and no deals in the disposable Twenty workspace. The test workflow delivered 15 alerts and six kits to Mailpit. Replay added no messages. Both kit files matched their source hashes.
+
+The pricing inquiry produced one accepted GA4 lead and one accepted PostHog submission at the QA collection endpoints. The dashboard totals need a fresh read. In the private QA calendar the operator verified the same receipt after retry and rescheduling, then confirmed cancellation. The deployed status route returned HTTP 503 for all five checks with a valid ticket. Refresh the [preview reader's deployment binding](../infra/website-qa/calendar.tf) and repeat before relying on hosted confirmations.
+
+The contact, IDOC and ODs on Finance receipts now put the direct booking link above the embedded calendar. The [staging tests](../tests/staging.mjs) check that it stays visible and opens a new tab when the embed is blocked.
+
 ### Pricing, design and sources
 
 - [Pricing](../src/pages/pricing.astro) and the homepage share [four service choices](../src/components/PracticeExamples.astro) for [eight practice goals](../src/data/practice-solutions.ts). “Do it for me” and “Share the work” request managed or shared support. “Automate with AI” uses the existing `implementation` inquiry for a custom assistant. “Train my team” uses `training` for staff practice. Each AI example names the step a person checks.
