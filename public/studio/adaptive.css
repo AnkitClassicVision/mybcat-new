@@ -2,18 +2,14 @@
 .adReport {
   background: linear-gradient(180deg, white, var(--pale) 50%, white);
 }
-.adGrid,
-.adPrice {
+.adGrid {
   display: grid;
   grid-template-columns: 1fr 1.03fr;
   align-items: center;
   gap: 6.5%;
-}
-.adGrid {
   padding-block: clamp(44px, 5vw, 82px);
 }
-.adGrid > *,
-.adPrice > * {
+.adGrid > * {
   min-width: 0;
 }
 .adGrid h2,
@@ -23,7 +19,6 @@
   text-wrap: balance;
 }
 .adGrid p,
-.adPrice p,
 .adSteps p {
   font-size: 1.07rem;
   line-height: 1.62;
@@ -189,22 +184,17 @@
 }
 @media (max-width: 900px) {
   .adGrid,
-  .adPrice,
   .adSteps {
     grid-template-columns: minmax(0, 1fr);
     gap: 30px;
   }
   .adGrid p,
-  .adPrice p,
   .adSteps p {
     font-size: 1rem;
   }
   .adGrid h2,
   .adContract h2 {
     font-size: clamp(1.9rem, 6vw, 2.7rem);
-  }
-  .adPrice h1 {
-    font-size: clamp(2.25rem, 7.2vw, 3.6rem);
   }
 }
 @media (max-width: 520px) {

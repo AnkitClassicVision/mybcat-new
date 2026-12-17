@@ -204,8 +204,10 @@
     const showSituation = () => {
       updateTopic();
       const m = moments[workflow.value];
-      if (!m || !['operations', 'shared', 'implementation', 'training'].includes(type.value)) return;
+      if (!['operations', 'shared', 'implementation', 'training'].includes(type.value)) return;
+      if (!m && location.hash !== '#form-content') return;
       $('#topic').textContent = 'Request a written quote';
+      if (!m) return;
       intro.textContent = m[0];
       const next = {
         operations: 'You choose which steps we take on.',

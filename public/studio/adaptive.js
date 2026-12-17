@@ -16,23 +16,9 @@
       manager: '/enterprise/optometry-groups/',
     };
     // These are also the quote form's interest values.
-    const services = {
-      operations: { heading: 'Our team at work' },
-      shared: {
-        heading: 'How we share the work',
-        price: 'The tasks we take on, the hours we cover and how much work comes in.',
-      },
-      implementation: {
-        heading: 'Custom AI setup',
-        price: 'The steps you want to automate, the tools we connect and the offices we set up.',
-      },
-      training: {
-        heading: 'Hands-on AI training',
-        price: 'The number of people, sessions and tasks your team wants to practice.',
-      },
-    };
+    const services = ['operations', 'shared', 'implementation', 'training'];
     const valid = (k) => Object.hasOwn(routes, k),
-      model = (m) => Object.hasOwn(services, m);
+      model = (m) => services.includes(m);
     const key = 'mybcat.task.v1',
       ttl = 30 * 60 * 1000;
     function forget() {
@@ -73,10 +59,10 @@
       forget();
     many('a[href*="/careers/"]').forEach((a) => a.addEventListener('click', forget));
     const home = !!one('.jobPicker'),
-      pricing = !!one('.adPrice');
+      pricing = one('[data-price-topics]');
     const explicit = valid(q.get('issue')),
       explicitMode = model(q.get('mode'));
-    const sameVisit = !q.has('issue') && !q.has('mode') && last && (pricing || last.chosen);
+    const sameVisit = !q.has('issue') && !q.has('mode') && last?.chosen;
     let task = explicit ? q.get('issue') : sameVisit ? last.task : 'calls';
     let mode = explicitMode ? q.get('mode') : sameVisit ? last.mode : 'operations';
     const current = () => '?issue=' + task + '&mode=' + mode;
@@ -89,15 +75,59 @@
       a.href = href;
       if (label) a.textContent = label;
     };
-    if (home || pricing) {
+    if (pricing) {
+      // Carry an earlier choice into each quote. A fresh visit never assumes a task.
+      const names = JSON.parse(pricing.dataset.priceTopics);
+      const context = one('[data-price-context]');
+      const quotes = many('[data-quote-service]');
+      let savedTopic = explicit || sameVisit ? task : null;
+      let savedInterest = explicit || explicitMode || sameVisit ? mode : null;
+      const bookmarks = new Map([['#shared', 'shared'], ['#phone', 'operations'], ['#consulting', 'implementation']]);
+      function showQuotes(topic, interest) {
+        for (const a of quotes) {
+          const service = a.dataset.quoteService;
+          const next = service === 'operations' && interest === 'shared' ? 'shared' : service;
+          a.href = '/contact/?interest=' + next + (topic ? '&workflow=' + topic : '') + '#form-content';
+          a.toggleAttribute('data-chosen', next === interest);
+        }
+        const description = [interest === 'shared' && 'Shared coverage', names[topic]].filter(Boolean);
+        context.hidden = !description.length;
+        context.querySelector('span').textContent = description.join(' · ');
+      }
+      function restore() {
+        // Preserve old service bookmarks without adding more visible choices.
+        const hash = location.hash;
+        const bookmark = bookmarks.get(hash);
+        const service = bookmark || quotes.find((a) => '#' + a.id === hash)?.dataset.quoteService;
+        if (service) showQuotes(hash === '#phone' ? 'calls' : null, service);
+        else showQuotes(savedTopic, savedInterest);
+        if (bookmark) {
+          one('[data-chosen]').scrollIntoView({ block: 'nearest', behavior: 'instant' });
+        }
+      }
+      restore();
+      window.addEventListener('hashchange', restore);
+      one('[data-reset]').addEventListener('click', () => {
+        forget();
+        savedTopic = null;
+        savedInterest = null;
+        showQuotes(null, null);
+        try {
+          history.replaceState(history.state, '', path);
+        } catch (error) {
+          if (error.name !== 'SecurityError') throw error;
+        }
+        quotes[0].focus();
+      });
+    }
+    if (home) {
       const { examples, problems } = JSON.parse(one('#scopeData').textContent);
       const picker = one('[data-task-choice]');
       const reset = one('[data-reset]');
-      const buttons = many('.jobPicker [data-example], .jobPicker [data-mode], .adPrice [data-mode]');
+      const buttons = many('.jobPicker [data-example], .jobPicker [data-mode]');
       function render(active) {
         const problem = problems.find((item) => item.id === task);
         const [name, title, total, totalLabel, done, doneLabel, open, openLabel, , decision, measure, , challenge, handoff] = examples[task];
-        const { heading, price } = services[mode];
         const training = mode === 'training';
         const setup = mode === 'implementation';
         const action = {
@@ -115,44 +145,25 @@
           const selected = button.dataset.example === task || button.dataset.mode === mode;
           button.setAttribute('aria-pressed', String(selected));
         });
-        if (pricing) {
-          prep('[data-s-name]', name);
-          prep('[data-s-question]', title);
-          prep('[data-s-kind]', heading);
-          prep('[data-s-brief]', action);
-          prep('[data-s-tools]', setup ? 'What we build for you' : training ? 'What you’ll practice' : 'Our software');
-          prep('[data-s-tech]', training
-            ? 'Your staff check an AI suggestion against the original record and practice catching mistakes before they act.'
-            : tools);
-          prep('[data-s-detail]', price ? 'What your team decides' : 'What sets your price');
-          prep('[data-s-basis]', price ? decision : problem.factors);
-          one('.hiring').hidden = !!price;
-          one('.serviceCost').hidden = !price;
-          prep('[data-s-price]', price || '');
-          link('[data-s-quote]', request());
-          link('[data-s-request]', active ? request() : '/contact/?interest=operations');
-          link('[data-s-change]', '/' + current() + '#work');
-        } else {
-          one('#sample-report').dataset.task = task;
-          prep('[data-r-title]', title);
-          many('.adTotals dd').forEach((n, i) => (n.textContent = [total, done, open][i]));
-          many('.adTotals dt').forEach((n, i) => (n.textContent = [totalLabel, doneLabel, openLabel][i]));
-          one('.progressLine span').style.width = 100 * done / total + '%';
-          prep('[data-r-tech]', tools);
-          prep('[data-r-owner]', action);
-          prep('[data-r-decide]', decision);
-          prep('[data-r-check]', measure);
-          link('[data-scope-link]', '/pricing/' + current() + '#scope');
-          if (setup) link('[data-another]', '/ai-implementation/', 'See how we set up AI');
-          else if (training) link('[data-another]', '/optometry-staff-training/?role=' + task + '#practice', 'Try the staff exercise');
-          else link('[data-another]', problem.href, name);
-          link('#closing-time a[href^="/contact/"]', active ? request() : '/contact/?interest=operations');
-        }
+        one('#sample-report').dataset.task = task;
+        prep('[data-r-title]', title);
+        many('.adTotals dd').forEach((n, i) => (n.textContent = [total, done, open][i]));
+        many('.adTotals dt').forEach((n, i) => (n.textContent = [totalLabel, doneLabel, openLabel][i]));
+        one('.progressLine span').style.width = 100 * done / total + '%';
+        prep('[data-r-tech]', tools);
+        prep('[data-r-owner]', action);
+        prep('[data-r-decide]', decision);
+        prep('[data-r-check]', measure);
+        link('[data-scope-link]', active ? '/pricing/' + current() + '#scope' : '/pricing/');
+        if (setup) link('[data-another]', '/ai-implementation/', 'See how we set up AI');
+        else if (training) link('[data-another]', '/optometry-staff-training/?role=' + task + '#practice', 'Try the staff exercise');
+        else link('[data-another]', problem.href, name);
+        link('#closing-time a[href^="/contact/"]', active ? request() : '/contact/?interest=operations');
       }
       function showSelection(active) {
         render(active);
         // Safari can limit rapid history changes. Keep the quote tied to the visible choice.
-        const url = path + (active ? current() : '') + (home ? '#work' : active ? '#scope' : '');
+        const url = path + (active ? current() : '') + '#work';
         try {
           history.replaceState(history.state, '', url);
         } catch (error) {
@@ -166,7 +177,7 @@
         remember(task, mode, true);
         showSelection(true);
         if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          const updated = one(pricing ? '#quoteDetails .workExample' : '#sample-report [aria-atomic]');
+          const updated = one('#sample-report [aria-atomic]');
           updated.animate?.([{ opacity: .6, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], 220);
         }
       }

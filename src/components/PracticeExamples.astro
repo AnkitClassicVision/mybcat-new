@@ -2,10 +2,6 @@
 import { problems } from '@data/practice-solutions';
 import examples from '@data/practice-examples.json';
 
-interface Props {
-  controls: 'quoteDetails' | 'sample-owner';
-}
-const { controls } = Astro.props;
 const services = [
   ['operations', 'Do it', 'for me'],
   ['shared', 'Share', 'the work'],
@@ -16,7 +12,7 @@ const services = [
 <div class="ownershipModes" role="group" aria-labelledby="help-question">
   <span id="help-question">How can we help?</span>
   {services.map(([mode, action, detail]) => (
-    <button type="button" data-mode={mode} aria-controls={controls} aria-pressed={mode === 'operations' ? 'true' : 'false'}>
+    <button type="button" data-mode={mode} aria-controls="sample-owner" aria-pressed={mode === 'operations' ? 'true' : 'false'}>
       {action} <span>{detail}</span>
     </button>
   ))}

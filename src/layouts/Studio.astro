@@ -264,10 +264,10 @@ const share = new URL(image, canonical).href;
             cta_text: label,
             cta_href: href,
           });
-        } else if (location.pathname === '/pricing/' && a.matches('.btn')) {
+        } else if (location.pathname === '/pricing/' && a.hasAttribute('data-quote-service')) {
           track('pricing_cta_clicked', {
-            plan_name: a.closest('section')?.id || 'pricing',
-            cta_text: label,
+            plan_name: new URL(href, location.origin).searchParams.get('interest') || 'pricing',
+            cta_text: a.querySelector('.name')?.textContent?.trim() || label,
             cta_href: href,
           });
         } else if (href.startsWith('/solutions/')) {

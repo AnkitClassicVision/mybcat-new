@@ -21,12 +21,13 @@ test.describe('Discovery booking CTAs', () => {
       'href',
       discoveryHref('pricing-hero'),
     );
+    await main.locator('#edit-costs summary').click();
     const plans = main.getByRole('link', { name: 'Discuss pricing' });
     await expect(plans).toHaveAttribute('href', discoveryHref('pricing-plans'));
     await expect(plans).toHaveAttribute('rel', /noopener/);
-    await expect(main.getByRole('link', { name: 'Request a quote', exact: true })).toHaveAttribute(
+    await expect(main.getByRole('link', { name: 'Remote team', exact: true })).toHaveAttribute(
       'href',
-      '/contact/?interest=operations',
+      '/contact/?interest=operations#form-content',
     );
   });
 

@@ -113,7 +113,7 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
         </div>
         <p data-r-tech>{first.software}</p>
       </div>
-      <PracticeExamples controls="sample-owner" />
+      <PracticeExamples />
       <p id="sample-owner" aria-live="polite" data-r-owner>{first.specialist}</p>
       <details>
         <summary>What does your team check?</summary>
@@ -121,7 +121,7 @@ const dateLabel = new Intl.DateTimeFormat('en-US', {
         <p data-r-check>{sample[10]}</p>
       </details>
       <div class="actions">
-        <a class="btn primary" data-scope-link href="/pricing/?issue=calls&amp;mode=operations#scope">See how pricing works</a>
+        <a class="btn primary" data-scope-link href="/pricing/">See how pricing works</a>
         <a class="text" data-another href={first.href}>{sample[0]}</a>
       </div>
     </div>

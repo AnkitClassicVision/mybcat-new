@@ -7,16 +7,15 @@ const read = path => readFileSync(new URL(path, built), 'utf8');
 const page = (route = '') => read(route + 'index.html');
 const afterBuild = { skip: existsSync(new URL('index.html', built)) ? false : 'run astro build first' };
 
-test('the eight practice examples balance and match both pages', afterBuild, () => {
-  const examples = route => JSON.parse(page(route).match(/id="scopeData"[^>]*>(.*?)<\/script>/s)[1]);
-  const { examples: home, problems } = examples('');
-  assert.deepEqual(examples('pricing/'), { examples: home, problems });
+test('the eight homepage examples balance and use the same topics on pricing and contact', afterBuild, () => {
+  const { examples: home, problems } = JSON.parse(page().match(/id="scopeData"[^>]*>(.*?)<\/script>/s)[1]);
+  const topics = JSON.parse(page('pricing/').match(/data-price-topics="([^"]+)"/)[1].replace(/&#34;|&quot;/g, '"'));
+  assert.deepEqual(topics, Object.fromEntries(Object.entries(home).map(([id, [name]]) => [id, name])));
   assert.deepEqual(problems.map(item => item.id).sort(), Object.keys(home).sort());
   assert.equal(new Set(problems.map(item => item.goal)).size, 8);
-  for (const { id, label, goal, specialist, software, factors, href } of problems) {
+  for (const { id, label, specialist, software, factors, href } of problems) {
     assert.ok(page().includes('data-example="' + id + '"'), id);
     assert.ok(page().includes(label), label);
-    assert.ok(page('pricing/').includes('<option value="' + id + '">' + goal + '</option>'), goal);
     const workflow = page('contact/').split('id="workflow"')[1].split('</select>')[0];
     assert.ok(workflow.includes('<option value="' + id + '"'), id);
     assert.ok(existsSync(new URL(href.slice(1) + 'index.html', built)), href);
@@ -31,35 +30,37 @@ test('the eight practice examples balance and match both pages', afterBuild, () 
   }
 });
 
-test('pricing leads with practice goals, expert help and a quote without publishing generic hourly estimates', afterBuild, () => {
-  const pricing = page('pricing/');
-  assert.match(pricing, /Pricing for <span>your practice<\/span>/);
-  assert.match(pricing, /optometry office support, custom AI setup or hands-on staff training/);
-  assert.match(pricing, /<label for="practice-goal">Pick your goal<\/label>/);
-  for (const html of [pricing, page()]) {
-    assert.match(html, /How can we help\?/);
-    const modes = [...html.matchAll(/<button [^>]*data-mode="([^"]+)"[^>]*>(.*?)<\/button>/gs)];
-    assert.deepEqual(modes.map(([, mode, label]) => [mode, label.replace(/<[^>]*>/g, '').trim()]), [
-      ['operations', 'Do it for me'],
-      ['shared', 'Share the work'],
-      ['implementation', 'Automate with AI'],
-      ['training', 'Train my team'],
-    ]);
-  }
-  assert.match(pricing, /Practice Intelligence dashboard/);
-  assert.match(pricing, /What sets your price/);
-  assert.doesNotMatch(pricing, /weekCost|data-rate=|type="range"|hourly rate/i);
-  for (const interest of ['live', 'ai', 'hybrid', 'operations', 'shared', 'consulting', 'implementation', 'training']) {
-    assert.ok(pricing.includes('href="/contact/?interest=' + interest + '"'), interest);
-  }
+test('pricing distills the four homepage modes into three direct quotes with no hourly rates', afterBuild, () => {
+  assert.match(page(), /How can we help\?/);
+  const modes = [...page().matchAll(/<button [^>]*data-mode="([^"]+)"[^>]*>(.*?)<\/button>/gs)];
+  assert.deepEqual(modes.map(([, mode, label]) => [mode, label.replace(/<[^>]*>/g, '').trim()]), [
+    ['operations', 'Do it for me'],
+    ['shared', 'Share the work'],
+    ['implementation', 'Automate with AI'],
+    ['training', 'Train my team'],
+  ]);
+  const pricing = page('pricing/').match(/<main\b[^>]*>(.*?)<\/main>/s)[1];
+  assert.match(pricing, /Pricing for your practice/);
+  assert.match(pricing, /Choose a service for a written quote/);
+  assert.doesNotMatch(pricing, /<select\b|data-mode=|scopeData|data-rate=|type="range"|hourly rate/i);
+  const links = [...pricing.matchAll(/<a [^>]*href="(\/contact\/[^"]+)"[^>]*>(.*?)<\/a>/gs)];
+  assert.deepEqual(links.map(([, href]) => href), [
+    '/contact/?interest=operations#form-content',
+    '/contact/?interest=implementation#form-content',
+    '/contact/?interest=training#form-content',
+  ]);
+  assert.match(links[0][2], /Remote team.*front desk coverage, a virtual assistant or a scribe.*hours and workload/s);
+  assert.match(links[1][2], /Custom AI setup.*callback list.*tasks and tools/s);
+  assert.match(links[2][2], /AI training.*draft replies.*team size and sessions/s);
+  assert.match(page('contact/'), /id="form-content"/);
 });
 
 test('only the in-house example shows dollar amounts and it agrees with the hiring calculator', afterBuild, () => {
   const pricing = page('pricing/');
   const hiring = pricing.match(/<figure [^>]*aria-labelledby="hiring-title"[^>]*>.*?<\/figure>/s)?.[0];
   assert.ok(hiring);
-  assert.match(hiring, /Hiring example/);
-  assert.match(hiring, /Hiring your own employee could cost[^$]+\$68,400/);
+  assert.match(hiring, /Hiring in-house · Example/);
+  assert.match(hiring, /One employee could cost[^$]+\$68,400/);
   assert.match(hiring, /Your MyBCAT quote is separate\./);
   assert.match(hiring, /ph-no-capture ph-mask inspectletIgnore/);
   assert.doesNotMatch(hiring, /<input [^>]*\bname=/);
@@ -76,10 +77,10 @@ test('only the in-house example shows dollar amounts and it agrees with the hiri
   assert.equal(amount(hiring, 'monthly-support'), support);
   const money = n => '$' + n.toLocaleString('en-US');
   assert.deepEqual(hiring.match(/\$[\d,]+/g), [money((pay + support) * 12), money(pay), money(support)]);
-  assert.ok(pricing.indexOf('data-s-brief') > pricing.indexOf('id="practice-goal"'));
-  assert.ok(pricing.indexOf('data-s-brief') < pricing.indexOf(hiring));
-  assert.ok(pricing.indexOf(hiring) < pricing.indexOf('data-s-quote'));
-  assert.ok(pricing.indexOf(hiring) < pricing.indexOf('/book/discovery?src=pricing-hero'));
+  const options = pricing.indexOf('id="options"');
+  const call = pricing.indexOf('/book/discovery?src=pricing-hero');
+  assert.ok(options >= 0 && options < call && call < pricing.indexOf(hiring));
+  assert.match(hiring, /pricing-plans/);
 });
 
 test('the clinic scenes share the MyBCAT web typography, colors and accessible image priorities', afterBuild, () => {
