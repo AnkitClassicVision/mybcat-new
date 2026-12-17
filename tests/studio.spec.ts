@@ -20,8 +20,11 @@ test('three quotes open the right form without making the visitor choose a task'
     await expect(options.getByRole('link')).toHaveCount(3);
     await expect(page.locator('main select, main [data-mode], main [data-chosen]')).toHaveCount(0);
     await expect(page.locator('main')).not.toContainText('$10');
-    const choice = options.getByRole('link', { name, exact: true });
-    await expect(choice).toHaveAccessibleDescription(new RegExp(factors));
+    const choice = options.getByRole('link', { name });
+    // Speech input should match the entire tappable row, including the quote factors.
+    const visible = (await choice.innerText()).trim().replace(/\s+/g, ' ');
+    expect(visible).toContain(factors);
+    await expect(choice).toHaveAccessibleName(visible);
     await expect(choice).toHaveAttribute('href', quoteHref(mode));
     await choice.press('Enter');
     await expect(page).toHaveURL(quoteHref(mode));
@@ -43,7 +46,7 @@ test('all services and price factors fit the first screen of a small phone', asy
     await expect(page.locator('.call a')).toBeInViewport();
     for (const [mode, name, factors] of services) {
       const row = page.locator('#' + mode);
-      await expect(row).toHaveAccessibleName(name);
+      await expect(row.locator('.name')).toHaveText(name);
       await expect(row.locator('.basis')).toContainText(factors);
       await expect(row.locator('.basis')).toBeInViewport({ ratio: 1 });
       expect(await row.evaluate(el => el.clientHeight)).toBeGreaterThanOrEqual(44);
@@ -352,7 +355,7 @@ test('the example, inquiry links and service details work without JavaScript', a
     await expect(page.locator('#annual-cost')).toHaveText('$68,400');
     await expect(page.locator('#options a')).toHaveCount(3);
     for (const [mode, name, factors] of services) {
-      const choice = page.getByRole('main').getByRole('link', { name, exact: true });
+      const choice = page.getByRole('main').getByRole('link', { name });
       await expect(choice).toBeVisible();
       await expect(choice).toContainText(factors);
       await expect(choice).toHaveAttribute('href', quoteHref(mode));

@@ -53,13 +53,12 @@ const dollars = (n: number) => '$' + n.toLocaleString('en-US');
       <ul id="options" aria-label="Services" data-price-topics={JSON.stringify(topics)}>
         {services.map(({ id, title, work, price }) => (
           <li>
-            <a id={id} href={'/contact/?interest=' + id + '#form-content'} data-quote-service={id}
-              aria-labelledby={id + '-title'} aria-describedby={id + '-description'}>
-              <span class="name" id={id + '-title'}>{title}</span>
+            <a id={id} href={'/contact/?interest=' + id + '#form-content'} data-quote-service={id}>
+              <span class="name">{title}</span>
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path d="M3 12h17m-7-7 7 7-7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
-              <span class="summary" id={id + '-description'}>
+              <span class="summary">
                 {work}
                 <span class="basis">{price}</span>
               </span>

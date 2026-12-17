@@ -25,7 +25,7 @@ test.describe('Discovery booking CTAs', () => {
     const plans = main.getByRole('link', { name: 'Discuss pricing' });
     await expect(plans).toHaveAttribute('href', discoveryHref('pricing-plans'));
     await expect(plans).toHaveAttribute('rel', /noopener/);
-    await expect(main.getByRole('link', { name: 'Remote team', exact: true })).toHaveAttribute(
+    await expect(main.getByRole('link', { name: /^Remote team\b/ })).toHaveAttribute(
       'href',
       '/contact/?interest=operations#form-content',
     );
