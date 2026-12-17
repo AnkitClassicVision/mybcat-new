@@ -1,5 +1,5 @@
-import { createSubmission, track, retryMessage } from '@utils/campaign-client';
-import { useState, useEffect } from 'react';
+import { createSubmission, track, retryMessage, offlineMessage } from '@utils/campaign-client';
+import { useState, useEffect, useRef } from 'react';
 
 interface CalculatorInputs {
   monthlyCallVolume: number;
@@ -49,7 +49,7 @@ const industryExamples: Record<string, Partial<CalculatorInputs>> = {
   },
 };
 
-export default function ROICalculator() {
+export default function ROICalculator({ checkSample = false }: { checkSample?: boolean }) {
   const [industry, setIndustry] = useState('general');
   const [inputs, setInputs] = useState<CalculatorInputs>({
     monthlyCallVolume: 500,
@@ -70,6 +70,21 @@ export default function ROICalculator() {
     numberOfLocations: '1',
   });
   const [emailFormError, setEmailFormError] = useState('');
+  const formRef = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    const form = formRef.current;
+    if (!form) return;
+    const fill = (event: Event) => {
+      const fields = (event as CustomEvent<Record<string, string>>).detail;
+      setEmailForm(current => ({
+        ...current, firstName: fields.firstname, lastName: fields.lastname, workEmail: fields.email,
+        mobilePhone: fields.mobilephone, companyName: 'Example Practice',
+      }));
+      setEmailFormError('');
+    };
+    form.addEventListener('inquiry-sample', fill);
+    return () => form.removeEventListener('inquiry-sample', fill);
+  }, [results]);
 
   // Use illustrative inputs for the selected field.
   useEffect(() => {
@@ -191,8 +206,8 @@ export default function ROICalculator() {
       annual_recovery: results.annualRecovery,
     });
     setPending(false);
-    if (received) setEmailSubmitted(true);
-    else setEmailFormError(retryMessage);
+    if (received === true) setEmailSubmitted(true);
+    else setEmailFormError(received === 'offline' ? offlineMessage : retryMessage);
   };
 
   const formatCurrency = (value: number) => {
@@ -373,7 +388,7 @@ export default function ROICalculator() {
             <h3>Want to discuss your estimate?</h3>
             <p>Request a follow-up from our team. Your estimate is available above.</p>
           </div>
-          <form className="ph-no-capture inspectletIgnore" onSubmit={handleEmailSubmit} aria-busy={pending}>
+          <form ref={formRef} className="ph-no-capture inspectletIgnore" onSubmit={handleEmailSubmit} aria-busy={pending}>
             <fieldset className="email-gate-form" disabled={pending}>
             <input type="text" name="fax" hidden tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ display: 'none' }} />
             <div className="gate-form-row">
@@ -447,9 +462,9 @@ export default function ROICalculator() {
                 </select>
               </div>
             </div>
-            {emailFormError && <p role="alert" className="gate-form-error">{emailFormError}</p>}
+            {emailFormError && <p role={emailFormError === offlineMessage ? 'status' : 'alert'} className="gate-form-error">{emailFormError}</p>}
             <button type="submit" className="gate-submit-btn">
-              {pending ? 'Sending…' : 'Request a follow-up'}
+              {checkSample ? (pending ? 'Checking…' : 'Check sample') : (pending ? 'Sending…' : 'Request a follow-up')}
             </button>
             <p className="gate-privacy">
               We use your details to respond to your request. See our <a href="/privacy-policy/">Privacy Policy</a>.

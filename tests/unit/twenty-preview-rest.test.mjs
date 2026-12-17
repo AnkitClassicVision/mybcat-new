@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { contactHandler } from '../../api/forms/contact.mjs';
 import { twentyTransport } from '../../src/utils/contact-intake.mjs';
-import { withPreviewOrigin } from '../../src/utils/preview-origin.mjs';
+import { qaBranch, withPreviewOrigin } from '../../src/utils/preview-origin.mjs';
 import { isolatedRestRoles, restReader, twentyReader } from '../twenty-mcp.mjs';
 import { openTwenty, runTwenty } from '../../scripts/twenty-crm.mjs';
 
@@ -57,6 +57,57 @@ function submit(fetcher, overrides = {}, address = email) {
   );
 }
 const unconfirmed = { code: 503, json: { status: 'unconfirmed' } };
+const projectId = 'prj_R0iHVn4L3vU6hjlJE7Uvg3Inqkcs';
+const pr = {
+  VERCEL_PROJECT_ID: projectId,
+  VERCEL_GIT_COMMIT_REF: qaBranch,
+  CONTACT_TEST_REVISION: projectId + ':' + sha,
+};
+
+test('a disconnected preview validates a reserved sample without issuing a receipt or contacting anyone', async () => {
+  let calls = 0;
+  const deny = () => { calls++; throw Error('no destination'); };
+  const offline = { ...pr, CONTACT_SINK: '' };
+  assert.deepEqual(await submit(deny, offline), {
+    code: 503, json: { status: 'unconfirmed', reason: 'preview_offline' },
+  });
+  assert.equal((await submit(deny, offline, 'other@example.org')).code, 400);
+  assert.equal((await submit(deny, { ...offline, CONTACT_TEST_REVISION: '' })).code, 403);
+  assert.deepEqual(await submit(deny, { ...offline, VERCEL_GIT_COMMIT_REF: 'another' }), unconfirmed);
+  assert.equal(calls, 0);
+});
+
+test('only a short-lived grant for this PR, host and test workspace can use a temporary writer', async () => {
+  const url = 'https://one-disposable-test-route.trycloudflare.com/rest';
+  function grant(expiry) {
+    const secret = randomBytes(32).toString('hex');
+    const pin = createHash('sha256').update([url, workspace, expiry, secret].join('|')).digest('hex');
+    return ['pr182', expiry, pin, secret].join('.');
+  }
+  const args = {
+    ...settings, ...pr, CONTACT_TEST_ORIGIN: origin, MAIL_SINK: 'workflow',
+    TWENTY_QA_REST_URL: url, TWENTY_QA_REST_KEY: grant(Date.now() + 60000),
+  };
+  let calls = 0;
+  const reject = async () => { calls++; throw Error('Unexpected fetch'); };
+  for (const change of [
+    { VERCEL_ENV: 'production' }, { VERCEL_GIT_COMMIT_REF: 'main' },
+    { CONTACT_TEST_REVISION: 'stale' }, { CONTACT_TEST_ORIGIN: 'https://other.example.org' },
+    { TWENTY_QA_REST_KEY: randomUUID() }, { TWENTY_QA_REST_KEY: grant(Date.now() - 1) },
+    { TWENTY_QA_REST_KEY: grant(Date.now() + 4 * 3600000) }, { TWENTY_QA_WORKSPACE_ID: randomUUID() },
+    { TWENTY_QA_REST_URL: url.replace('one-', 'two-') }, { TWENTY_QA_REST_URL: base },
+    { TWENTY_QA_REST_URL: 'https://crm.mybcat.com/rest' }, { MAIL_SINK: 'gmail' },
+    { TWENTY_FOLLOWUP_ASSIGNEE_ID: undefined },
+  ]) {
+    assert.throws(() => twentyTransport({ ...args, ...change }, null, reject), /configuration/);
+  }
+  const store = twentyTransport(args, null, reject);
+  await assert.rejects(store.people('other@example.org'), /identity/);
+  assert.equal((await submit(reject, args)).code, 400, 'Only the sample identity may be forwarded');
+  assert.equal(calls, 0);
+  await assert.rejects(store.people(email), /Unexpected fetch/);
+  assert.equal(calls, 1);
+});
 
 test('the preview origin is pinned to a trusted project, revision and deployment host', () => {
   assert.equal(withPreviewOrigin(settings).CONTACT_TEST_ORIGIN, origin);
@@ -226,6 +277,8 @@ test('REST retries repair a lost task link and never repeat a completed write', 
 // Use generated fixtures only. No unit test can fall through to a real CRM fetch.
 function readerFixture(t) {
   const env = {
+    TWENTY_QA_LOOPBACK_READER: '0',
+    TWENTY_QA_PREVIEW_ORIGIN: origin,
     LOCAL_TWENTY_QA_TOKEN: randomUUID(),
     LOCAL_TWENTY_QA_REST_KEY: randomUUID(),
     LOCAL_TWENTY_QA_REST_BEARER: randomUUID(),
@@ -256,6 +309,26 @@ function readerFixture(t) {
   });
   return fixture;
 }
+
+test('a directly connected disposable reader is opt-in, loopback only and still pins the workspace', async (t) => {
+  const { calls } = readerFixture(t);
+  process.env.TWENTY_QA_REST_URL = 'http://127.0.0.1:4328/rest';
+  await assert.rejects(restReader('connected'), /company QA REST URL/);
+  process.env.TWENTY_QA_LOOPBACK_READER = '1';
+  process.env.TWENTY_QA_PREVIEW_ORIGIN = 'https://mybcat.com';
+  await assert.rejects(restReader('connected'), /company QA REST URL/);
+  process.env.TWENTY_QA_PREVIEW_ORIGIN = origin;
+  process.env.TWENTY_QA_REST_URL = 'http://127.0.0.1:4329/rest';
+  await assert.rejects(restReader('connected'), /company QA REST URL/);
+  assert.equal(calls.length, 0);
+  process.env.TWENTY_QA_REST_URL = 'http://127.0.0.1:4328/rest';
+  process.env.TWENTY_QA_WORKSPACE_ID = randomUUID();
+  await assert.rejects(restReader('connected'), /workspace mismatch/);
+  process.env.TWENTY_QA_WORKSPACE_ID = workspace;
+  const { read } = await restReader('connected');
+  assert.equal(await read(email, 'contact'), null);
+  assert.ok(calls.every(({ url, init }) => url.origin === 'http://127.0.0.1:4328' && init.method === 'GET'));
+});
 
 test('isolated REST verifies distinct grants before any request and uses the reader only on loopback', async (t) => {
   const { calls, env } = readerFixture(t);

@@ -3,7 +3,7 @@ import { parseCampaign, forwardCampaign } from '../../src/utils/campaign-intake.
 import { configured, ticket } from '../../src/utils/calendar-confirmation.mjs';
 import { parseInquiry, saveInquiry, twentyTransport } from '../../src/utils/contact-intake.mjs';
 import { inquiryMailer, mailbox } from '../../src/utils/inquiry-mail.mjs';
-import { withPreviewOrigin } from '../../src/utils/preview-origin.mjs';
+import { isInquiryPreview, sampleAddress, withPreviewOrigin } from '../../src/utils/preview-origin.mjs';
 
 // This route has one writer. Never fan out to both the old bridge and the CRM.
 export function contactHandler(settings, fetcher = fetch) {
@@ -48,6 +48,17 @@ export function contactHandler(settings, fetcher = fetch) {
     const sink = input.contact.campaign ? env.CAMPAIGN_SINK : env.CONTACT_SINK;
     if (env.VERCEL_ENV === 'preview' && origin !== env.CONTACT_TEST_ORIGIN) return fail(503);
     if (env.VERCEL_ENV === 'production' && origin === env.CONTACT_TEST_ORIGIN) return fail(503);
+    if (isInquiryPreview(env)) {
+      if (!sampleAddress.test(input.contact.email)) return fail(400);
+      const { firstname, lastname, mobilephone, practice, website, message, company, promo_code } = input.contact;
+      if (env.TWENTY_QA_REST_KEY?.startsWith('pr182.') &&
+          (firstname !== 'Fixture' || lastname !== 'Synthetic' || mobilephone !== '2025550101' ||
+           practice || website || (message && message !== promo_code) || (company && company !== 'Example Practice')))
+        return fail(400);
+      // A valid sample with no destination is never a receipt, even on the protected PR.
+      if (!sink)
+        return res.status(503).json({ status: 'unconfirmed', reason: 'preview_offline' });
+    }
     const delay = inquiries(
       input.contact.email,
       JSON.stringify([input.requestKey, input.contact, input.interest, input.workflow]),

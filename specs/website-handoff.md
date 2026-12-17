@@ -6,6 +6,16 @@ This is a review branch. Keep the current domain, forms and CRM settings in plac
 
 Keep [the protected preview](https://mybcat-new-git-codex-mybcat-lead-podcast-handoff-mybcat.vercel.app/) on Vercel. This update supersedes the December 15 inventory and test instructions where they differ. Keep the PR in draft. No production release or new mail to a real inbox is authorized.
 
+### Testing an inquiry on the protected branch
+
+On [Contact](https://mybcat-new-git-codex-mybcat-lead-podcast-handoff-mybcat.vercel.app/contact/) or any of the six campaign forms, select **Fill sample**. On the calculator, calculate the estimate first. Keep the sample identity. The form preserves the pricing selections and uses a reserved address. When the page says **Delivery is off**, **Check sample** runs validation. A valid sample receives HTTP 503 with `preview_offline`. The page explains that nothing was saved or emailed. No thank-you, calendar or lead event should appear.
+
+For hosted verification use [the connected suite](../tests/preview-mcp.mjs). The writer must save the inquiry on Vercel. A separate reader checks the exact Twenty records. The [sales connector](../scripts/twenty-crm.mjs) stays read-only. The active sales workflow can create a company on a person update, so prefer the disposable workspace even when a reversible sales test is allowed.
+
+For a free, temporary run, the [writer](../src/utils/contact-intake.mjs) also accepts a [Cloudflare Quick Tunnel](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/) to an authenticated test adapter. Keep Twenty, its two API keys and the mailbox on loopback. Expose only the required REST operations on the adapter, require its own expiring grant and limit it to sample records. Never expose the Twenty web app or the inbox. The grant must match the exact tunnel, workspace and expiry, and the deployment must match this PR and revision. Set `MAIL_SINK=workflow` with an assigned test member. Process the linked tasks into Mailpit and verify both the messages and the replay.
+
+For this route only, run the independent reader with `TWENTY_QA_LOOPBACK_READER=1`, `TWENTY_QA_REST_URL=http://127.0.0.1:4328/rest`, the verified workspace ID, the deployment origin and the disposable read-only credential. The URL override applies to the reader only. The browser still posts to Vercel. After the check remove the eight temporary branch settings, stop the adapter and tunnel, retire the disposable workspace and refresh the protected preview. Use the normal company test host and AWS credentials below for a standing connection.
+
 ### Pricing, design and sources
 
 - [Pricing](../src/pages/pricing.astro) and the homepage share [four service choices](../src/components/PracticeExamples.astro) for [eight practice goals](../src/data/practice-solutions.ts). “Do it for me” and “Share the work” request managed or shared support. “Automate with AI” uses the existing `implementation` inquiry for a custom assistant. “Train my team” uses `training` for staff practice. Each AI example names the step a person checks.

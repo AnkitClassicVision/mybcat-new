@@ -159,7 +159,12 @@ export async function restReader(mode) {
       'Separate QA reader required for hosted requests',
     );
   if (mode === 'connected') {
-    requireCheck(isQaRestUrl(base), 'Expected company QA REST URL');
+    // The hosted handler still performs every write. Read the same disposable
+    // workspace directly so the temporary writer route cannot attest to itself.
+    const direct = process.env.TWENTY_QA_LOOPBACK_READER === '1' &&
+      base === loopback + '/rest' &&
+      /^https:\/\/mybcat-[a-z0-9]{9}-mybcat\.vercel\.app$/.test(process.env.TWENTY_QA_PREVIEW_ORIGIN);
+    requireCheck(direct || isQaRestUrl(base), 'Expected company QA REST URL');
     requireCheck(uuid.test(process.env.TWENTY_QA_WORKSPACE_ID), 'Expected QA workspace required');
     requireCheck(
       ![

@@ -5,6 +5,14 @@
 export const qaBranch = 'codex/mybcat-lead-podcast-handoff';
 const branchHost = 'mybcat-new-git-codex-mybcat-lead-podcast-handoff-mybcat.vercel.app';
 
+export function isInquiryPreview(env) {
+  return env.VERCEL_ENV === 'preview' &&
+    env.VERCEL_PROJECT_ID === 'prj_R0iHVn4L3vU6hjlJE7Uvg3Inqkcs' &&
+    env.VERCEL_GIT_COMMIT_REF === qaBranch;
+}
+
+export const sampleAddress = /^synthetic-[0-9a-f]{8}-[a-z-]+-(390|1366)@example\.org$/;
+
 export function withPreviewOrigin(env, requestedOrigin) {
   if (env.VERCEL_ENV !== 'preview' || env.CONTACT_TEST_ORIGIN || !env.CONTACT_TEST_REVISION)
     return env;
@@ -19,8 +27,7 @@ export function withPreviewOrigin(env, requestedOrigin) {
     return env;
 
   const useBranch =
-    project === 'prj_R0iHVn4L3vU6hjlJE7Uvg3Inqkcs' &&
-    env.VERCEL_GIT_COMMIT_REF === qaBranch &&
+    isInquiryPreview(env) &&
     env.VERCEL_BRANCH_URL === branchHost &&
     requestedOrigin === 'https://' + branchHost;
   return { ...env, CONTACT_TEST_ORIGIN: 'https://' + (useBranch ? branchHost : host) };

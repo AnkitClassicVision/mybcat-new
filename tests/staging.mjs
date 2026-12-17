@@ -320,7 +320,22 @@ async function campaignTest(campaign, width) {
   assert.equal(await trap.count(), 1);
   assert.equal(await trap.isVisible(), false);
   assert.equal(await trap.getAttribute('tabindex'), '-1');
-  const email = crm?.identity(campaign, width) || 'synthetic@example.org';
+  const email = crm?.identity(campaign, width) || 'synthetic-' + randomUUID().slice(0, 8) + '-' + campaign + '-' + width + '@example.org';
+  const sample = form.locator('.inquiry-sample button');
+  if (await sample.count()) {
+    await sample.click();
+    const address = form.locator(roi ? '#workEmail' : '[name=email]');
+    await page.waitForFunction(() => document.querySelector('form.ph-no-capture [type=email]')?.value.startsWith('synthetic-'));
+    const generated = await address.inputValue();
+    assert.match(generated, new RegExp('^synthetic-[a-f0-9]{8}-' + campaign + '-' + width + '@example\\.org$'));
+    await address.fill('other@example.org');
+    await form.locator('[type=submit]').evaluate((b) => b.click());
+    assert.equal(await address.evaluate((el) => el.validity.customError), true);
+    assert.equal(requests.length, 0);
+    await sample.click();
+    await page.waitForFunction((expected) => document.querySelector('form.ph-no-capture [type=email]')?.value === expected, generated);
+    assert.equal(await address.inputValue(), generated);
+  }
   for (const [name, id, value] of [
     ['firstname', 'firstName', 'Fixture'],
     ['lastname', 'lastName', 'Synthetic'],

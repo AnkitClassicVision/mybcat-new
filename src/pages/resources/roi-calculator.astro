@@ -1,6 +1,7 @@
 ---
 import Studio from '@/layouts/Studio.astro';
 import ROICalculator from '@/components/islands/ROICalculator';
+import { isInquiryPreview } from '@utils/preview-origin.mjs';
 ---
 
 <Studio
@@ -205,7 +206,7 @@ import ROICalculator from '@/components/islands/ROICalculator';
       This separate estimate starts with total monthly calls. It models gross appointment value before costs,
       capacity limits and no-shows.
     </p>
-    <ROICalculator client:visible />
+    <ROICalculator client:visible checkSample={isInquiryPreview(process.env) && !process.env.CAMPAIGN_SINK} />
   </section>
 
   <section class="endcap">

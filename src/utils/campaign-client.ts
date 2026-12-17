@@ -17,6 +17,7 @@ declare global {
 
 export const retryMessage =
   'We couldn’t confirm receipt. Your details are still here. Try again or email help@mybcat.com.';
+export const offlineMessage = 'The sample passed the form checks. Nothing was saved or emailed.';
 
 export function track(event: string, props: Properties, tag?: string) {
   const lead = window.MyBCATLeadSource;
@@ -63,8 +64,9 @@ export function createSubmission() {
         redirect: 'error',
         cache: 'no-store',
       });
-      if (!response.ok) return false;
       const result = await response.json();
+      if (response.status === 503 && result?.reason === 'preview_offline') return 'offline';
+      if (!response.ok) return false;
       if (
         result?.status !== 'saved' ||
         result.requestKey !== attempt.key ||
@@ -146,12 +148,12 @@ export function bindCampaign() {
     const controls = form.querySelectorAll<HTMLInputElement>('input, textarea, button, select');
     form.ariaBusy = 'true';
     controls.forEach((el) => (el.disabled = true));
-    status.textContent = 'Sending your request…';
+    status.textContent = form.dataset.checkSample ? 'Checking…' : 'Sending your request…';
     const received = await submit(campaign, fields);
     form.ariaBusy = 'false';
-    if (!received) {
+    if (received !== true) {
       controls.forEach((el) => (el.disabled = false));
-      status.textContent = retryMessage;
+      status.textContent = received === 'offline' ? offlineMessage : retryMessage;
       status.focus();
       return;
     }

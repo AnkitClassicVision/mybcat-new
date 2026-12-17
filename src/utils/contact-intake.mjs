@@ -1,6 +1,7 @@
 import {URL} from 'node:url';
 import {createHash, createHmac} from 'node:crypto';
 import {normalizeTouch} from './attribution.mjs';
+import {isInquiryPreview, sampleAddress, withPreviewOrigin} from './preview-origin.mjs';
 
 export const interests = {
   general:'General inquiry',operations:'Managed operations',shared:'Shared operations',
@@ -101,15 +102,36 @@ export function isQaRestUrl(base) {
     /^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)*\.mybcat\.com\/rest$/.test(base);
 }
 
+// A short-lived proxy can run on the test operator's machine. Its grant is
+// bound to one host and workspace. Never send a Twenty API key to that host.
+function temporaryWriter(env) {
+  const { TWENTY_QA_REST_URL: base, TWENTY_QA_WORKSPACE_ID: workspace, TWENTY_QA_REST_KEY: key } = env;
+  if (!isInquiryPreview(env) || !uuid.test(workspace) || isSalesWorkspace(workspace) ||
+      env.MAIL_SINK !== 'workflow' || !uuid.test(env.TWENTY_FOLLOWUP_ASSIGNEE_ID) ||
+      !/^https:\/\/[a-z0-9-]{4,63}\.trycloudflare\.com\/rest$/.test(base)) return false;
+  const { CONTACT_TEST_ORIGIN: pinned } = withPreviewOrigin(
+    { ...env, CONTACT_TEST_ORIGIN: undefined }, env.CONTACT_TEST_ORIGIN,
+  );
+  if (!pinned || pinned !== env.CONTACT_TEST_ORIGIN) return false;
+  const grant = /^pr182\.([0-9]{13})\.([0-9a-f]{64})\.([0-9a-f]{64})$/.exec(key);
+  if (!grant) return false;
+  const remaining = Number(grant[1]) - Date.now();
+  return remaining > 0 && remaining <= 3 * 3600000 &&
+    createHash('sha256').update([base, workspace, grant[1], grant[3]].join('|')).digest('hex') === grant[2];
+}
+
 // Separate credentials for each deployment. All reads and writes stay on the
 // verified endpoint, including retries after an uncertain upstream result.
 function restStore(env, signal, fetcher, qa) {
   const base = qa ? env.TWENTY_QA_REST_URL : env.TWENTY_REST_URL;
   const workspace = qa ? env.TWENTY_QA_WORKSPACE_ID : env.TWENTY_WORKSPACE_ID;
   const key = qa ? env.TWENTY_QA_REST_KEY : env.TWENTY_REST_KEY;
-  if (env.VERCEL_ENV !== (qa ? 'preview' : 'production') || env.TWENTY_GRAPHQL_URL || env.TWENTY_API_KEY ||
-      (qa ? (base !== 'https://crm.example.org/rest' && !isQaRestUrl(base)) || isSalesWorkspace(workspace)
-          : base !== salesRestUrl) ||
+  const temporary = typeof key === 'string' && key.startsWith('pr182.');
+  const allowed = temporary ? qa && temporaryWriter(env) :
+    qa ? (base === 'https://crm.example.org/rest' || isQaRestUrl(base)) && !isSalesWorkspace(workspace) :
+    base === salesRestUrl;
+  if (!allowed || env.VERCEL_ENV !== (qa ? 'preview' : 'production') ||
+      env.TWENTY_GRAPHQL_URL || env.TWENTY_API_KEY ||
       !uuid.test(workspace) || !key || !(env.CONTACT_ID_SECRET?.length >= 32))
     throw Error('configuration');
   const headers = { 'content-type': 'application/json', authorization: 'Bearer ' + key };
@@ -150,7 +172,7 @@ function restStore(env, signal, fetcher, qa) {
   const store = {
     async people(email) {
       // Never put visitor data or user-controlled filter syntax in a REST query string.
-      if (qa && !/^synthetic-[0-9a-f]{8}-[a-z-]+-(390|1366)@example\.org$/.test(email)) throw Error('identity');
+      if (qa && !sampleAddress.test(email)) throw Error('identity');
       const { data } = await request('metadata/objects?limit=200');
       const objects = Array.isArray(data) ? data : data.objects;
       const required = ['people', 'notes', 'noteTargets'];

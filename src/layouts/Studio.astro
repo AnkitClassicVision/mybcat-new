@@ -11,6 +11,7 @@ import GoogleTagManager from '@/components/GoogleTagManager.astro';
 import GoogleTagManagerNoScript from '@/components/GoogleTagManagerNoScript.astro';
 import PostHog from '@/components/PostHog.astro';
 import AttributionCapture from '@/components/AttributionCapture.astro';
+import InquiryPreview from '@/components/InquiryPreview.astro';
 import { generateOrganizationSchema, generateWebSiteSchema, serializeSchema } from '@utils/schema';
 
 interface Props {
@@ -276,5 +277,6 @@ const share = new URL(image, canonical).href;
         }
       });
     </script>
+    <InquiryPreview />
   </body>
 </html>

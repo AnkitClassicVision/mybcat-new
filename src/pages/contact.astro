@@ -544,7 +544,7 @@ import Studio from '@/layouts/Studio.astro';
         let bookingTicket;
         const controls = Array.from(form.elements).filter((el) => !el.disabled);
         controls.forEach((el) => (el.disabled = true));
-        status.textContent = 'Sending your request…';
+        status.textContent = form.dataset.checkSample ? 'Checking…' : 'Sending your request…';
         fallback.hidden = true;
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 12000);
@@ -571,6 +571,12 @@ import Studio from '@/layouts/Studio.astro';
             redirect: 'error',
           });
           const result = await r.json();
+          if (r.status === 503 && result?.reason === 'preview_offline') {
+            controls.forEach((el) => (el.disabled = false));
+            status.textContent = 'The sample passed the form checks. Nothing was saved or emailed.';
+            status.focus();
+            return;
+          }
           if (
             !r.ok ||
             result.status !== 'saved' ||
@@ -587,8 +593,8 @@ import Studio from '@/layouts/Studio.astro';
           controls.forEach((el) => (el.disabled = false));
           status.textContent =
             'We couldn’t confirm delivery. Your details are still here. Please retry or contact us directly.';
-          submit.textContent = 'Try again';
-          fallback.hidden = false;
+          submit.textContent = form.dataset.checkSample ? 'Check sample' : 'Try again';
+          fallback.hidden = !!form.querySelector('.inquiry-sample');
           status.focus();
           capture('contact_form_unconfirmed', { source: 'contact_page' });
           return;

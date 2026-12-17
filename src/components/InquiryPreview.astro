@@ -1,0 +1,96 @@
+---
+import { isLeadPage } from '@utils/analytics-settings.mjs';
+import { isInquiryPreview, sampleAddress } from '@utils/preview-origin.mjs';
+
+const show = isInquiryPreview(process.env) && isLeadPage(Astro.url.pathname);
+const contact = Astro.url.pathname.replace(/\/$/, '') === '/contact';
+const deliveryOff = !(contact ? process.env.CONTACT_SINK : process.env.CAMPAIGN_SINK);
+---
+
+{show && (
+  <Fragment>
+    <template id="inquiry-sample">
+      <div class="inquiry-sample">
+        <span>{deliveryOff ? 'Preview only. Delivery is off.' : 'Test inbox only. Use sample details.'}</span>
+        <button type="button">Fill sample</button>
+      </div>
+    </template>
+    <style is:inline>
+      .inquiry-sample {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: .25rem .75rem;
+        color: #27343c;
+        background: #edf7f6;
+        padding: .35rem .85rem;
+        border-radius: .75rem;
+        font-size: .875rem;
+        line-height: 1.4;
+        font-weight: 500;
+      }
+      form[data-check-sample] :is(#cf-status, .intake-status, .kit-error, .gate-form-error)[role=status] {
+        color: #006064;
+        font-size: .95rem;
+        line-height: 1.45;
+      }
+      .inquiry-sample button {
+        background: transparent;
+        padding: 0;
+        border: 0;
+        min-height: 44px;
+        color: #006064;
+        font: inherit;
+        font-weight: 700;
+        text-decoration: underline;
+        text-underline-offset: .2em;
+        cursor: pointer;
+      }
+    </style>
+    <script is:inline define:vars={{ pattern: sampleAddress.source, deliveryOff }}>
+      const sample = document.getElementById('inquiry-sample');
+      function attach(form) {
+        if (!form || form.querySelector('.inquiry-sample')) return;
+        const roi = !!form.querySelector('#workEmail');
+        const campaign = roi ? 'roi-calculator' : form.dataset.campaign || 'contact';
+        const parent = form.querySelector('.email-gate-form') || form;
+        parent.prepend(sample.content.cloneNode(true));
+        const email = form.querySelector('[type=email]');
+        const submit = form.querySelector('[type=submit]');
+        form.querySelectorAll('input, textarea').forEach((field) => field.autocomplete = 'off');
+        if (deliveryOff) {
+          form.dataset.checkSample = 'true';
+          if (!roi) submit.textContent = 'Check sample';
+        }
+        const address = 'synthetic-' + crypto.randomUUID().slice(0, 8) + '-' + campaign
+          + (innerWidth < 768 ? '-390' : '-1366') + '@example.org';
+        email.addEventListener('input', () => email.setCustomValidity(''));
+        form.querySelector('.inquiry-sample button').addEventListener('click', () => {
+          const fields = { firstname: 'Fixture', lastname: 'Synthetic', email: address, mobilephone: '2025550101' };
+          if (roi) {
+            form.dispatchEvent(new CustomEvent('inquiry-sample', { detail: fields }));
+          } else {
+            for (const [name, value] of Object.entries(fields)) form.elements.namedItem(name).value = value;
+          }
+          email.setCustomValidity('');
+        });
+        form.addEventListener('submit', (event) => {
+          if (!email.value || new RegExp(pattern).test(email.value.trim().toLowerCase())) return;
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          email.setCustomValidity('Choose Fill sample to use a test address here.');
+          email.reportValidity();
+        }, true);
+      }
+      attach(document.querySelector('form[data-campaign], form#contact-form'));
+      // The calculator mounts and removes its follow-up form as the estimate changes.
+      const calculator = document.querySelector('.roi-calculator');
+      if (calculator) {
+        const mount = () => attach(calculator.querySelector('form'));
+        new MutationObserver(mount).observe(calculator, { childList: true, subtree: true });
+        mount();
+      }
+    </script>
+  </Fragment>
+)}
