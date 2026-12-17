@@ -5565,6 +5565,112 @@
         "rule_id": "optometry-auto-release-v1",
         "approved_at": "2026-12-15T13:32:37.357Z"
       }
+    },
+    {
+      "id": "ai-call-answering-for-optometry",
+      "slot": 65,
+      "funnel": "service",
+      "buyer_stage": "consideration",
+      "content_cluster": "ai-projects",
+      "topic": "AI Call Answering for Optometry Practices",
+      "keyword": "ai call answering for optometry",
+      "suggested_title": "AI Call Answering for Optometry Practices",
+      "slug": "ai-call-answering-for-optometry",
+      "content_action": "scheduled-release",
+      "intended_crm_outcome": "operator-inquiry",
+      "cannibalization_note": "Automatic check of the target term and slug against 242 existing post slugs and titles: distinct. Closest: optometry-overflow-call-answering (0.667), enhance-your-eye-clinics-service-with-call-answering (0.667), enterprise-call-answering-healthcare (0.667). No manual study was run.",
+      "cannibalization_reviewed": true,
+      "cannibalization_check": {
+        "verdict": "distinct",
+        "method": "term_slug_title_token_containment.v2",
+        "threshold": 0.75,
+        "compared": 242,
+        "closest": [
+          {
+            "slug": "optometry-overflow-call-answering",
+            "score": 0.667
+          },
+          {
+            "slug": "enhance-your-eye-clinics-service-with-call-answering",
+            "score": 0.667
+          },
+          {
+            "slug": "enterprise-call-answering-healthcare",
+            "score": 0.667
+          }
+        ],
+        "overlapping": [],
+        "overlap_linked": {}
+      },
+      "geography": [
+        "GA",
+        "FL",
+        "AL",
+        "TN",
+        "SC",
+        "NC"
+      ],
+      "search_intent": "commercial",
+      "category": "Technology",
+      "word_count": 2248,
+      "pillar_url": "/industries/optometry/",
+      "cta_id": "talk-to-mybcat",
+      "status": "publish_ready",
+      "research_reviewed": true,
+      "research_reviewed_at": "2026-12-16T08:17:14.123Z",
+      "claims_reviewed": true,
+      "required_external_source_count": 5,
+      "evidence_set": [
+        {
+          "title": "www.optometrytimes.com",
+          "publisher": "www.optometrytimes.com",
+          "url": "https://www.optometrytimes.com/view/the-independent-advantage-s02-e10-demoing-ai-voice-agents",
+          "accessed_at": "2026-12-16",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "ai call answering for optometry"
+        },
+        {
+          "title": "www.optometrytimes.com",
+          "publisher": "www.optometrytimes.com",
+          "url": "https://www.optometrytimes.com/view/aoa-2026-integrating-ai-into-everyday-eye-care-practice",
+          "accessed_at": "2026-12-16",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "ai call answering for optometry"
+        },
+        {
+          "title": "www.aoa.org",
+          "publisher": "www.aoa.org",
+          "url": "https://www.aoa.org/practice/new-doctors-of-optometry/patient-communication",
+          "accessed_at": "2026-12-16",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "ai call answering for optometry"
+        },
+        {
+          "title": "www.optometrytimes.com",
+          "publisher": "www.optometrytimes.com",
+          "url": "https://www.optometrytimes.com/view/s02-e11-ai-powered-front-desks-now-and-in-the-future",
+          "accessed_at": "2026-12-16",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "ai call answering for optometry"
+        },
+        {
+          "title": "www.hhs.gov",
+          "publisher": "www.hhs.gov",
+          "url": "https://www.hhs.gov/hipaa/for-professionals/special-topics/health-information-technology/cloud-computing/index.html",
+          "accessed_at": "2026-12-16",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "ai call answering for optometry"
+        }
+      ],
+      "evidence_packet": "scheduled-post:ai-call-answering-for-optometry",
+      "review_basis": "Automatic checks only (optometry scope, source count, term and slug overlap). No human review.",
+      "approval": {
+        "decision": "approved",
+        "mode": "automatic",
+        "owner": "standing-rule:optometry-auto-release-v1",
+        "rule_id": "optometry-auto-release-v1",
+        "approved_at": "2026-12-16T08:17:14.123Z"
+      }
     }
   ]
 }
