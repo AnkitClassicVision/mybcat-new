@@ -177,10 +177,12 @@ async function main() {
     );
     // The sign-in hit the homepage. Start each synthetic visitor with only the access cookie.
     await login.close();
-    await ctx.addInitScript(() => {
+    await ctx.addInitScript((previewOrigin) => {
+      // Playwright also runs this for the initial blank tab and child frames.
+      if (window !== window.top || window.location.origin !== previewOrigin) return;
       window.localStorage.clear();
       window.sessionStorage.clear();
-    });
+    }, origin);
     let next = 0;
     for (const width of [390, 1366]) {
       for (const campaign of [...Object.keys(campaigns), 'contact']) {
@@ -249,9 +251,12 @@ async function main() {
             await route.abort();
           }
         });
-        await page.goto(origin + path + '?utm_source=partner&utm_medium=email', {
+        stage = campaign + ' page load';
+        const response = await page.goto(origin + path + '?utm_source=partner&utm_medium=email', {
           waitUntil: 'domcontentloaded',
         });
+        check(response?.ok() && new URL(page.url()).origin === origin, campaign + ' preview unavailable');
+        stage = campaign + ' attribution setup';
         await page.waitForFunction(() => !!window.MyBCATLeadSource);
         await page.mouse.click(2, 2);
         await fillAndSubmit(
