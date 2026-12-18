@@ -522,7 +522,8 @@ export function initAttribution(win) {
       if (leadCounted || !/^G-[A-Z0-9]{6,16}$/.test(measurement)) return;
       const id = props?.form_id;
       const inquiry = event === 'mybcat_contact_form_submitted' &&
-        ['contact', 'idoc', 'odof', 'idoc-qr', 'idoc-booth', 'idoc-followup'].includes(id);
+        ['contact', 'idoc', 'odof', 'idoc-qr', 'idoc-booth', 'idoc-followup',
+          'optometry-analysis', 'practice-growth-onboard'].includes(id);
       const estimate = event === 'mybcat_roi_calculator_email_submitted' && id === 'roi-calculator';
       if (inquiry || estimate) {
         leadCounted = true;

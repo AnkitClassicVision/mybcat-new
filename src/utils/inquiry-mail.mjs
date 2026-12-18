@@ -2,7 +2,7 @@ import { Buffer } from 'node:buffer';
 import { URL, URLSearchParams } from 'node:url';
 import { readFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
-import { campaigns } from './campaigns.mjs';
+import { campaigns, inquiryPages } from './campaigns.mjs';
 
 const sendScope = 'https://www.googleapis.com/auth/gmail.send';
 const sender = /^[a-z0-9][a-z0-9._+-]{0,63}@mybcat\.com$/;
@@ -87,21 +87,22 @@ export function inquiryMailer(env, contact, fetcher, signal) {
   };
   const campaign = contact.campaign || 'contact';
   const kit = Boolean(campaigns[campaign]?.variant);
+  const planOnly = campaign === 'optometry-analysis' && !contact.email;
   if (
     env.MAIL_SINK !== 'gmail' ||
     !env.TWENTY_FOLLOWUP_ASSIGNEE_ID ||
-    (campaign !== 'contact' && !Object.hasOwn(campaigns, campaign)) ||
+    (campaign !== 'contact' && !Object.hasOwn(inquiryPages, campaign)) ||
     !Object.values(params).every((value) => typeof value === 'string' && value.trim()) ||
     !sender.test(from) ||
     !sender.test(sales) ||
     !mailbox(from) ||
     !mailbox(sales) ||
-    !mailbox(contact.email) ||
+    (!planOnly && !mailbox(contact.email)) ||
     (qa
       ? !env.TWENTY_QA_REST_KEY ||
         !/^qa[-.]/.test(from) ||
         env.LEAD_SALES_INBOX ||
-        !/^synthetic-[a-f0-9]{8}-[a-z-]+-(390|1366)@example\.org$/.test(contact.email)
+        (!planOnly && !/^synthetic-[a-f0-9]{8}-[a-z-]+-(390|1366)@example\.org$/.test(contact.email))
       : env.VERCEL_ENV !== 'production' ||
         !env.TWENTY_REST_KEY ||
         /@(?:example\.(?:com|org|net)|[^@]+\.(?:invalid|test|example))$/i.test(contact.email))

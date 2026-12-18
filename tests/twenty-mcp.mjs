@@ -1,6 +1,6 @@
 // Read-only integration checks. Never pass CRM results, headers or tokens to a logger.
 import { openTwenty, TwentyError } from '../scripts/twenty-crm.mjs';
-import { campaigns } from '../src/utils/campaigns.mjs';
+import { inquiryPages as campaigns } from '../src/utils/campaigns.mjs';
 import { isQaRestUrl, isSalesWorkspace } from '../src/utils/contact-intake.mjs';
 
 const loopback = 'http://127.0.0.1:4328';
@@ -240,7 +240,7 @@ export async function restReader(mode) {
 
 // Both transports enforce the same assertions. No arbitrary CRM searches.
 function verifyRecords(find) {
-  return async (email, campaign) => {
+  return async (email, campaign, receipt, onVerifiedTask) => {
     requireCheck(
       (Object.hasOwn(campaigns, campaign) || campaign === 'contact') &&
         /^synthetic-[0-9a-f]{8}-([a-z-]+)-(390|1366)@example\.org$/.exec(email)?.[1] === campaign,
@@ -283,6 +283,10 @@ function verifyRecords(find) {
         variant: route.variant,
         promo_code: route.promo,
       };
+      if (campaign === 'optometry-analysis' || campaign === 'practice-growth-onboard')
+        fields.practice = 'Example Practice';
+      if (campaign === 'practice-growth-onboard')
+        Object.assign(fields, { package: 'Grow', city_state: 'Example, NY', number_of_locations: '1' });
       if (campaign === 'roi-calculator')
         Object.assign(fields, {
           roi_calc_monthly_lost_revenue: '28350',
@@ -296,6 +300,11 @@ function verifyRecords(find) {
     }
     const deal = await find('opportunity', { pointOfContactId: { eq: person.id } }, ['id']);
     requireCheck(!deal, 'Unexpected opportunity');
+    if (receipt !== undefined) {
+      requireCheck(uuid.test(receipt) && task.title.endsWith(' · ' + receipt.slice(0, 13)),
+        'Task does not match the form receipt');
+      await onVerifiedTask?.({ campaign, email, receipt, assigneeId: task.assigneeId });
+    }
     return [person.id, note.id, task.id];
   };
 }

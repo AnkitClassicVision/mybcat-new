@@ -1,14 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
 
-type IntakeBody = {
-  fields?: { name: string; value: string }[];
-  context?: { source?: string; utm?: Record<string, string> };
-};
-
-function fieldsByName(body: IntakeBody) {
-  return Object.fromEntries((body.fields || []).map((field) => [field.name, field.value]));
-}
-
 async function stubIntakeAndPosthog(page: Page) {
   const posthog = {
     events: [] as { event: string; props?: Record<string, unknown> }[],
@@ -23,7 +14,6 @@ async function stubIntakeAndPosthog(page: Page) {
   });
   await page.addInitScript(() => {
     const w = window as Window & {
-      MYBCAT_FORM_TOKEN?: string;
       posthog?: {
         capture: (event: string, props?: Record<string, unknown>) => void;
         identify: (id: string) => void;
@@ -31,7 +21,6 @@ async function stubIntakeAndPosthog(page: Page) {
       __oaPhCapture: (event: string, props?: Record<string, unknown>) => void;
       __oaPhIdentify: (id: string) => void;
     };
-    w.MYBCAT_FORM_TOKEN = 'preview-test-token';
     w.posthog = {
       capture(event, props) {
         w.__oaPhCapture(event, props);
@@ -130,19 +119,19 @@ test.describe('Optometry Analysis landing page', () => {
 
   test('redirects to discovery booking after a successful intake post', async ({ page }) => {
     const posthog = await stubIntakeAndPosthog(page);
-    await page.route('https://estate-form-bridge.mybcat-estate.workers.dev', async (route) => {
-      const body = route.request().postDataJSON() as IntakeBody;
-      expect(body.context?.source).toBe('optometry-analysis');
-      const fields = fieldsByName(body);
+    await page.route('**/api/forms/contact', async (route) => {
+      const body = route.request().postDataJSON();
+      expect(body.campaign).toBe('optometry-analysis');
+      expect(body.context).toBeUndefined();
+      const fields = body.fields;
       expect(fields.utm_source).toBe('optometry-analysis');
       expect(fields.utm_medium).toBeUndefined();
       expect(fields.utm_campaign).toBeUndefined();
       expect(fields.utm_content).toBeUndefined();
-      expect(fields.message).toBe(
-        'Growth plan request: wants a growth plan for their local market (optometry analysis page)'
-      );
-      expect(body.context?.utm).toEqual({ utm_source: 'optometry-analysis' });
-      await route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
+      expect(fields.practice).toBe('Preview Test Practice');
+      expect(fields.email).toBe('preview-test@example.com');
+      expect(body.requestKey).toMatch(/^[a-f0-9-]{36}$/);
+      await route.fulfill({ json: { status: 'saved', receipt: 'fixture-receipt', requestKey: body.requestKey } });
     });
 
     await page.goto('/optometry-analysis/');
@@ -151,10 +140,10 @@ test.describe('Optometry Analysis landing page', () => {
     await form.locator('#oa-top-website').fill('https://example.com');
     await form.locator('#oa-top-email').fill('preview-test@example.com');
 
-    const requestPromise = page.waitForRequest('https://estate-form-bridge.mybcat-estate.workers.dev');
+    const requestPromise = page.waitForRequest('**/api/forms/contact');
     await form.getByRole('button', { name: 'Get a plan built for your market' }).click();
     const request = await requestPromise;
-    expect(request.headers()['x-forms-token']).toBe('preview-test-token');
+    expect(request.headers()['x-forms-token']).toBeUndefined();
     await page.waitForURL(/\/book\/discovery\/$/);
     expect(page.url()).not.toContain('firstName=');
     expect(page.url()).not.toContain('email=');
@@ -168,26 +157,21 @@ test.describe('Optometry Analysis landing page', () => {
     });
   });
 
-  test('sends URL UTMs as fields and context.utm', async ({ page }) => {
+  test('sends approved UTM fields without forwarding the original URL', async ({ page }) => {
     const posthog = await stubIntakeAndPosthog(page);
-    await page.route('https://estate-form-bridge.mybcat-estate.workers.dev', async (route) => {
-      const body = route.request().postDataJSON() as IntakeBody;
-      expect(body.context?.source).toBe('optometry-analysis');
-      const fields = fieldsByName(body);
+    await page.route('**/api/forms/contact', async (route) => {
+      const body = route.request().postDataJSON();
+      expect(body.campaign).toBe('optometry-analysis');
+      expect(body.context).toBeUndefined();
+      const fields = body.fields;
       expect(fields.utm_source).toBe('linkedin');
       expect(fields.utm_medium).toBe('social');
       expect(fields.utm_campaign).toBe('oa-2026');
       expect(fields.utm_content).toBe('hero-cta');
-      expect(fields.message).toBe(
-        'Growth plan request: wants a growth plan for their local market (optometry analysis page)'
-      );
-      expect(body.context?.utm).toEqual({
-        utm_source: 'linkedin',
-        utm_medium: 'social',
-        utm_campaign: 'oa-2026',
-        utm_content: 'hero-cta',
-      });
-      await route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
+      expect(fields.practice).toBe('Preview Test Practice');
+      expect(fields.email).toBe('preview-test@example.com');
+      expect(body.requestKey).toMatch(/^[a-f0-9-]{36}$/);
+      await route.fulfill({ json: { status: 'saved', receipt: 'fixture-receipt', requestKey: body.requestKey } });
     });
 
     const utmUrl =
@@ -206,10 +190,10 @@ test.describe('Optometry Analysis landing page', () => {
     await form.locator('#oa-top-website').fill('https://example.com');
     await form.locator('#oa-top-email').fill('preview-test@example.com');
 
-    const requestPromise = page.waitForRequest('https://estate-form-bridge.mybcat-estate.workers.dev');
+    const requestPromise = page.waitForRequest('**/api/forms/contact');
     await form.getByRole('button', { name: 'Get a plan built for your market' }).click();
     const request = await requestPromise;
-    expect(request.headers()['x-forms-token']).toBe('preview-test-token');
+    expect(request.headers()['x-forms-token']).toBeUndefined();
     await page.waitForURL(/\/book\/discovery\/$/);
     expect(page.url()).not.toContain('firstName=');
     expect(page.url()).not.toContain('email=');
@@ -224,6 +208,88 @@ test.describe('Optometry Analysis landing page', () => {
       utm_content: 'hero-cta',
     });
   });
+
+  for (const campaign of ['optometry-analysis', 'practice-growth-onboard']) {
+    test(campaign + ' waits for a matching receipt and retries the original request after a lost response', async ({ page }) => {
+      const analysis = campaign === 'optometry-analysis';
+      const posthog = await stubIntakeAndPosthog(page);
+      const bodies: string[] = [];
+      let bookings = 0;
+      await page.route('**/book/discovery/', async route => {
+        bookings++;
+        expect(new URL(route.request().url()).search).toBe('');
+        await route.fulfill({ status: 200, body: '<p>Booking destination</p>', contentType: 'text/html' });
+      });
+      await page.route('**/api/forms/contact', async route => {
+        const req = route.request();
+        expect(req.headers()['x-forms-token']).toBeUndefined();
+        expect(req.method()).toBe('POST');
+        expect(new URL(req.url()).origin).toBe(new URL(page.url()).origin);
+        const body = req.postDataJSON();
+        expect(body.campaign).toBe(campaign);
+        expect(body.requestKey).toMatch(/^[a-f0-9-]{36}$/);
+        expect(body.context).toBeUndefined();
+        expect(body.fields.practice).toBe('Example Practice');
+        expect(body.fields.website).toBe('https://example.org/');
+        if (analysis) {
+          expect(body.fields.email).toBe('');
+          expect(body.fields.utm_source).toBe('optometry-analysis');
+        } else {
+          expect(body.fields).toMatchObject({
+            firstname: 'Fixture', lastname: 'Synthetic', package: 'Grow',
+            number_of_locations: '2', city_state: 'Example, NY', message: 'Review our website.',
+          });
+        }
+        bodies.push(req.postData()!);
+        expect(bodies.at(-1)).toBe(bodies[0]);
+        if (bodies.length === 1) return route.abort();
+        if (bodies.length === 2) return route.fulfill({ json: { ok: true } });
+        const requestKey = bodies.length === 3 ? 'different' : body.requestKey;
+        await route.fulfill({ json: { status: 'saved', requestKey, receipt: 'fixture-receipt' } });
+      });
+      await page.addInitScript(() => {
+        Object.defineProperty(window, 'sessionStorage', { get() { throw new Error('blocked'); } });
+      });
+      await page.goto(analysis ? '/optometry-analysis/' : '/practice-growth/onboard/?package=Grow');
+      const form = page.locator(analysis ? '[data-optometry-analysis-form]' : '#onboard-form');
+      await form.locator('[name=practice_name]').fill('Example Practice');
+      await form.locator('[name=website]').fill('https://example.org/');
+      if (!analysis) {
+        await form.locator('[name=city_state]').fill('Example, NY');
+        await form.locator('[name=owner_name]').fill('Fixture Synthetic');
+        await form.locator('[name=owner_email]').fill('fixture@example.org');
+        await form.locator('[name=office_count]').fill('2');
+        await form.locator('[name=notes]').fill('Review our website.');
+        await expect(form.locator('input[value=Grow]')).toBeChecked();
+      }
+      for (let i = 1; i <= 4; i++) {
+        await form.evaluate(el => {
+          (el as HTMLFormElement).requestSubmit();
+          (el as HTMLFormElement).requestSubmit();
+        });
+        if (i < 4) {
+          await expect(form.getByRole('status')).toContainText('couldn’t confirm');
+          await expect(form.locator('button[type=submit]')).toBeEnabled();
+          expect(bodies).toHaveLength(i);
+          expect(bookings).toBe(0);
+          expect(posthog.events.some(e => e.event === 'contact_form_submitted')).toBe(false);
+          await expect(form.locator('[name=practice_name]')).toHaveValue('Example Practice');
+        }
+      }
+      if (analysis) {
+        await page.waitForURL(/\/book\/discovery\/$/);
+        expect(bookings).toBe(1);
+      } else {
+        await expect(page.locator('#post-submit-state')).toBeVisible();
+        await expect(page.locator('#brief-summary')).toContainText('Review our website.');
+        expect(bookings).toBe(0);
+      }
+      expect(bodies).toHaveLength(4);
+      expect(posthog.events.filter(e => e.event === 'contact_form_submitted')).toHaveLength(1);
+      expect(posthog.identifies).toEqual([]);
+      expect(JSON.stringify(posthog.events)).not.toMatch(/Synthetic|fixture@example|Example Practice|Review our website|fixture-receipt/);
+    });
+  }
 
   test('exposes SEO metadata and structured data', async ({ page }) => {
     await page.goto('/optometry-analysis/');

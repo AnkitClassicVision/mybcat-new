@@ -433,3 +433,74 @@ test('preview never inherits business analytics or accepts mixed Google destinat
   assert.equal(isLeadPage('/blog/'), false);
   for (const route of Object.values(campaigns)) assert.equal(isLeadPage(route.path), true);
 });
+
+const analysis = {
+  campaign: 'optometry-analysis', requestKey: randomUUID(),
+  fields: { practice: 'Example Practice', website: 'https://example.org/', email: 'synthetic-abcdef12-optometry-analysis-390@example.org' },
+};
+const onboard = {
+  campaign: 'practice-growth-onboard', requestKey: randomUUID(),
+  fields: { practice: 'Example Practice', website: 'https://example.org/', email: 'synthetic-abcdef12-practice-growth-onboard-390@example.org',
+    firstname: 'Fixture', lastname: 'Synthetic', package: 'Convert', number_of_locations: '2', city_state: 'Example, NY' },
+};
+
+for (const body of [analysis, onboard]) {
+  test(body.campaign + ' saves a linked inquiry, keeps the reference and sends only one alert on a lost reply', async t => {
+    const f = fixture(t, { email: body.fields.email, loseReply: true });
+    const first = await f.submit(body);
+    assert.equal(first.code, 200);
+    assert.equal(first.json.requestKey, body.requestKey);
+    assert.equal(first.json.status, 'saved');
+    assert.ok(first.json.receipt);
+    assert.deepEqual(await f.submitFresh(body), first);
+    assert.deepEqual(f.writes, ['people', 'notes', 'noteTargets', 'tasks', 'taskTargets']);
+    assert.equal(f.rows.people.emails.primaryEmail, body.fields.email);
+    if (body === analysis) assert.equal(f.rows.people.name, undefined);
+    assert.equal(f.rows.taskTargets.targetPersonId, f.rows.people.id);
+    assert.equal(f.rows.noteTargets.targetPersonId, f.rows.people.id);
+    const content = f.rows.notes.bodyV2.blocknote;
+    for (const [key, value] of Object.entries(body.fields)) assert.ok(content.includes(key + ' — ' + value), key);
+    assert.equal(f.messages.length, 1);
+    assert.deepEqual(f.logs, [{ event: 'inquiry_mail', ref: first.json.receipt.slice(0, 13), kind: 'sales', status: 'verify' }]);
+    assert.ok(isLeadPage(body.campaign === 'optometry-analysis' ? '/optometry-analysis' : '/practice-growth/onboard/'));
+  });
+}
+
+test('practice-only analysis assigns one task, without a fabricated person, calendar ticket or second notification', async t => {
+  const f = fixture(t);
+  const request = { ...analysis, fields: { ...analysis.fields, email: '' } };
+  const saved = await f.submit(request);
+  assert.equal(saved.code, 200);
+  assert.equal(saved.json.status, 'saved');
+  assert.equal(saved.json.ticket, undefined);
+  assert.deepEqual(await f.submitFresh(request), saved);
+  assert.deepEqual(f.writes, ['tasks']);
+  assert.equal(f.rows.tasks.assigneeId, settings.TWENTY_FOLLOWUP_ASSIGNEE_ID);
+  assert.ok(f.rows.tasks.title.endsWith(saved.json.receipt.slice(0, 13)));
+  assert.match(f.rows.tasks.bodyV2.blocknote, /practice — Example Practice/);
+  assert.doesNotMatch(f.rows.tasks.bodyV2.blocknote, /firstname — /);
+  assert.equal(f.messages.length, 1);
+  assert.ok(!f.messages[0].includes('Example Practice'));
+});
+
+test('growth routes reject invalid or non-fixture previews before any external call', async () => {
+  let calls = 0;
+  const stub = async () => { calls++; throw Error('unexpected'); };
+  for (const [body, field, value] of [
+    [analysis, 'website', 'not-a-url'], [analysis, 'website', 'https://example.org/other'],
+    [analysis, 'practice', 'Some Practice'], [analysis, 'utm_content', 'custom'],
+    [onboard, 'package', 'Other'], [onboard, 'email', ''], [onboard, 'number_of_locations', '01'],
+    [onboard, 'city_state', ''], [onboard, 'message', 'free-form notes'], [onboard, 'email', 'synthetic@example.test'],
+  ]) {
+    const reply = await submitWith(stub)({ ...body, fields: { ...body.fields, [field]: value } });
+    assert.equal(reply.code, 400, field);
+  }
+  for (const body of [analysis, onboard]) {
+    const off = await submitWith(stub, { ...settings, CAMPAIGN_SINK: '' })(body);
+    assert.equal(off.code, 503);
+    assert.equal(off.json.reason, 'preview_offline');
+    const bridge = await submitWith(stub, { ...settings, CAMPAIGN_SINK: 'bridge', CAMPAIGN_BRIDGE_URL: 'https://example.org/', CAMPAIGN_BRIDGE_TOKEN: 'test' })(body);
+    assert.equal(bridge.code, 503);
+  }
+  assert.equal(calls, 0);
+});

@@ -299,3 +299,67 @@ test('funnel counts a move once and never revives a cancelled booking on an out-
   assert.equal(count(cancel, move, snapshot), 0);
   assert.equal(count(snapshot, { ...move, start: '2027-01-06T13:00:00Z' }), 0);
 });
+
+test('a cancellation without an update time is not undone by a stale replay in either order', async () => {
+  const { report } = await import('../../scripts/website-funnel.mjs');
+  const prior = { eventId: 'fixture', start: '2026-11-03T15:00:00Z', status: 'confirmed', updated: '2026-10-11T12:00:00Z' };
+  const cancellation = { eventId: prior.eventId, status: 'cancelled' };
+  for (const meetings of [[prior, cancellation], [cancellation, prior], [prior, cancellation, prior]]) {
+    const summary = report({ year: 2026, meetings });
+    assert.equal(summary.byFirstTouch.unknown?.confirmed ?? 0, 0);
+  }
+});
+
+test('private matches use the original booking time, without guessing a direct or ambiguous source', async () => {
+  const { report } = await import('../../scripts/website-funnel.mjs');
+  const lead = { id: 'lead-fixture', pointOfContactId: 'person-fixture', channel: 'organic_search', createdAt: '2026-05-07T18:00:00Z' };
+  const booked = { eventId: 'fixture-event', start: '2026-06-19T12:00:00Z', updated: '2026-05-07T18:10:00Z',
+    bookedAt: '2026-05-07T18:05:00Z', pointOfContactId: lead.pointOfContactId, status: 'confirmed', matchVerified: true };
+  const moved = { ...booked, updated: '2026-05-10T02:00:00Z', start: '2026-07-20T12:00:00Z' };
+  const summary = (meetings, inquiries = [lead]) => report({ year: 2026, inquiries, meetings });
+  const known = summary([moved, booked, moved], [lead, lead, { ...lead, id: 'after', createdAt: '2026-06-01T20:00:00Z' }]);
+  assert.equal(known.byFirstTouch.organic_search.confirmed, 1);
+  assert.equal(summary([{ ...booked, inquiryId: lead.id, bookedAt: null }]).byFirstTouch.organic_search.confirmed, 1);
+  assert.doesNotMatch(JSON.stringify(known), /fixture|2026-/);
+  for (const event of [
+    { ...booked, matchVerified: false }, { ...moved, bookedAt: undefined }, { ...moved, bookedAt: null },
+    { ...moved, inquiryId: 'bad' }, { ...moved, pointOfContactId: 'wrong' },
+    { ...booked, inquiryId: lead.id, bookedAt: '2026-05-07T17:59:59Z' },
+    { ...booked, bookedAt: 'invalid' }, { ...moved, bookedAt: '2026-07-30T18:00:00Z' },
+  ]) assert.equal(summary([event]).byFirstTouch.unknown.confirmed, 1);
+  assert.equal(summary([booked], [lead, { ...lead, id: 'another' }]).byFirstTouch.unknown.confirmed, 1);
+});
+
+test('signed history disqualifies prior customers, and a known loss never counts as a sale', async () => {
+  const { report } = await import('../../scripts/website-funnel.mjs');
+  const lead = { id: 'lead', pointOfContactId: 'source', createdAt: '2026-02-02T12:00:00Z', channel: 'organic_search' };
+  const win = { companyId: 'new', opportunityId: 'sale', inquiryId: lead.id, pointOfContactId: lead.pointOfContactId,
+    stage: 'CUSTOMER', kind: 'new', recurring: true, agreementId: 'agreement', signedAt: '2026-04-12T15:00:00Z' };
+  const earlier = { ...win, agreementId: 'prior', signedAt: '2025-06-01T12:00:00Z', opportunityId: 'past' };
+  const loss = { ...win, companyId: 'lost', opportunityId: 'loss', stage: 'LOST', agreementId: null, signedAt: null };
+  const count = (...contracts) => report({ year: 2026, inquiries: [lead], contracts }).organicWins;
+  assert.equal(count(win, win, loss), 1);
+  assert.equal(count(loss), 0);
+  for (const sameTime of [
+    { ...win, recurring: false, agreementId: 'setup' }, { ...win, opportunityId: null },
+  ]) {
+    assert.equal(count(win, sameTime), 1);
+    assert.equal(count(sameTime, win), 1);
+  }
+  for (const conflict of [{ ...win, kind: 'renewal' }, { ...win, existingClient: true }]) {
+    assert.equal(count(win, conflict), 0);
+    assert.equal(count(conflict, win), 0);
+  }
+  const conflicting = { ...win, annualCents: 1200, inquiryId: 'unmatched', opportunityId: 'other' };
+  for (const contracts of [[win, conflicting], [conflicting, win]]) {
+    const result = report({ year: 2026, inquiries: [lead], contracts });
+    assert.equal(result.organicWins, 0);
+    assert.equal(result.byFirstTouch.unknown.newPractices, 1);
+    assert.equal(result.byFirstTouch.unknown.unpriced, 1);
+  }
+  for (const prior of [{ ...earlier, kind: 'renewal' }, { ...earlier, existingClient: true }, earlier]) {
+    assert.equal(count(win, prior), 0);
+    assert.equal(count(prior, win), 0);
+    assert.equal(count(win, { ...prior, test: true }), 1);
+  }
+});

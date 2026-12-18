@@ -305,10 +305,33 @@ function readerFixture(t) {
     calls.push({ url, init });
     const collection = url.pathname.split('/').pop();
     if (collection === 'objects') return Response.json({ data: objects });
-    return Response.json(collection === 'people' ? fixture.people : list(collection, []));
+    return Response.json(fixture[collection] ?? list(collection, []));
   });
   return fixture;
 }
+
+test('a workflow consumer needs a verified task, the exact receipt reference and zero deals', async (t) => {
+  const fixture = readerFixture(t);
+  const { read } = await restReader('connected');
+  const person = randomUUID(), note = randomUUID(), task = randomUUID(), receipt = randomUUID();
+  const assigneeId = randomUUID();
+  fixture.people = list('people', [{ id: person, emails: { primaryEmail: email } }]);
+  fixture.noteTargets = list('noteTargets', [{ id: randomUUID(), noteId: note, targetPersonId: person }]);
+  fixture.taskTargets = list('taskTargets', [{ id: randomUUID(), taskId: task, targetPersonId: person }]);
+  fixture.notes = list('notes', [{ id: note, title: 'Website inquiry · General inquiry',
+    bodyV2: { markdown: email + ' "channel":"email"' } }]);
+  fixture.tasks = list('tasks', [{ id: task, assigneeId, status: 'TODO',
+    title: 'Website follow-up · General inquiry · ' + receipt.slice(0, 13) }]);
+  const seen = [];
+  const consume = (entry) => seen.push(entry);
+  await assert.rejects(read(email, 'contact', randomUUID(), consume), /receipt/);
+  fixture.opportunities = list('opportunities', [{ id: randomUUID() }]);
+  await assert.rejects(read(email, 'contact', receipt, consume), /opportunity/);
+  assert.equal(seen.length, 0);
+  fixture.opportunities = list('opportunities', []);
+  assert.deepEqual(await read(email, 'contact', receipt, consume), [person, note, task]);
+  assert.deepEqual(seen, [{ campaign: 'contact', email, receipt, assigneeId }]);
+});
 
 test('a directly connected disposable reader is opt-in, loopback only and still pins the workspace', async (t) => {
   const { calls } = readerFixture(t);
@@ -468,7 +491,7 @@ test('one transient read can recover, while schema drift keeps status from repor
   assert.equal(attempts, 3);
 });
 
-test('a batch audit checks exactly fourteen reserved identities, counts duplicates and returns no records', async (t) => {
+test('a batch audit checks all eighteen reserved identities, counts duplicates and returns no records', async (t) => {
   const fixture = readerFixture(t);
   const { calls, env } = fixture;
   const crm = await openTwenty({ bearer: env.TWENTY_REST_PROBE_BEARER });
@@ -494,8 +517,8 @@ test('a batch audit checks exactly fourteen reserved identities, counts duplicat
     return Response.json(list('people', rows));
   });
   const summary = await runTwenty(['check-run', '01234567'], () => crm);
-  assert.equal(seen.size, 14);
-  assert.deepEqual(summary, { checked: 14, matches: 2 });
+  assert.equal(seen.size, 18);
+  assert.deepEqual(summary, { checked: 18, matches: 2 });
   await assert.rejects(crm.read(email, 'contact'), /Unexpected sales match/);
   globalThis.fetch.mock.mockImplementation(async () => Response.json({ ...list('people', []), totalCount: 1 }));
   await assert.rejects(crm.checkRun('01234567'), /Incomplete Twenty result/);

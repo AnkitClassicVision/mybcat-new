@@ -11,3 +11,10 @@ export const campaigns = {
   },
   'roi-calculator': { path: '/resources/roi-calculator/', source: 'roi-calculator' },
 };
+
+// These two forms have their own required fields and never use the campaign bridge.
+export const growthForms = {
+  'optometry-analysis': { path: '/optometry-analysis/', source: 'optometry-analysis' },
+  'practice-growth-onboard': { path: '/practice-growth/onboard/', source: 'practice-growth-onboard' },
+};
+export const inquiryPages = { ...campaigns, ...growthForms };

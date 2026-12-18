@@ -72,6 +72,7 @@ const packages = [
           <div class="form-field">
             <label for="pg-website">Website <span class="optional-mark">(if any)</span></label>
             <input type="text" id="pg-website" name="website" autocomplete="url" maxlength="300" placeholder="https://yourpractice.com" />
+            <span class="field-error" id="err-website"></span>
           </div>
 
           <div class="form-field">
@@ -105,6 +106,7 @@ const packages = [
           <div class="form-field">
             <label for="pg-office-count">Office count</label>
             <input type="number" id="pg-office-count" name="office_count" min="1" max="99" step="1" value="1" inputmode="numeric" />
+            <span class="field-error" id="err-office-count"></span>
           </div>
 
           <div class="form-field">
@@ -112,6 +114,7 @@ const packages = [
             <textarea id="pg-notes" name="notes" rows="4" maxlength="2000" placeholder="Market, current site, or what you want reviewed. No patient or insurance details."></textarea>
           </div>
 
+          <p role="status" class="intake-status" tabindex="-1" hidden></p>
           <p class="not-checkout">This form does not charge. There is no Stripe checkout on this page.</p>
           <button type="submit" id="pg-submit">Send practice brief</button>
           <p class="form-legal">
@@ -121,12 +124,11 @@ const packages = [
       </div>
 
       <div id="post-submit-state" class="form-card summary-card" hidden aria-live="polite">
-        <h2>Practice brief ready</h2>
+        <h2>Practice brief received</h2>
         <p class="summary-lede">
-          This is the brief a person can react to. It is not a signed package and not a charge. Book discovery to review it live.
+          We saved your brief for our team. Book a discovery call to discuss it. Nothing was charged.
         </p>
         <dl id="brief-summary" class="brief-summary"></dl>
-        <p id="intake-status" class="intake-status"></p>
         <div class="summary-actions">
           <Button href={bookingHref('onboard-summary')} variant="primary">Book a discovery call</Button>
           <a id="mailto-fallback" class="secondary-cta" href={`mailto:${INTAKE_EMAIL}`}>Email us</a>
@@ -436,206 +438,96 @@ const packages = [
 </style>
 
 <script>
-  window.MYBCAT_FORM_TOKEN =
-    import.meta.env.PUBLIC_CUTOVER_FORMS_TOKEN || import.meta.env.PUBLIC_FORM_INTAKE_TOKEN || '';
-</script>
-<script is:inline>
-(function () {
-  const INTAKE_ENDPOINT = 'https://estate-form-bridge.mybcat-estate.workers.dev';
+  import { createSubmission, offlineMessage, retryMessage } from '@utils/campaign-client';
 
-  const INTAKE_EMAIL = 'ankit@mybcat.com';
-  const ALLOWED_PACKAGES = { Social: true, Convert: true, Grow: true };
-
-  function splitOwnerName(fullName) {
-    const parts = fullName.trim().split(/\s+/);
-    const firstName = parts[0] || 'Practice';
-    const lastName = parts.slice(1).join(' ') || 'Owner';
-    return { firstName: firstName, lastName: lastName };
+  const form = document.querySelector<HTMLFormElement>('#onboard-form')!;
+  const button = form.querySelector<HTMLButtonElement>('#pg-submit')!;
+  const status = form.querySelector<HTMLElement>('[role=status]')!;
+  const submit = createSubmission();
+  const packages = ['Social', 'Convert', 'Grow'];
+  const preset = new URLSearchParams(location.search).get('package') || '';
+  if (packages.includes(preset)) {
+    const choice = form.querySelector<HTMLInputElement>('input[name="package"][value="' + preset + '"]');
+    if (choice) choice.checked = true;
   }
 
-  function buildBriefLines(values) {
-    return [
-      'Practice Growth onboard (not checkout)',
-      'Practice: ' + values.practiceName,
-      'City/state: ' + values.cityState,
-      'Website: ' + (values.website || 'none given'),
-      'Owner: ' + values.ownerName,
-      'Owner email: ' + values.ownerEmail,
-      'Package: ' + values.packageName,
-      'Office count: ' + values.officeCount,
-      'Notes: ' + (values.notes || 'none')
-    ];
-  }
-
-  // Address and a fixed subject only: no name, email or brief in the link.
-  function buildMailto() {
-    return 'mailto:' + INTAKE_EMAIL + '?subject=Practice%20Growth%20onboard';
-  }
-
-  function escapeHtml(value) {
-    return String(value)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
-
-  function renderSummary(values) {
-    const summary = document.getElementById('brief-summary');
-    if (!summary) return;
-    const rows = [
-      ['Practice', values.practiceName],
-      ['City / state', values.cityState],
-      ['Website', values.website || 'None given'],
-      ['Owner', values.ownerName],
-      ['Owner email', values.ownerEmail],
-      ['Package', values.packageName],
-      ['Office count', values.officeCount],
-      ['Notes', values.notes || 'None']
-    ];
-    summary.innerHTML = rows.map(function (row) {
-      return '<dt>' + escapeHtml(row[0]) + '</dt><dd>' + escapeHtml(row[1]) + '</dd>';
-    }).join('');
-  }
-
-  function showSummary(values, statusText) {
-    const formContent = document.getElementById('form-content');
-    const postSubmit = document.getElementById('post-submit-state');
-    const status = document.getElementById('intake-status');
-    const mailto = document.getElementById('mailto-fallback');
-
-    renderSummary(values);
-    if (status) status.textContent = statusText;
-    if (mailto) mailto.href = buildMailto();
-    // No name or email in the booking URL: the redirect would forward them to Google.
-
-    if (formContent) formContent.hidden = true;
-    if (postSubmit) {
-      postSubmit.hidden = false;
-      postSubmit.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  }
-
-  function submitToOwnedIntake(fields) {
-    const token = window.MYBCAT_FORM_TOKEN || '';
-    if (!token) {
-      return Promise.resolve({ ok: false, reason: 'missing_token' });
-    }
-    const payload = {
-      fields: fields,
-      context: {
-        pageUri: window.location.href,
-        pageName: document.title,
-        source: 'practice-growth-onboard'
-      }
-    };
-    return fetch(INTAKE_ENDPOINT, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Forms-Token': token },
-      body: JSON.stringify(payload)
-    }).then(function (response) {
-      return { ok: response.ok, reason: response.ok ? 'sent' : 'http_' + response.status };
-    }).catch(function () {
-      return { ok: false, reason: 'network' };
-    });
-  }
-
-  const params = new URLSearchParams(window.location.search);
-  const presetPackage = params.get('package');
-  if (presetPackage && ALLOWED_PACKAGES[presetPackage]) {
-    const preset = document.querySelector('input[name="package"][value="' + presetPackage + '"]');
-    if (preset) preset.checked = true;
-  }
-
-  const form = document.getElementById('onboard-form');
-  if (!form) return;
-
-  form.addEventListener('submit', function (event) {
+  form.addEventListener('submit', async (event) => {
     event.preventDefault();
     event.stopImmediatePropagation();
-
-    form.querySelectorAll('.invalid').forEach(function (el) { el.classList.remove('invalid'); });
-    form.querySelectorAll('.field-error').forEach(function (el) {
-      el.textContent = '';
-      el.classList.remove('visible');
-    });
-
-    const practiceName = (document.getElementById('pg-practice-name') || {}).value || '';
-    const cityState = (document.getElementById('pg-city-state') || {}).value || '';
-    const website = (document.getElementById('pg-website') || {}).value || '';
-    const ownerName = (document.getElementById('pg-owner-name') || {}).value || '';
-    const ownerEmail = (document.getElementById('pg-owner-email') || {}).value || '';
-    const officeCountRaw = (document.getElementById('pg-office-count') || {}).value || '1';
-    const notes = (document.getElementById('pg-notes') || {}).value || '';
-    const packageInput = form.querySelector('input[name="package"]:checked');
-
+    if (form.ariaBusy === 'true') return;
+    const data = new FormData(form);
+    const value = (key: string) => String(data.get(key) || '').trim();
+    const practice = value('practice_name');
+    const city = value('city_state');
+    const website = value('website');
+    const owner = value('owner_name');
+    const email = value('owner_email');
+    const service = value('package');
+    const count = value('office_count') || '1';
+    const notes = value('notes');
+    status.hidden = true;
     let valid = true;
-    function fail(id, errId, message) {
-      valid = false;
-      const el = document.getElementById(id);
-      const err = document.getElementById(errId);
-      if (el) el.classList.add('invalid');
-      if (err) {
-        err.textContent = message;
-        err.classList.add('visible');
-      }
+    function validate(id: string, ok: boolean, message: string) {
+      const field = document.getElementById('pg-' + id);
+      const error = document.getElementById('err-' + id)!;
+      field?.classList.toggle('invalid', !ok);
+      field?.setAttribute('aria-invalid', String(!ok));
+      error.classList.toggle('visible', !ok);
+      error.textContent = ok ? '' : message;
+      if (!ok) valid = false;
+    }
+    validate('practice-name', !!practice, 'Practice name is required.');
+    validate('city-state', !!city, 'City and state are required.');
+    validate('owner-name', !!owner, 'Owner name is required.');
+    validate('owner-email', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email), 'A valid owner email is required.');
+    validate('package', packages.includes(service), 'Pick Social, Convert, or Grow.');
+    validate('office-count', /^[1-9]\d?$/.test(count), 'Enter an office count from 1 to 99.');
+    let validUrl = !website;
+    if (website) {
+      try {
+        const site = new URL(/^https?:\/\//i.test(website) ? website : 'https://' + website);
+        validUrl = site.hostname.includes('.') && !site.username && !site.password && site.href.length <= 300;
+      } catch { validUrl = false; }
+    }
+    validate('website', validUrl, 'Enter a valid website or leave it blank.');
+    if (!valid) {
+      form.querySelector<HTMLInputElement>('.invalid, fieldset:has(.visible) input')?.focus();
+      return;
     }
 
-    if (!practiceName.trim()) fail('pg-practice-name', 'err-practice-name', 'Practice name is required.');
-    if (!cityState.trim()) fail('pg-city-state', 'err-city-state', 'City and state are required.');
-    if (!ownerName.trim()) fail('pg-owner-name', 'err-owner-name', 'Owner name is required.');
-    if (!ownerEmail.trim() || !/[^\s@]+@[^\s@]+\.[^\s@]+/.test(ownerEmail.trim())) {
-      fail('pg-owner-email', 'err-owner-email', 'A valid owner email is required.');
-    }
-    if (!packageInput) {
-      valid = false;
-      const err = document.getElementById('err-package');
-      if (err) {
-        err.textContent = 'Pick Social, Convert, or Grow.';
-        err.classList.add('visible');
-      }
-    }
-
-    const officeCount = Math.max(1, parseInt(String(officeCountRaw), 10) || 1);
-    if (!valid || !packageInput) return;
-
-    const values = {
-      practiceName: practiceName.trim(),
-      cityState: cityState.trim(),
-      website: website.trim(),
-      ownerName: ownerName.trim(),
-      ownerEmail: ownerEmail.trim(),
-      packageName: packageInput.value,
-      officeCount: String(officeCount),
-      notes: notes.trim()
-    };
-
-    const names = splitOwnerName(values.ownerName);
-    const fields = [
-      { name: 'firstname', value: names.firstName },
-      { name: 'lastname', value: names.lastName },
-      { name: 'email', value: values.ownerEmail },
-      { name: 'website', value: values.website },
-      { name: 'number_of_locations', value: values.officeCount },
-      { name: 'message', value: buildBriefLines(values).join('\n') },
-      { name: 'requested_meeting', value: 'Discovery' },
-      { name: 'utm_source', value: 'practice-growth-onboard' }
-    ].filter(function (field) {
-      return field.value || field.name === 'number_of_locations';
+    const [firstname, ...rest] = owner.split(/\s+/);
+    form.ariaBusy = 'true';
+    const label = button.textContent;
+    button.disabled = true;
+    button.textContent = form.dataset.checkSample ? 'Checking…' : 'Sending…';
+    const result = await submit('practice-growth-onboard', {
+      practice, city_state: city, website, email, firstname, lastname: rest.join(' '),
+      package: service, number_of_locations: count, message: notes,
     });
-
-    showSummary(values, 'Preparing your brief. This is not checkout.');
-
-    submitToOwnedIntake(fields).then(function (result) {
-      if (result.ok) {
-        showSummary(values, 'Brief sent through the existing contact path. Book discovery to review it. Nothing was charged.');
-        return;
-      }
-      showSummary(
-        values,
-        'The brief is ready below. Email it if intake is not available on this preview. Nothing was charged.'
-      );
-    });
+    if (result !== true) {
+      form.ariaBusy = 'false';
+      button.disabled = false;
+      button.textContent = label;
+      status.hidden = false;
+      status.textContent = result === 'offline' ? offlineMessage : retryMessage;
+      status.focus();
+      return;
+    }
+    const summary = document.getElementById('brief-summary')!;
+    for (const [name, text] of [
+      ['Practice', practice], ['City / state', city], ['Website', website || 'None given'],
+      ['Owner', owner], ['Owner email', email], ['Package', service], ['Office count', count], ['Notes', notes || 'None'],
+    ]) {
+      const title = document.createElement('dt');
+      const detail = document.createElement('dd');
+      title.textContent = name;
+      detail.textContent = text;
+      summary.append(title, detail);
+    }
+    document.getElementById('form-content')!.hidden = true;
+    const received = document.getElementById('post-submit-state')!;
+    received.hidden = false;
+    received.tabIndex = -1;
+    received.focus();
   }, true);
-})();
 </script>

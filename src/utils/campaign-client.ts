@@ -1,6 +1,6 @@
-import { campaigns } from './campaigns.mjs';
+import { inquiryPages } from './campaigns.mjs';
 
-type Campaign = keyof typeof campaigns;
+type Campaign = keyof typeof inquiryPages;
 type Properties = Record<string, string | number>;
 declare global {
   interface Window {
@@ -77,10 +77,12 @@ export function createSubmission() {
       )
         return false;
       saved = true;
-      const event =
-        campaign === 'roi-calculator' ? 'roi_calculator_email_submitted' : 'contact_form_submitted';
-      track(event, { form_id: campaign, source: campaigns[campaign].source, ...props }, 'mybcat_' + event);
-      if (result.ticket) watchBooking(result.ticket, campaign);
+      try {
+        const event =
+          campaign === 'roi-calculator' ? 'roi_calculator_email_submitted' : 'contact_form_submitted';
+        track(event, { form_id: campaign, source: inquiryPages[campaign].source, ...props }, 'mybcat_' + event);
+        if (result.ticket) watchBooking(result.ticket, campaign);
+      } catch { /* Optional tracking must never invalidate a saved receipt. */ }
       return true;
     } catch {
       return false;

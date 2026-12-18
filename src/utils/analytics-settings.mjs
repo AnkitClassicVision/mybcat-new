@@ -1,11 +1,11 @@
-import { campaigns } from './campaigns.mjs';
+import { inquiryPages } from './campaigns.mjs';
 
 const liveContainer = 'GTM-MFK3VKPN';
 const liveMeasurement = 'G-J779GKEPNJ';
 
 export function isLeadPage(pathname) {
   const path = pathname.replace(/\/?$/, '/');
-  return path === '/contact/' || Object.values(campaigns).some((route) => route.path === path);
+  return path === '/contact/' || Object.values(inquiryPages).some((route) => route.path === path);
 }
 
 // Build-time selection for Astro and runtime selection for the booking redirect.

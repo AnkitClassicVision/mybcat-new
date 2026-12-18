@@ -1,5 +1,6 @@
 import { requester, windowLimit } from '../../src/utils/intake-limit.mjs';
-import { parseCampaign, forwardCampaign } from '../../src/utils/campaign-intake.mjs';
+import { parseCampaign, forwardCampaign, growthSample } from '../../src/utils/campaign-intake.mjs';
+import { growthForms } from '../../src/utils/campaigns.mjs';
 import { configured, ticket } from '../../src/utils/calendar-confirmation.mjs';
 import { parseInquiry, saveInquiry, twentyTransport } from '../../src/utils/contact-intake.mjs';
 import { inquiryMailer, mailbox } from '../../src/utils/inquiry-mail.mjs';
@@ -45,13 +46,16 @@ export function contactHandler(settings, fetcher = fetch) {
       return fail(400);
     }
     if (!input) return fail(400);
+    const growth = Object.hasOwn(growthForms, input.contact.campaign);
+    const planOnly = input.contact.campaign === 'optometry-analysis' && !input.contact.email;
     const sink = input.contact.campaign ? env.CAMPAIGN_SINK : env.CONTACT_SINK;
     if (env.VERCEL_ENV === 'preview' && origin !== env.CONTACT_TEST_ORIGIN) return fail(503);
     if (env.VERCEL_ENV === 'production' && origin === env.CONTACT_TEST_ORIGIN) return fail(503);
-    if (isInquiryPreview(env)) {
-      if (!sampleAddress.test(input.contact.email)) return fail(400);
+    if (isInquiryPreview(env) || (growth && env.VERCEL_ENV === 'preview')) {
+      if (!planOnly && !sampleAddress.test(input.contact.email)) return fail(400);
+      if (growth && !growthSample(input.contact)) return fail(400);
       const { firstname, lastname, mobilephone, practice, website, message, company, promo_code } = input.contact;
-      if (env.TWENTY_QA_REST_KEY?.startsWith('pr182.') &&
+      if (!growth && env.TWENTY_QA_REST_KEY?.startsWith('pr182.') &&
           (firstname !== 'Fixture' || lastname !== 'Synthetic' || mobilephone !== '2025550101' ||
            practice || website || (message && message !== promo_code) || (company && company !== 'Example Practice')))
         return fail(400);
@@ -60,7 +64,7 @@ export function contactHandler(settings, fetcher = fetch) {
         return res.status(503).json({ status: 'unconfirmed', reason: 'preview_offline' });
     }
     const delay = inquiries(
-      input.contact.email,
+      input.contact.email || 'analysis:' + requester(req, env),
       JSON.stringify([input.requestKey, input.contact, input.interest, input.workflow]),
     );
     if (delay) return slowDown(delay);
@@ -68,8 +72,9 @@ export function contactHandler(settings, fetcher = fetch) {
       let result;
       let issued = Date.now();
       if (sink === 'twenty') {
+        if (growth && (!env.TWENTY_FOLLOWUP_ASSIGNEE_ID || !env.MAIL_SINK)) return fail(503);
         if (env.VERCEL_ENV === 'production' && env.TWENTY_REST_URL) {
-          if (!mailbox(input.contact.email)) return fail(400);
+          if (!planOnly && !mailbox(input.contact.email)) return fail(400);
           if (!env.MAIL_SINK) return fail(503);
         }
         const notify = inquiryMailer(env, input.contact, fetcher, AbortSignal.timeout(10500));
@@ -85,10 +90,10 @@ export function contactHandler(settings, fetcher = fetch) {
             },
           },
         );
-      } else if (input.contact.campaign && sink === 'bridge') {
+      } else if (!growth && input.contact.campaign && sink === 'bridge') {
         result = await forwardCampaign(input, env, fetcher);
       } else return fail(503);
-      if (configured(env) && input.source.first_touch && issued <= Date.now() && Date.now() - issued < 900000)
+      if (!planOnly && configured(env) && input.source.first_touch && issued <= Date.now() && Date.now() - issued < 900000)
         result.ticket = ticket(input.contact.email, env.CONTACT_ID_SECRET, issued);
       return res.status(200).json(result);
     } catch {

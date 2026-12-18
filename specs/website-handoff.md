@@ -2,13 +2,17 @@
 
 This is a review branch. Keep the current domain, forms and CRM settings in place until a controlled test passes. The separately hosted design review uses local test receipts only. It must never serve as the public document root.
 
-## PR 182 staging update, December 17 UTC
+## PR 182 staging update, December 18 UTC
+
+The [analysis request](../src/pages/optometry-analysis/index.astro) and [practice brief](../src/pages/practice-growth/onboard/index.astro) now use the same receipt and retry checks as Contact. Both require the assigned Twenty route and a delivery mode. They cannot fall back to the older bridge. A practice and website alone produce one assigned analysis task. An email address allows a person and linked note. Keep phone and email optional on analysis. Never infer a person's name from a practice.
+
+The [hosted suite](../tests/preview-mcp.mjs) covers nine forms at two widths. In the disposable setup below, run `node tests/preview-mcp.mjs --connected --local-inbox` with the protected deployment URL on stdin. The read-only verifier must match the saved reference to an assigned task and rule out a deal before the [test consumer](../tests/local-twenty.mjs) can send to Mailpit. It tests a lost provider reply for the QR kit and checks the inbox again before replay. Expect 18 alerts and six kits. This proves test delivery only. Keep the permanent sender disabled until the delivery owner can reconcile an uncertain response.
 
 Keep [the protected preview](https://mybcat-new-git-codex-mybcat-lead-podcast-handoff-mybcat.vercel.app/) on Vercel. This update supersedes the December 15 inventory and test instructions where they differ. Keep the PR in draft. No production release or new mail to a real inbox is authorized.
 
 ### Testing an inquiry on the protected branch
 
-On [Contact](https://mybcat-new-git-codex-mybcat-lead-podcast-handoff-mybcat.vercel.app/contact/) or any of the six campaign forms, select **Fill sample**. On the calculator, calculate the estimate first. Keep the sample identity. The form preserves the pricing selections and uses a reserved address. When the page says **Delivery is off**, **Check sample** runs validation. A valid sample receives HTTP 503 with `preview_offline`. The page explains that nothing was saved or emailed. No thank-you, calendar or lead event should appear.
+On [Contact](https://mybcat-new-git-codex-mybcat-lead-podcast-handoff-mybcat.vercel.app/contact/), the six campaign forms, analysis or the practice brief, select **Fill sample**. On the calculator, calculate the estimate first. Keep the sample identity. The form preserves the pricing selections and uses a reserved address. When the page says **Delivery is off**, **Check sample** runs validation. A valid sample receives HTTP 503 with `preview_offline`. The page explains that nothing was saved or emailed. No thank-you, calendar or lead event should appear.
 
 For hosted verification use [the connected suite](../tests/preview-mcp.mjs). The writer must save the inquiry on Vercel. A separate reader checks the exact Twenty records. The [sales connector](../scripts/twenty-crm.mjs) stays read-only. The active sales workflow can create a company on a person update, so prefer the disposable workspace even when a reversible sales test is allowed.
 
@@ -115,7 +119,7 @@ Use the [read-only operator connector](../scripts/twenty-crm.mjs) on a trusted w
 
 - `node scripts/twenty-crm.mjs status` checks the workspace, six collections, 18 fields, primary email matching and reserved lookups. It does not test writes.
 - `node scripts/twenty-crm.mjs schema` identifies missing or incompatible website fields. No customer records or custom field names are printed.
-- `node scripts/twenty-crm.mjs check-run <batch>` checks the 14 reserved addresses for the eight-character run ID in the sales workspace. Stop if any match. Exit 2 means a match or incompatible schema. Exit 1 means the check failed. The check found zero matches for each of `b7a9eb1b` and `df1477ca`.
+- `node scripts/twenty-crm.mjs check-run <batch>` checks the 18 reserved addresses for the eight-character run ID in the sales workspace. Stop if any match. Exit 2 means a match or incompatible schema. Exit 1 means the check failed. The earlier 14-address check found zero matches for each of `b7a9eb1b` and `df1477ca`.
 
 The installed `twenty-crm` command is a standalone copy. Rebuild it after a reviewed change with `./node_modules/.bin/esbuild scripts/twenty-crm.mjs --bundle --format=esm --platform=node --target=node24 --outfile="$HOME/.local/bin/twenty-crm"`, restrict it to the owner with `chmod 700 "$HOME/.local/bin/twenty-crm"`, then run `twenty-crm status` outside the checkout. A workspace migration requires independently verifying the new workspace and updating the pin. A key rotation within the same workspace requires no code change.
 
@@ -292,6 +296,6 @@ Use the approved private reporting environment to pipe minimized JSON into `node
 
 - Supply a numeric year and arrays named inquiries, meetings and contracts. Use ISO timestamps with time zones. The reporting year uses America/New_York.
 - Use noteMetadata on a website note inside the trusted exporter. Attach pointOfContactId from the linked note target. Pass id, pointOfContactId, createdAt, channel and a test flag. Never send the note body to analytics.
-- Meetings use eventId, inquiryId, pointOfContactId, updated, start, status, held, qualified and test. Only the latest status per event counts. Verify the link privately. Direct bookings without a proven source stay unknown.
+- Meetings use eventId, inquiryId, pointOfContactId, bookedAt, updated, start, status, held, qualified and test. Use the original booking time for bookedAt. Only the latest status per event counts. A cancellation with no timestamp takes precedence over a stale confirmation. When the original tab is gone, set matchVerified only after privately verifying the attendee against the contact. Without a reference, exactly one eligible inquiry must predate the verified booking. Conflicting references and ambiguous or direct bookings stay unknown.
 - Contracts use companyId, opportunityId, inquiryId, pointOfContactId, stage, kind, recurring, agreementId, signedAt, annualCents, existingClient, deletedAt and test. Supply full acquisition history. Require CUSTOMER, kind new, a signed recurring agreement and a matching contact. Never infer signature from CRM stage or an onboarding status alone. Unmatched sales stay unknown. A missing price is reported separately.
 - Count first signed companies once, excluding renewals. Organic credit requires first-touch organic_search. The report uses event dates for each stage, so it is a period report and should not be read as a cohort close rate.

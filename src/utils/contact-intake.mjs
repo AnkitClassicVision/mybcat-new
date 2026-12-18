@@ -13,17 +13,19 @@ const workflows=['coverage','calls','recall','optical','benefits','billing','inv
 const limits={firstname:70,lastname:70,email:254,mobilephone:32,website:200,practice:120,
   number_of_locations:32,message:2000,frequency:32,teamSize:4};
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-export function parseInquiry(raw){
+export function parseInquiry(raw, growthForm){
   if(!raw || typeof raw.requestKey!=='string'||!uuid.test(raw.requestKey)||raw.fax) return null;
   const contact={};
-  for(const [key,limit] of Object.entries(limits)){
+  const allowed = growthForm ? { ...limits, practice: 200, website: 300, firstname: 200, lastname: 200, city_state: 200 } : limits;
+  for(const [key,limit] of Object.entries(allowed)){
     const v=raw.fields?.[key]??'';
     if(typeof v!=='string'||v.length>limit||[...v].some(c=>(c.charCodeAt(0)<32&&!'\n\r\t'.includes(c))||c.charCodeAt(0)===127))return null;
     if(v.trim())contact[key]=v.trim();
   }
-  if(!contact.firstname||!contact.email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.email))return null;
+  if(growthForm!=='optometry-analysis'&&(!contact.firstname||!contact.email))return null;
+  if(contact.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.email))return null;
   if(contact.mobilephone&&!/^\d{10,15}$/.test(contact.mobilephone.replace(/\D/g,'')))return null;
-  contact.email=contact.email.toLowerCase();
+  if(contact.email)contact.email=contact.email.toLowerCase();
   const interest=typeof raw.interest==='string'&&Object.hasOwn(interests,raw.interest)?raw.interest:'general';
   const workflow=workflows.includes(raw.workflow)?raw.workflow:null;
   const source={first_touch:normalizeTouch(raw.source?.first_touch),last_touch:normalizeTouch(raw.source?.last_touch)};
@@ -170,9 +172,7 @@ function restStore(env, signal, fetcher, qa) {
     return { id: row.id, assigneeId: row.assigneeId, existing: true };
   };
   const store = {
-    async people(email) {
-      // Never put visitor data or user-controlled filter syntax in a REST query string.
-      if (qa && !sampleAddress.test(email)) throw Error('identity');
+    async verifyWorkspace() {
       const { data } = await request('metadata/objects?limit=200');
       const objects = Array.isArray(data) ? data : data.objects;
       const required = ['people', 'notes', 'noteTargets'];
@@ -187,6 +187,12 @@ function restStore(env, signal, fetcher, qa) {
         Array.isArray(c) && c.length === 1 && c[0] === 'emailsPrimaryEmail');
       if (!qa && !matchEmail) throw Error('workspace');
       verified = true;
+      return matchEmail;
+    },
+    async people(email) {
+      // Never put visitor data or user-controlled filter syntax in a REST query string.
+      if (qa && !sampleAddress.test(email)) throw Error('identity');
+      const matchEmail = await store.verifyWorkspace();
       if (!matchEmail) return find('people', 'emails.primaryEmail', email); // Reserved QA fixtures only.
       const duplicates = await request('people/duplicates?depth=0&fields=id,emails', {
         data: [{ emails: { primaryEmail: email } }],
@@ -209,6 +215,7 @@ function restStore(env, signal, fetcher, qa) {
       return { task, link };
     },
     createTask: create('tasks', 'createTask'),
+    task: (id) => one('tasks', id),
     linkTask: create('taskTargets', 'createTaskTarget'),
   };
   return store;
@@ -220,6 +227,32 @@ export async function saveInquiry(input,secret,transport,assigneeId,options={}){
   const {contact,requestKey,interest,workflow,source,episode}=input;
   const token=requestKey+JSON.stringify({contact,interest,workflow});
   const noteId=id(secret,'note:'+token),targetId=id(secret,'target:'+token);
+  const publicId=id(secret,'public:'+targetId);
+  const body = () => {
+    const meta=JSON.stringify({version:1,interest,workflow,source,episode});
+    const lines=[...Object.entries(contact).map(([k,v])=>k+' — '+v),'MyBCAT source '+meta];
+    const blocknote=JSON.stringify(lines.map((text,i)=>({id:id(secret,noteId+':'+i),type:'paragraph',
+      props:{},content:[{type:'text',text,styles:{}}],children:[]})));
+    return { blocknote };
+  };
+  // The analysis form accepts a practice and website alone. Assign a standalone
+  // task rather than inventing an email address or matching a person by name.
+  if (contact.campaign === 'optometry-analysis' && !contact.email) {
+    if (!assigneeId || !store.verifyWorkspace) throw Error('configuration');
+    await store.verifyWorkspace();
+    const taskId = id(secret, 'practice-plan:' + noteId);
+    const title = 'Website follow-up · optometry-analysis · ' + publicId.slice(0, 13);
+    const prior = await store.task(taskId);
+    if (prior && prior.id !== taskId) throw Error('task');
+    if (!prior) {
+      const task = await store.createTask({ id: taskId, title, assigneeId, bodyV2: body() });
+      const saved = await store.task(taskId);
+      if (task.id !== taskId || saved?.id !== taskId || saved.assigneeId !== assigneeId || saved.title !== title)
+        throw Error('assignment');
+      if (!task.existing && saved.status === 'TODO' && options.notify) await options.notify(publicId);
+    }
+    return { status: 'saved', requestKey, receipt: publicId };
+  }
   const contacts=await store.people(contact.email);
   if(contacts.length>1)throw Error('ambiguous');
   let person=contacts[0];
@@ -227,10 +260,13 @@ export async function saveInquiry(input,secret,transport,assigneeId,options={}){
     if(person.emails?.primaryEmail?.toLowerCase()!==contact.email||!uuid.test(person.id))throw Error('identity');
   }else{
     const personId=id(secret,'person:'+contact.email);
-    person=await store.createPerson({id:personId,name:{firstName:contact.firstname,lastName:contact.lastname||''},emails:{primaryEmail:contact.email}});
+    person=await store.createPerson({
+      id: personId,
+      ...(contact.firstname && { name: { firstName: contact.firstname, lastName: contact.lastname || '' } }),
+      emails: { primaryEmail: contact.email },
+    });
     if(person?.id!==personId)throw Error('person');
   }
-  const publicId=id(secret,'public:'+targetId);
   const receipt=async()=>{
     const edge=await store.noteTarget(targetId);
     if(!edge)return false;
@@ -242,11 +278,7 @@ export async function saveInquiry(input,secret,transport,assigneeId,options={}){
     const existing=await store.note(noteId);
     if(!existing){
       // Only plain text blocks. Form content cannot insert links, mentions or tracking markup.
-      const meta=JSON.stringify({version:1,interest,workflow,source,episode});
-      const lines=[...Object.entries(contact).map(([k,v])=>k+' — '+v),'MyBCAT source '+meta];
-      const blocknote=JSON.stringify(lines.map((text,i)=>({id:id(secret,noteId+':'+i),type:'paragraph',
-        props:{},content:[{type:'text',text,styles:{}}],children:[]})));
-      const result=await store.createNote({id:noteId,title:'Website inquiry · '+interests[interest],bodyV2:{blocknote}});
+      const result=await store.createNote({id:noteId,title:'Website inquiry · '+interests[interest],bodyV2:body()});
       if(result?.id!==noteId)throw Error('note');
     }else if(existing.id!==noteId)throw Error('note');
     const result=await store.linkNote({id:targetId,noteId,targetPersonId:person.id});

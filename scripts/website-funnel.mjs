@@ -22,12 +22,15 @@ export function report({year,inquiries=[],meetings=[],contracts=[]}){
     {year:'numeric',timeZone:'America/New_York'}).format(t))===year;
   const bins={},newBucket=()=>({inquiries:0,confirmed:0,heldQualified:0,newPractices:0,annualCents:0,unpriced:0});
   const get=channel=>bins[channel]??=newBucket();
-  const leads=new Map(),events=new Map(),wins=new Map();
+  const leads=new Map(),byContact=new Map(),events=new Map(),wins=new Map();
   for(const r of inquiries){
     if(!r.id||!Number.isFinite(time(r.createdAt))||r.test||!r.pointOfContactId)continue;
     if(leads.has(r.id))continue;
     const channel=CHANNELS.includes(r.channel)?r.channel:'unknown';
     leads.set(r.id,{...r,channel});
+    const list = byContact.get(r.pointOfContactId) ?? [];
+    list.push(leads.get(r.id));
+    byContact.set(r.pointOfContactId, list);
     if(inYear(time(r.createdAt)))get(channel).inquiries++;
   }
   for(const m of meetings){
@@ -35,7 +38,10 @@ export function report({year,inquiries=[],meetings=[],contracts=[]}){
     const prior=events.get(m.eventId);
     const updated=time(m.updated);
     // A replay in a different order must not revive a cancelled appointment.
-    // A tombstone may contain no start time. Keep it to suppress older rows.
+    // Google can return only a cancelled ID. Without a timestamp there is
+    // no way to establish that a confirmation is newer than the deletion.
+    if(prior?.status==='cancelled'&&!Number.isFinite(time(prior.updated)))continue;
+    if(m.status==='cancelled'&&!Number.isFinite(updated)){events.set(m.eventId,m);continue}
     if(!prior||updated>time(prior.updated)||
        (updated===time(prior.updated)&&m.status==='cancelled')||
        (!Number.isFinite(time(prior.updated))&&Number.isFinite(updated)))events.set(m.eventId,m);
@@ -46,22 +52,42 @@ export function report({year,inquiries=[],meetings=[],contracts=[]}){
   };
   for(const m of events.values()){
     if(m.status!=='confirmed'||!inYear(time(m.start)))continue;
-    const b=get(channelFor(m,time(m.start)));b.confirmed++;
+    const start = time(m.start);
+    const booked = m.bookedAt == null ? start : time(m.bookedAt);
+    const validTime = Number.isFinite(booked) && booked <= start;
+    let channel = validTime ? channelFor(m, booked) : 'unknown';
+    // For a closed tab or another device require a privately verified
+    // attendee, an original creation time and exactly one eligible inquiry.
+    // A contradictory explicit reference is never replaced by a guess.
+    if (m.inquiryId == null && m.matchVerified === true && m.bookedAt != null && validTime) {
+      const matches = (byContact.get(m.pointOfContactId) || []).filter(r => time(r.createdAt) <= booked);
+      if (matches.length === 1) channel = matches[0].channel;
+    }
+    const b=get(channel);b.confirmed++;
     if(m.held===true&&m.qualified===true)b.heldQualified++;
   }
   // Require signed evidence, even if the CRM already says CUSTOMER. All history prevents renewals
   // and earlier customers from counting toward the 42 new practices in this year.
   for(const r of contracts){
-    if(!r.companyId||!r.opportunityId||r.test||r.stage!=='CUSTOMER'||r.deletedAt||
-       r.existingClient||r.kind!=='new'||!r.recurring||!r.agreementId||!Number.isFinite(time(r.signedAt)))continue;
-    const prior=wins.get(r.companyId);
-    if(!prior||time(r.signedAt)<time(prior.signedAt))wins.set(r.companyId,r);
+    if(!r.companyId||r.test||r.stage!=='CUSTOMER'||r.deletedAt||
+       !r.agreementId||!Number.isFinite(time(r.signedAt)))continue;
+    const at = time(r.signedAt);
+    const prior = wins.get(r.companyId);
+    if (!prior || at < prior.at) wins.set(r.companyId, { at, rows: [r] });
+    else if (at === prior.at) prior.rows.push(r);
   }
-  for(const r of wins.values()){
-    if(!inYear(time(r.signedAt)))continue;
-    const b=get(channelFor(r,time(r.signedAt)));
+  for (const { at, rows } of wins.values()) {
+    // A setup fee can accompany the first contract. Ignore it, but never
+    // let an equally dated renewal or an existing client become a new win.
+    if (!inYear(at) || rows.some(r => r.existingClient || r.kind !== 'new')) continue;
+    const eligible = rows.filter(r => r.opportunityId && r.recurring);
+    if (!eligible.length) continue;
+    const channels = new Set(eligible.map(r => channelFor(r, at)));
+    const b = get(channels.size === 1 ? channels.values().next().value : 'unknown');
+    const amount = eligible[0].annualCents;
     b.newPractices++;
-    if(Number.isSafeInteger(r.annualCents)&&r.annualCents>0)b.annualCents+=r.annualCents;
+    if (Number.isSafeInteger(amount) && amount > 0 && eligible.every(r => r.annualCents === amount))
+      b.annualCents += amount;
     else b.unpriced++;
   }
   const organic=get('organic_search');

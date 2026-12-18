@@ -53,7 +53,10 @@ const deliveryOff = !(contact ? process.env.CONTACT_SINK : process.env.CAMPAIGN_
       function attach(form) {
         if (!form || form.querySelector('.inquiry-sample')) return;
         const roi = !!form.querySelector('#workEmail');
-        const campaign = roi ? 'roi-calculator' : form.dataset.campaign || 'contact';
+        const analysis = form.hasAttribute('data-optometry-analysis-form');
+        const onboard = form.id === 'onboard-form';
+        const campaign = analysis ? 'optometry-analysis' : onboard ? 'practice-growth-onboard'
+          : roi ? 'roi-calculator' : form.dataset.campaign || 'contact';
         const parent = form.querySelector('.email-gate-form') || form;
         parent.prepend(sample.content.cloneNode(true));
         const email = form.querySelector('[type=email]');
@@ -70,6 +73,13 @@ const deliveryOff = !(contact ? process.env.CONTACT_SINK : process.env.CAMPAIGN_
           const fields = { firstname: 'Fixture', lastname: 'Synthetic', email: address, mobilephone: '2025550101' };
           if (roi) {
             form.dispatchEvent(new CustomEvent('inquiry-sample', { detail: fields }));
+          } else if (analysis || onboard) {
+            const values = { practice_name: 'Example Practice', website: 'https://example.org/' };
+            Object.assign(values, analysis ? { email: address, mobilephone: fields.mobilephone } : {
+              owner_name: 'Fixture Synthetic', owner_email: address, city_state: 'Example, NY',
+              package: 'Social', office_count: '1', notes: '',
+            });
+            for (const [name, value] of Object.entries(values)) form.elements.namedItem(name).value = value;
           } else {
             for (const [name, value] of Object.entries(fields)) form.elements.namedItem(name).value = value;
           }
@@ -83,7 +93,7 @@ const deliveryOff = !(contact ? process.env.CONTACT_SINK : process.env.CAMPAIGN_
           email.reportValidity();
         }, true);
       }
-      attach(document.querySelector('form[data-campaign], form#contact-form'));
+      attach(document.querySelector('form[data-campaign], form#contact-form, form[data-optometry-analysis-form], form#onboard-form'));
       // The calculator mounts and removes its follow-up form as the estimate changes.
       const calculator = document.querySelector('.roi-calculator');
       if (calculator) {

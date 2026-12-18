@@ -6,7 +6,8 @@ import { randomUUID } from 'node:crypto';
 import { Buffer } from 'node:buffer';
 import { noteMetadata } from '../scripts/website-funnel.mjs';
 import { twentyTransport } from '../src/utils/contact-intake.mjs';
-import { campaigns } from '../src/utils/campaigns.mjs';
+import { inquiryPages as campaigns } from '../src/utils/campaigns.mjs';
+import { inquiryMailer } from '../src/utils/inquiry-mail.mjs';
 
 function only({ edges }) {
   assert.equal(edges.length, 1);
@@ -51,6 +52,34 @@ export function useLocalGmail(crm) {
     mailpit('--receive', Buffer.from(JSON.parse(init.body).raw, 'base64url'));
     return Response.json({ id: randomUUID() });
   };
+}
+
+// A manual test consumer for workflow mode. The verified task supplies the
+// reference. Inspect the actual inbox before replay, including after a lost
+// provider acknowledgement. Never use operator mail credentials here.
+export async function verifyWorkflowMail({ campaign, email, receipt, assigneeId }) {
+  const ref = receipt.slice(0, 13);
+  assert.match(ref, /^[a-f0-9]{8}-[a-f0-9]{4}$/);
+  const response = await fetch('http://127.0.0.1:4329/api/v1/messages?limit=200', {
+    redirect: 'error', signal: AbortSignal.timeout(5000),
+  });
+  assert.ok(response.ok);
+  const { messages, total } = await response.json();
+  assert.equal(messages.length, total);
+  if (!messages.some((m) => m.Subject.endsWith(' [' + ref + ']'))) {
+    const crm = { settings: {
+      VERCEL_ENV: 'preview', TWENTY_QA_REST_URL: 'https://crm.example.org/rest',
+      TWENTY_QA_REST_KEY: randomUUID(), TWENTY_FOLLOWUP_ASSIGNEE_ID: assigneeId,
+    } };
+    useLocalGmail(crm);
+    const send = async (url, init) => {
+      const result = await crm.transport(url, init);
+      if (campaign === 'idoc-qr' && url.endsWith('/messages/send')) throw Error('Simulated lost reply');
+      return result;
+    };
+    await inquiryMailer(crm.settings, { campaign, email }, send, AbortSignal.timeout(10500))(receipt);
+  }
+  mailpit('--verify', JSON.stringify({ campaign, ref }));
 }
 
 export async function localWorkspace(env) {

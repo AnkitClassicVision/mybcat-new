@@ -6,7 +6,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { promisify } from 'node:util';
-import { campaigns } from '../src/utils/campaigns.mjs';
+import { inquiryPages } from '../src/utils/campaigns.mjs';
 import { isSalesWorkspace, salesRestUrl } from '../src/utils/contact-intake.mjs';
 
 const required = {
@@ -18,7 +18,7 @@ const required = {
   opportunities: { pointOfContact: 'RELATION' },
 };
 const objects = Object.keys(required);
-const forms = [...Object.keys(campaigns), 'contact'];
+const forms = [...Object.keys(inquiryPages), 'contact'];
 const absentFields = {
   noteTargets: 'targetPersonId',
   taskTargets: 'targetPersonId',
