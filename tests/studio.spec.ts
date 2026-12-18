@@ -53,8 +53,11 @@ test('all services and price factors fit the first screen of a small phone', asy
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   }
-  await expect(page.locator('.hiring')).toContainText('One employee could cost $68,400 a year.');
-  await expect(page.locator('.hiring')).toContainText('Your MyBCAT quote is separate.');
+  await expect(page.locator('#hiring-title')).toContainText('A remote team could save you $28,800 a year.');
+  await expect(page.locator('#hiring-title')).toContainText('We estimate 50% lower labor costs for the work we cover.');
+  await expect(page.locator('#labor-savings')).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('#edit-costs summary')).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('#annual-cost')).toBeHidden();
   expect(await page.locator('#options').evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
   await page.locator('#training .basis').click();
   await expect(page.locator('#cf-interest')).toHaveValue('training');
@@ -85,20 +88,28 @@ test('changing hiring costs keeps the same quote and booking, even on a narrow p
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('/pricing/?issue=billing&mode=operations#scope');
   const annual = page.getByLabel('Annual in-house cost');
+  const savings = page.getByLabel('Estimated annual labor savings');
+  const monthly = page.locator('#pay-example');
   const context = page.locator('[data-price-context]');
   const edit = page.locator('#edit-costs summary');
-  const pay = page.getByLabel('Monthly pay and benefits');
+  const pay = page.getByLabel('Monthly in-house pay and benefits');
   const support = page.getByLabel('Monthly backup, supervision and tools');
-  await expect(annual).toHaveText('$68,400');
+  await expect(savings).toHaveText('$28,800');
+  await expect(monthly).toHaveText('$4,800');
   await expect(context).toContainText('Billing and reconciliation');
   await expect(page.locator('.call a')).toHaveAttribute('href', '/book/discovery?src=pricing-hero');
   await edit.press('Enter');
+  await expect(annual).toBeVisible();
+  await expect(annual).toHaveText('$68,400');
+  await expect(page.locator('#edit-costs')).toContainText('Your MyBCAT quote is separate.');
   await pay.fill('$6,000');
   await expect(pay).toHaveValue('6,000');
+  await expect(monthly).toHaveText('$6,000');
+  await expect(savings).toHaveText('$36,000');
+  await expect(annual).toHaveText('$82,800');
   await support.fill('750');
   await expect(annual).toHaveText('$81,000');
-  await expect(page.locator('#hiring-title')).toHaveText('Your hiring estimate');
-  await expect(page.locator('.annual')).toContainText('One employee could cost $81,000 a year.');
+  await expect(savings).toHaveText('$36,000');
   await expect(page.locator('#monthly-cost')).toBeHidden();
   await expect(page).toHaveURL('/pricing/?issue=billing&mode=operations#scope');
   for (const [mode] of services) {
@@ -107,12 +118,14 @@ test('changing hiring costs keeps the same quote and booking, even on a narrow p
   await expect(page.locator('.call a')).toHaveAttribute('href', '/book/discovery?src=pricing-hero');
   await expect(page.locator('#edit-costs a')).toHaveAttribute('href', '/book/discovery?src=pricing-plans');
   const stored = await page.evaluate(() => JSON.stringify([localStorage, sessionStorage]));
-  expect(stored).not.toMatch(/\b(?:6,?000|81,?000)\b/);
+  expect(stored).not.toMatch(/\b(?:6,?000|36,?000|81,?000)\b/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   for (const invalid of ['', '-1', '12.5', '1000000', '4,70', '1e3']) {
     await support.fill(invalid);
     await expect(support).toHaveAttribute('aria-invalid', 'true');
     await expect(annual).toHaveText('—');
+    await expect(savings).toHaveText('—');
+    await expect(page.locator('#hiring-title')).toBeHidden();
     await expect(page.locator('.annual')).toBeHidden();
     await expect(page.locator('#cost-error')).toBeVisible();
     await expect(page.locator('#monthly-cost')).toBeHidden();
@@ -126,6 +139,9 @@ test('changing hiring costs keeps the same quote and booking, even on a narrow p
   await expect(page.locator('#cost-error')).toBeVisible();
   await edit.click();
   await pay.fill('0');
+  await support.fill('900');
+  await expect(annual).toHaveText('$10,800');
+  await expect(savings).toHaveText('$0');
   await support.fill('0');
   await expect(annual).toHaveText('$0');
   await expect(support).toHaveAttribute('aria-invalid', 'false');
@@ -139,9 +155,11 @@ test('changing hiring costs keeps the same quote and booking, even on a narrow p
   await expect(context).toBeHidden();
   await expect(page.locator('#operations')).toHaveAttribute('href', quoteHref('operations'));
   await expect(annual).toHaveText('$70,800');
+  await expect(savings).toHaveText('$30,000');
   await page.getByRole('button', { name: 'Reset example' }).click();
   await expect(annual).toHaveText('$68,400');
-  await expect(page.locator('#hiring-title')).toHaveText('Hiring in-house · Example');
+  await expect(savings).toHaveText('$28,800');
+  await expect(monthly).toHaveText('$4,800');
 });
 
 test('quote clicks count once per service without including private hiring amounts', async ({ page }) => {
@@ -359,7 +377,9 @@ test('the example, inquiry links and service details work without JavaScript', a
     await expect(page.locator('#sample-report')).toContainText('Practice Intelligence');
     await page.locator('[data-scope-link]').click();
     await expect(page).toHaveURL('/pricing/');
-    await expect(page.locator('#annual-cost')).toHaveText('$68,400');
+    await expect(page.locator('#labor-savings')).toBeVisible();
+    await expect(page.locator('#labor-savings')).toHaveText('$28,800');
+    await expect(page.locator('#hiring-title')).toContainText('50% lower labor costs');
     await expect(page.locator('#options a')).toHaveCount(3);
     for (const [mode, name, factors] of services) {
       const choice = page.getByRole('main').getByRole('link', { name });
@@ -370,6 +390,8 @@ test('the example, inquiry links and service details work without JavaScript', a
     const costs = page.locator('#edit-costs summary');
     await expect(costs).toHaveText('See the breakdown');
     await costs.click();
+    await expect(page.locator('#annual-cost')).toBeVisible();
+    await expect(page.locator('#annual-cost')).toHaveText('$68,400');
     await expect(page.locator('#monthly-cost')).toBeVisible();
     await expect(page.locator('#monthly-cost')).toContainText('$4,800');
     await expect(page.locator('#monthly-cost')).toContainText('$900');

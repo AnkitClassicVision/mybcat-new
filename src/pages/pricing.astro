@@ -5,7 +5,7 @@ import examples from '@data/practice-examples.json';
 import team from '../../public/media/stories/clinic/coordinators-on-calls.webp';
 
 const title = 'Pricing for Optometry Practices | MyBCAT';
-const description = 'Get a written quote for a remote front desk, custom AI setup or hands-on AI training for your optometry practice. See what affects the cost.';
+const description = 'Estimate what a remote team could save your practice in labor costs. Get a written quote for front desk support, custom AI setup or AI training.';
 const topics = Object.fromEntries(Object.entries(examples).map(([id, [name]]) => [id, name]));
 const services = [
   {
@@ -17,13 +17,13 @@ const services = [
   {
     id: 'implementation',
     title: 'Custom AI setup',
-    work: 'We automate tasks like turning missed calls into a callback list.',
+    work: 'Spend less time sorting missed calls. AI builds your callback list.',
     price: 'Based on tasks and tools.',
   },
   {
     id: 'training',
     title: 'AI training',
-    work: 'We teach your staff to draft replies with AI and check them.',
+    work: 'Staff learn to check AI drafts so fewer replies need your review.',
     price: 'Based on team size and sessions.',
   },
 ];
@@ -31,6 +31,8 @@ const services = [
 // The same illustrative monthly costs as /compare/build-vs-buy/.
 const pay = 4800;
 const support = 900;
+// MyBCAT's estimate applies only to pay and benefits for the work we cover.
+const savingsShare = 0.5;
 const dollars = (n: number) => '$' + n.toLocaleString('en-US');
 ---
 <Studio title={title} description={description} image="/media/stories/clinic/coordinators-on-calls.webp">
@@ -74,13 +76,18 @@ const dollars = (n: number) => '$' + n.toLocaleString('en-US');
         widths={[360, 480, 600, 704, 800, 980, 1064, 1168, 1240]}
         sizes="(max-width: 840px) min(90vw, 620px), (max-width: 1140px) 43vw, min(41.3vw, 611px)"
         loading="eager" fetchpriority="high" quality={80} />
-      <figure id="compare" class="hiring ph-no-capture ph-mask inspectletIgnore" aria-labelledby="hiring-title">
-        <figcaption id="hiring-title">Hiring in-house · Example</figcaption>
-        <p class="annual">
-          One employee could cost
-          <strong><output id="annual-cost" for="monthly-pay monthly-support" aria-label="Annual in-house cost">{dollars((pay + support) * 12)}</output> a year.</strong>
-        </p>
-        <p class="comparisonNote">This example covers pay, benefits, backup and tools. Your MyBCAT quote is separate.</p>
+      <figure id="compare" class="hiring ph-no-capture ph-mask inspectletIgnore" aria-label="Remote team savings estimate">
+        <figcaption id="hiring-title">
+          <p class="annual">
+            A remote team could save you
+            <strong><output id="labor-savings" for="monthly-pay" aria-label="Estimated annual labor savings"
+              data-savings-share={savingsShare}>{dollars(pay * 12 * savingsShare)}</output> a year.</strong>
+          </p>
+          <p class="comparisonNote">
+            We estimate <strong>{savingsShare * 100}% lower labor costs</strong> for the work we cover.
+            This example uses <span id="pay-example">{dollars(pay)}</span> a month in pay and benefits.
+          </p>
+        </figcaption>
         <div id="cost-error" role="alert" hidden>Enter both monthly costs in whole dollars from 0 to 999,999.</div>
         <details id="edit-costs">
           <summary>See the breakdown</summary>
@@ -89,7 +96,7 @@ const dollars = (n: number) => '$' + n.toLocaleString('en-US');
           </div>
           <div class="costFields" hidden>
             {[
-              { id: 'monthly-pay', label: 'Monthly pay and benefits', value: pay },
+              { id: 'monthly-pay', label: 'Monthly in-house pay and benefits', value: pay },
               { id: 'monthly-support', label: 'Monthly backup, supervision and tools', value: support },
             ].map(({ id, label, value }) => (
               <label>
@@ -102,6 +109,11 @@ const dollars = (n: number) => '$' + n.toLocaleString('en-US');
               </label>
             ))}
           </div>
+          <p id="in-house">
+            With backup, supervision and tools, your total in-house cost is
+            <strong><output id="annual-cost" for="monthly-pay monthly-support" aria-label="Annual in-house cost">{dollars((pay + support) * 12)}</output> a year.</strong>
+          </p>
+          <p>Only pay and benefits count toward estimated savings. Your MyBCAT quote is separate.</p>
           <button type="button" class="text" hidden>Reset example</button>
           <p><a href="/book/discovery?src=pricing-plans" target="_blank" rel="noopener">Discuss pricing</a> with our team.</p>
         </details>
@@ -114,10 +126,12 @@ const dollars = (n: number) => '$' + n.toLocaleString('en-US');
   const costs = document.querySelector<HTMLDetailsElement>('#edit-costs')!;
   const fields = Array.from(costs.querySelectorAll('input'));
   const annual = document.getElementById('annual-cost')!;
-  const sentence = document.querySelector<HTMLElement>('.hiring .annual')!;
+  const total = document.getElementById('in-house')!;
+  const estimate = document.getElementById('hiring-title')!;
+  const monthlyPay = document.getElementById('pay-example')!;
+  const savings = document.getElementById('labor-savings')!;
+  const share = Number(savings.dataset.savingsShare);
   const error = document.getElementById('cost-error')!;
-  const label = document.getElementById('hiring-title')!;
-  const exampleLabel = label.textContent;
   const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
   // Allow pasted whole-dollar costs with optional US thousands separators.
   function parseCost(field: HTMLInputElement) {
@@ -128,9 +142,11 @@ const dollars = (n: number) => '$' + n.toLocaleString('en-US');
     const values = fields.map(parseCost);
     const valid = values.every(Number.isFinite);
     fields.forEach((field, i) => field.setAttribute('aria-invalid', String(!Number.isFinite(values[i]))));
-    label.textContent = fields.every((field, i) => values[i] === Number(field.defaultValue)) ? exampleLabel : 'Your hiring estimate';
-    annual.textContent = valid ? money.format(12 * (values[0] + values[1])) : '—';
-    sentence.hidden = !valid;
+    const [pay, support] = values;
+    monthlyPay.textContent = valid ? money.format(pay) : '—';
+    savings.textContent = valid ? money.format(pay * 12 * share) : '—';
+    annual.textContent = valid ? money.format((pay + support) * 12) : '—';
+    estimate.hidden = total.hidden = !valid;
     error.hidden = valid;
   }
   function resetCost() {
@@ -184,7 +200,7 @@ const dollars = (n: number) => '$' + n.toLocaleString('en-US');
     color: var(--ink);
   }
   .name { font-size: clamp(1.4rem, 1.95vw, 1.8rem); font-weight: 700; line-height: 1.2; letter-spacing: -.035em; }
-  .summary { font-size: 1rem; line-height: 1.46; color: var(--copy); text-wrap: pretty; }
+  .summary { grid-column: 1 / -1; font-size: 1rem; line-height: 1.46; color: var(--copy); text-wrap: pretty; }
   .basis { display: block; margin-top: 4px; font-size: .92rem; font-weight: 600; color: var(--sea); }
   li svg { color: var(--sea); }
   li a:is(:hover,:focus-visible) .name, li a[data-chosen] .name { color: var(--sea); }
@@ -192,9 +208,10 @@ const dollars = (n: number) => '$' + n.toLocaleString('en-US');
   .call a, #edit-costs button { display: inline-flex; align-items: center; min-height: 44px; }
   .comparison img { width: 100%; aspect-ratio: 1.35; object-fit: cover; border-radius: 16px; }
   .hiring { margin: 28px 0 0; }
-  figcaption { font-weight: 600; color: var(--sea); }
-  .annual { margin: 6px 0 8px; font-size: clamp(1.35rem, 1.95vw, 1.8rem); line-height: 1.28; letter-spacing: -.03em; color: var(--ink); text-wrap: balance; }
-  .annual strong { font-weight: 700; }
+  figcaption { margin: 0; }
+  .annual { margin: 0 0 8px; font-size: clamp(1.35rem, 1.95vw, 1.8rem); line-height: 1.28; letter-spacing: -.03em; color: var(--ink); text-wrap: balance; }
+  .annual strong { font-weight: 700; color: var(--sea); }
+  output, #pay-example, .costFields input { font-variant-numeric: tabular-nums; }
   .comparisonNote { font-size: .96rem; max-width: 52ch; margin: 0; }
   #cost-error { color: #932817; font-weight: 600; margin-top: 12px; }
   summary {
@@ -234,8 +251,9 @@ const dollars = (n: number) => '$' + n.toLocaleString('en-US');
   @media (max-width: 840px) {
     .pricing { grid-template-columns: minmax(0, 1fr); max-width: 620px; gap: 36px; padding-block: 32px 48px; }
     h1 { font-size: clamp(1.55rem, 7.4vw, 3.2rem); }
-    .comparison img { aspect-ratio: 1.65; }
-    .hiring { margin-top: 19px; }
+    .comparison { display: flex; flex-direction: column; gap: 19px; }
+    .comparison img { aspect-ratio: 1.65; order: 1; }
+    .hiring { margin: 0; }
     .call { margin-top: 12px; }
   }
   @media (max-width: 540px) {
@@ -243,7 +261,7 @@ const dollars = (n: number) => '$' + n.toLocaleString('en-US');
     .prompt { margin-top: 10px; }
     ul { margin-top: 18px; }
     li a { gap: 5px 12px; padding-block: 15px; }
-    .summary { grid-column: 1 / -1; font-size: .97rem; }
+    .summary { font-size: .97rem; }
     .basis { font-size: .89rem; }
   }
   @media (max-width: 540px) and (max-height: 670px) {

@@ -50,17 +50,21 @@ test('pricing distills the four homepage modes into three direct quotes with no 
     '/contact/?interest=training#form-content',
   ]);
   assert.match(links[0][2], /Remote team.*front desk coverage, a virtual assistant or a scribe.*hours and workload/s);
-  assert.match(links[1][2], /Custom AI setup.*callback list.*tasks and tools/s);
-  assert.match(links[2][2], /AI training.*draft replies.*team size and sessions/s);
+  assert.match(links[1][2], /Custom AI setup.*less time sorting missed calls.*callback list.*tasks and tools/s);
+  assert.match(links[2][2], /AI training.*check AI drafts.*fewer replies need your review.*team size and sessions/s);
   assert.match(page('contact/'), /id="form-content"/);
 });
 
-test('only the in-house example shows dollar amounts and it agrees with the hiring calculator', afterBuild, () => {
+test('the savings example applies 50% to comparable labor only and keeps the full hiring cost separate', afterBuild, () => {
   const pricing = page('pricing/');
-  const hiring = pricing.match(/<figure [^>]*aria-labelledby="hiring-title"[^>]*>.*?<\/figure>/s)?.[0];
+  const hiring = pricing.match(/<figure [^>]*aria-label="Remote team savings estimate"[^>]*>.*?<\/figure>/s)?.[0];
   assert.ok(hiring);
-  assert.match(hiring, /Hiring in-house · Example/);
-  assert.match(hiring, /One employee could cost[^$]+\$68,400/);
+  const summary = hiring.split('<details')[0].replace(/<[^>]*>/g, '').replace(/\s+/g, ' ');
+  assert.match(summary, /A remote team could save you \$28,800 a year\./);
+  assert.match(summary, /We estimate 50% lower labor costs for the work we cover\./);
+  assert.match(summary, /\$4,800 a month in pay and benefits/);
+  assert.doesNotMatch(summary, /typical|average|guarantee|\$68,400/i);
+  assert.match(hiring, /Only pay and benefits count toward estimated savings\./);
   assert.match(hiring, /Your MyBCAT quote is separate\./);
   assert.match(hiring, /ph-no-capture ph-mask inspectletIgnore/);
   assert.doesNotMatch(hiring, /<input [^>]*\bname=/);
@@ -76,7 +80,9 @@ test('only the in-house example shows dollar amounts and it agrees with the hiri
   assert.equal(amount(hiring, 'monthly-pay'), pay);
   assert.equal(amount(hiring, 'monthly-support'), support);
   const money = n => '$' + n.toLocaleString('en-US');
-  assert.deepEqual(hiring.match(/\$[\d,]+/g), [money((pay + support) * 12), money(pay), money(support)]);
+  assert.deepEqual(hiring.match(/\$[\d,]+/g), [
+    money(pay * 12 / 2), money(pay), money(pay), money(support), money((pay + support) * 12),
+  ]);
   const options = pricing.indexOf('id="options"');
   const call = pricing.indexOf('/book/discovery?src=pricing-hero');
   assert.ok(options >= 0 && options < call && call < pricing.indexOf(hiring));
