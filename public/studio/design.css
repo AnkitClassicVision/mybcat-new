@@ -615,6 +615,7 @@ footer > .wrap {
   .mast .fly a {
     overflow-wrap: anywhere;
   }
+  .mast a.topcta::after,
   .mast .fly a::after {
     display: none;
   }
@@ -930,6 +931,7 @@ td:last-child {
 .contact {
   grid-template-columns: 0.92fr 1.08fr;
   align-items: start;
+  overflow-wrap: anywhere;
 }
 .contact h1 {
   margin-top: 20px;
