@@ -206,7 +206,7 @@ Include outbound calls, text-response handling where supported, scheduling permi
 
 Walk through a routine confirmation, a rescheduling request, an unanswered call, and a clinical question. Use those scenarios to check whether every handoff has a destination and whether the team knows its decision limits.
 
-Every optometry practice owner is welcome, whether you run a solo office or a group. [Contact MyBCAT](/contact/) to discuss appointment reminder calls, reply handling, and no-show follow-up for your practice.
+*Who handles replies when patients need a new time? [Book a call about reminder coverage](/book/discovery) or [send us a question about rescheduling](/contact/).*
 
 ## Related Reading
 
@@ -217,6 +217,7 @@ Every optometry practice owner is welcome, whether you run a solo office or a gr
 
 ### Missed-visit follow-up and recovery
 
+- [How to follow up after a missed eye exam](/blog/optometry-no-show-follow-up-calls/)
 - [No-show recovery](/solutions/no-show-recovery/)
 
 ## Sources

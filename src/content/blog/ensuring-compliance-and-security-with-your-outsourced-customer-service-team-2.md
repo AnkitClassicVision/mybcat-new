@@ -1,7 +1,8 @@
 ---
 title: "Managing Outsourced Healthcare Customer Service Operations"
 seoTitle: "Managing Outsourced Healthcare Customer Service Operations"
-description: "Master the 6 best practices for managing outsourced teams in optometry, from hiring and cultural training to quality audits and compliance oversight."
+description: "Five ways to manage a remote optometry team, from hiring and training to privacy checks and call reviews."
+seoDescription: "Learn how to hire and train virtual assistants for an optometry practice, limit access to patient information and review the quality of scheduling calls."
 publishDate: 2023-07-20
 status: published
 author: Ankit Patel
@@ -19,7 +20,9 @@ relatedPosts:
   - strategies-to-uphold-legal-and-regulatory-compliance-in-optometry
 ---
 
-Many ODs are outsourcing tasks like scheduling appointments, billing, and other administrative tasks in order to focus healthcare professionals on patient care. No doubt there are significant challenges to overcome. From hiring competent individuals to maintaining consistent quality of customer service, we've identified six major factors to address. This article captures our key learnings in helping hundreds of clinics with Business Process Outsourcing (BPO). For a comprehensive overview of regulatory requirements, see our guide on [strategies to uphold legal and regulatory compliance in optometry](/blog/strategies-to-uphold-legal-and-regulatory-compliance-in-optometry/). Whether you're already using virtual assistants or considering incorporating them into your eye care clinic, these tips and best practices can help your optometry practice overcome the hurdles and achieve more effective operations.
+When a patient calls to move an eye exam, a remote scheduler needs to know which slots to offer, what information to check and when to bring in the office. A job description alone rarely answers all three questions.
+
+These five practices help an optometry team hire, train and supervise virtual assistants. For a broader look at practice policies, see our guide to [legal and regulatory compliance in optometry](/blog/strategies-to-uphold-legal-and-regulatory-compliance-in-optometry/).
 
 ## Table of Contents
 
@@ -81,13 +84,21 @@ Through a rigorous and systematic training approach, your virtual assistants wil
 
 As virtual assistants will have access to sensitive personal information, it's crucial to ensure they are trained and understand the significance of data security and patient privacy. Here are some steps to incorporate this important aspect:
 
-**Data Security Training:** Make sure your virtual assistants are aware of and trained in the necessary protocols and guidelines for data security. This includes educating them about phishing scams, securing their Wi-Fi connections, and the importance of regular password updates.
+**Account access.** Give each assistant an individual account. Train staff to use multifactor authentication, recognize suspicious messages and report a lost device to the right person at the practice.
 
-**Patient Privacy Laws:** Depending on the geographical location of your practice, ensure the virtual assistants are familiar with relevant laws such as the Health Insurance Portability and Accountability Act (HIPAA) in the United States or the General Data Protection Regulation (GDPR) in the European Union. Compliance with these regulations around medical records is paramount and non-negotiable.
+**Vendor agreements.** Before sharing patient information, ask your privacy lead whether the vendor will act as a business associate under HIPAA. If so, have the required written agreement in place first. Check what the vendor may do with the information, what safeguards it will use and how it will report an incident.
 
-**Privacy Policies and NDAs:** Ensure the virtual assistants sign a non-disclosure agreement (NDA) and are fully aware of the clinic's privacy policies. They must understand the legal implications of breaching these agreements.
+**Practice permissions.** Where HIPAA’s minimum necessary standard applies, identify which people need access, what information they need and under what conditions. Review those decisions when responsibilities change. A scheduler who starts handling billing questions may need different permissions.
 
-**Regular Audits:** Regular audits of data handling practices can also help identify any potential breaches or weak spots in the system.
+### Can a new scheduler move a visit safely?
+
+Try a short rehearsal in a training account with a fictional patient. Give the assistant a common request. An established patient wants to move a Tuesday exam to Thursday at another office.
+
+1. **Check the schedule.** Have the assistant confirm the visit type, find a suitable provider at the second office and explain which time slots the practice allows.
+2. **Check the handoff.** Add a question about a fictional test result. Ask the assistant to show where they would send the question and who would follow up. The scheduler should be able to finish the booking without opening or interpreting the result.
+3. **Check both calendars.** Ask another team member to verify that the original slot is open, the new visit appears once and the reminder points to the right office.
+
+Use the exercise in your [virtual assistant training](/blog/how-to-train-virtual-assistants-for-your-eye-care-practice/). If the assistant needs a supervisor’s login to finish, pause and have the administrator review the role before the first shift. Include the [practice management system](/blog/hipaa-cloud-practice-management/), phone queue and messaging tools in the review. Name the person who will remove each permission when the assignment ends.
 
 ## **5. Ensuring Quality and Consistency with Quality Audits and Performance Metrics**
 
@@ -97,8 +108,14 @@ When integrating virtual assistants into your optometry practice, use audits and
 
 **Set Performance Metrics:** Define key performance indicators such as quality score, talk time, service level, and patient satisfaction, among others. These metrics can provide insights into the performance of your virtual assistants and indicate areas for improvement.
 
-**Monitoring and Feedback:** Continuous monitoring of service quality, alongside regular feedback sessions, can help keep performance levels high and address any issues promptly. Consider using software solutions for real-time tracking and>Schedule a Consultation Today →
+**Monitoring and feedback.** Ask two supervisors to score the same mock call independently. If one marks the call complete and the other flags a missed callback, agree on what counts as a completed handoff. Add that example to your [call review guide](/blog/multi-location-call-center-qa-calibration-healthcare/) and check the next sample together.
 
 ---
 
-*Need help managing your practice's calls and scheduling? [Book a discovery call](/contact/) to learn how MyBCAT can help.*
+*Who handles scheduling questions during a remote shift? [Book a call about supervision](/book/discovery) or [send us your question](/contact/). Please leave out patient details.*
+
+## Sources
+
+- U.S. Department of Health and Human Services, [Privacy Rule guidance on business associates](https://www.hhs.gov/hipaa/for-professionals/privacy/guidance/business-associates/index.html)
+- U.S. Department of Health and Human Services, [Minimum necessary requirement and exceptions](https://www.hhs.gov/hipaa/for-professionals/privacy/guidance/minimum-necessary-requirement/index.html)
+- U.S. Department of Health and Human Services, [Summary of the HIPAA Security Rule](https://www.hhs.gov/hipaa/for-professionals/security/laws-regulations/index.html)

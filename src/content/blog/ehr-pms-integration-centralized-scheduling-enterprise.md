@@ -194,8 +194,4 @@ For operations leaders evaluating integration investments, the question is not w
 3. [TTEC: Nearly 349% ROI Projected for Unified CX Approach](https://www.ttec.com/client-stories/nearly-35x-roi-projected-cx-led-approach-unifying-agent-experience)
 4. [Market.us: EHR Industry Statistics](https://media.market.us/ehr-industry-statistics/)
 
-<div style="background: linear-gradient(135deg, #0A1628 0%, #9B6B3F 100%); padding: 40px; border-radius: 12px; text-align: center; margin: 40px 0;">
-  <h3 style="color: #ffffff; font-size: 28px; margin-bottom: 16px;">Ready to Unify Your Multi-Location Scheduling Operations?</h3>
-  <p style="color: rgba(255,255,255,0.9); font-size: 18px; margin-bottom: 24px;">Managing EHR-PMS integration across 3+ locations? Request an Enterprise Assessment to identify your integration architecture and ROI potential.</p>
-  <button onclick="if(typeof openHubSpotModal === 'function') { openHubSpotModal(); } else { window.location.href='https://mybcat.com/book/discovery'; }" style="background: linear-gradient(135deg, #C49A6C 0%, #B17E4F 100%); color: white; padding: 14px 32px; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; text-transform: uppercase; letter-spacing: 0.05em;">Schedule a Consultation Today →</button>
-</div>
+*Do two systems show different openings for the same provider? [Book a call about scheduling](/book/discovery) or [ask about connecting your systems](/contact/).*
