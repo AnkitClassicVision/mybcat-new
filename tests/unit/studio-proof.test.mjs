@@ -30,6 +30,14 @@ test('the eight homepage examples balance and use the same topics on pricing and
   }
 });
 
+test('the homepage shows who calls patients and who checks a pickup message', afterBuild, () => {
+  const home = page().replace(/\s+/g, ' ');
+  const hero = home.match(/<h1\b.*?<\/h1>\s*<p\b[^>]*>(.*?)<\/p>/)?.[1];
+  assert.match(hero, /AI flags missed calls.*on your team or ours.*calls patients back/);
+  const messaging = home.match(/<summary\b[^>]*>Who handles patient messages\?<\/summary>(.*?)<\/details>/)?.[1];
+  assert.match(messaging, /AI can flag.*draft.*coordinator checks with the lab.*optician checks the glasses.*pickup/);
+});
+
 test('pricing distills the four homepage modes into three direct quotes with no hourly rates', afterBuild, () => {
   assert.match(page(), /How can we help\?/);
   const modes = [...page().matchAll(/<button [^>]*data-mode="([^"]+)"[^>]*>(.*?)<\/button>/gs)];
@@ -50,8 +58,8 @@ test('pricing distills the four homepage modes into three direct quotes with no 
     '/contact/?interest=training#form-content',
   ]);
   assert.match(links[0][2], /Remote team.*front desk coverage, a virtual assistant or a scribe.*hours and workload/s);
-  assert.match(links[1][2], /Custom AI setup.*less time sorting missed calls.*callback list.*tasks and tools/s);
-  assert.match(links[2][2], /AI training.*check AI replies.*fewer interruptions.*team size and sessions/s);
+  assert.match(links[1][2], /Custom AI setup.*AI sorts patient messages.*your staff.*replies.*tasks and tools/s);
+  assert.match(links[2][2], /AI training.*check AI drafts.*fewer interruptions.*team size and sessions/s);
   assert.match(page('contact/'), /id="form-content"/);
 });
 
