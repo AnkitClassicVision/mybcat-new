@@ -51,7 +51,7 @@ test('pricing distills the four homepage modes into three direct quotes with no 
   ]);
   assert.match(links[0][2], /Remote team.*front desk coverage, a virtual assistant or a scribe.*hours and workload/s);
   assert.match(links[1][2], /Custom AI setup.*less time sorting missed calls.*callback list.*tasks and tools/s);
-  assert.match(links[2][2], /AI training.*check AI drafts.*fewer replies need your review.*team size and sessions/s);
+  assert.match(links[2][2], /AI training.*check AI replies.*fewer interruptions.*team size and sessions/s);
   assert.match(page('contact/'), /id="form-content"/);
 });
 
@@ -64,7 +64,7 @@ test('the savings example applies 50% to comparable labor only and keeps the ful
   assert.match(summary, /We estimate 50% lower labor costs for the work we cover\./);
   assert.match(summary, /\$4,800 a month in pay and benefits/);
   assert.doesNotMatch(summary, /typical|average|guarantee|\$68,400/i);
-  assert.match(hiring, /Only pay and benefits count toward estimated savings\./);
+  assert.match(hiring, /Leave out backup, supervision and tools\./);
   assert.match(hiring, /Your MyBCAT quote is separate\./);
   assert.match(hiring, /ph-no-capture ph-mask inspectletIgnore/);
   assert.doesNotMatch(hiring, /<input [^>]*\bname=/);
@@ -76,12 +76,16 @@ test('the savings example applies 50% to comparable labor only and keeps the ful
     return Number(input.match(/value="(\d+)"/)?.[1]);
   };
   const pay = amount(calculator, 'labor');
-  const support = amount(calculator, 'backup');
+  assert.equal(amount(calculator, 'backup'), 900);
   assert.equal(amount(hiring, 'monthly-pay'), pay);
-  assert.equal(amount(hiring, 'monthly-support'), support);
+  assert.equal(hiring.match(/<input\b/g)?.length, 1);
+  assert.match(hiring, /href="\/compare\/build-vs-buy\/"/);
+  assert.doesNotMatch(hiring, /monthly-support|annual-cost/);
+  const scripts = [...pricing.matchAll(/<script [^>]*type="application\/ld\+json"[^>]*>(.*?)<\/script>/gs)];
+  assert.ok(scripts.map(([, json]) => JSON.parse(json)).some(item => item.url === 'https://mybcat.com/pricing/'));
   const money = n => '$' + n.toLocaleString('en-US');
   assert.deepEqual(hiring.match(/\$[\d,]+/g), [
-    money(pay * 12 / 2), money(pay), money(pay), money(support), money((pay + support) * 12),
+    money(pay * 12 / 2), money(pay), money(pay), money(pay * 12 / 2),
   ]);
   const options = pricing.indexOf('id="options"');
   const call = pricing.indexOf('/book/discovery?src=pricing-hero');

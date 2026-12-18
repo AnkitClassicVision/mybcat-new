@@ -23,14 +23,13 @@ const services = [
   {
     id: 'training',
     title: 'AI training',
-    work: 'Staff learn to check AI drafts so fewer replies need your review.',
+    work: 'Staff learn to check AI replies so you get fewer interruptions.',
     price: 'Based on team size and sessions.',
   },
 ];
 
-// The same illustrative monthly costs as /compare/build-vs-buy/.
+// The same illustrative monthly pay as /compare/build-vs-buy/.
 const pay = 4800;
-const support = 900;
 // MyBCAT's estimate applies only to pay and benefits for the work we cover.
 const savingsShare = 0.5;
 const dollars = (n: number) => '$' + n.toLocaleString('en-US');
@@ -79,7 +78,7 @@ const dollars = (n: number) => '$' + n.toLocaleString('en-US');
       <figure id="compare" class="hiring ph-no-capture ph-mask inspectletIgnore" aria-label="Remote team savings estimate">
         <figcaption id="hiring-title">
           <p class="annual">
-            A remote team could save you
+            <span id="savings-lead">A remote team could save you</span>
             <strong><output id="labor-savings" for="monthly-pay" aria-label="Estimated annual labor savings"
               data-savings-share={savingsShare}>{dollars(pay * 12 * savingsShare)}</output> a year.</strong>
           </p>
@@ -88,34 +87,28 @@ const dollars = (n: number) => '$' + n.toLocaleString('en-US');
             This example uses <span id="pay-example">{dollars(pay)}</span> a month in pay and benefits.
           </p>
         </figcaption>
-        <div id="cost-error" role="alert" hidden>Enter both monthly costs in whole dollars from 0 to 999,999.</div>
+        <div id="cost-error" role="alert" hidden>Enter monthly pay and benefits in whole dollars from 0 to 999,999.</div>
         <details id="edit-costs">
           <summary>See the breakdown</summary>
           <div id="monthly-cost">
-            {dollars(pay)} in pay and benefits + {dollars(support)} for backup, supervision and tools each month.
+            {dollars(pay)} a month × 12 months × {savingsShare * 100}% = {dollars(pay * 12 * savingsShare)} a year.
           </div>
           <div class="costFields" hidden>
-            {[
-              { id: 'monthly-pay', label: 'Monthly in-house pay and benefits', value: pay },
-              { id: 'monthly-support', label: 'Monthly backup, supervision and tools', value: support },
-            ].map(({ id, label, value }) => (
-              <label>
-                {label}
-                <span>
-                  <span aria-hidden="true">$</span>
-                  <input id={id} value={value} type="text" inputmode="numeric"
-                    autocomplete="off" aria-describedby="cost-error" required />
-                </span>
-              </label>
-            ))}
+            <label>
+              Monthly in-house pay and benefits
+              <span>
+                <span aria-hidden="true">$</span>
+                <input id="monthly-pay" value={pay} type="text" inputmode="numeric"
+                  autocomplete="off" aria-describedby="cost-error" required />
+              </span>
+            </label>
+            <button id="reset-cost" type="button" class="text">Reset example</button>
           </div>
-          <p id="in-house">
-            With backup, supervision and tools, your total in-house cost is
-            <strong><output id="annual-cost" for="monthly-pay monthly-support" aria-label="Annual in-house cost">{dollars((pay + support) * 12)}</output> a year.</strong>
-          </p>
-          <p>Only pay and benefits count toward estimated savings. Your MyBCAT quote is separate.</p>
-          <button type="button" class="text" hidden>Reset example</button>
-          <p><a href="/book/discovery?src=pricing-plans" target="_blank" rel="noopener">Discuss pricing</a> with our team.</p>
+          <p>Leave out backup, supervision and tools. Your MyBCAT quote is separate.</p>
+          <div class="costLinks">
+            <a class="text" href="/book/discovery?src=pricing-plans" target="_blank" rel="noopener">Discuss pricing</a>
+            <a class="text" href="/compare/build-vs-buy/">Compare full hiring costs</a>
+          </div>
         </details>
       </figure>
     </div>
@@ -124,49 +117,40 @@ const dollars = (n: number) => '$' + n.toLocaleString('en-US');
 
 <script>
   const costs = document.querySelector<HTMLDetailsElement>('#edit-costs')!;
-  const fields = Array.from(costs.querySelectorAll('input'));
-  const annual = document.getElementById('annual-cost')!;
-  const total = document.getElementById('in-house')!;
+  const field = costs.querySelector<HTMLInputElement>('#monthly-pay')!;
+  const lead = document.getElementById('savings-lead')!;
+  const defaultLead = lead.textContent;
   const estimate = document.getElementById('hiring-title')!;
   const monthlyPay = document.getElementById('pay-example')!;
   const savings = document.getElementById('labor-savings')!;
   const share = Number(savings.dataset.savingsShare);
   const error = document.getElementById('cost-error')!;
   const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
-  // Allow pasted whole-dollar costs with optional US thousands separators.
-  function parseCost(field: HTMLInputElement) {
-    const value = field.value.trim();
-    return /^(?:\d{1,6}|\d{1,3},\d{3})$/.test(value) ? Number(value.replace(',', '')) : NaN;
-  }
   function updateCost() {
-    const values = fields.map(parseCost);
-    const valid = values.every(Number.isFinite);
-    fields.forEach((field, i) => field.setAttribute('aria-invalid', String(!Number.isFinite(values[i]))));
-    const [pay, support] = values;
+    // Accept whole-dollar amounts with optional US currency formatting.
+    const value = field.value.trim();
+    const valid = /^(?:\d{1,6}|\d{1,3},\d{3})$/.test(value);
+    const pay = Number(value.replace(',', ''));
+    field.setAttribute('aria-invalid', String(!valid));
+    lead.textContent = valid && pay === 0 ? 'With no labor cost, you’d save' : defaultLead;
     monthlyPay.textContent = valid ? money.format(pay) : '—';
     savings.textContent = valid ? money.format(pay * 12 * share) : '—';
-    annual.textContent = valid ? money.format((pay + support) * 12) : '—';
-    estimate.hidden = total.hidden = !valid;
+    estimate.hidden = !valid;
     error.hidden = valid;
   }
-  function resetCost() {
-    for (const field of fields) field.value = field.defaultValue;
-    updateCost();
-  }
-  costs.addEventListener('input', event => {
-    const field = event.target;
-    if (field instanceof HTMLInputElement && field.value.trim().startsWith('$')) {
-      field.value = field.value.trim().slice(1).trimStart();
-    }
+  field.addEventListener('input', () => {
+    if (field.value.trimStart().startsWith('$')) field.value = field.value.trimStart().slice(1).trimStart();
     updateCost();
   });
-  const reset = costs.querySelector('button')!;
-  reset.addEventListener('click', resetCost);
+  document.getElementById('reset-cost')!.addEventListener('click', () => {
+    field.value = field.defaultValue;
+    updateCost();
+  });
   // Without JavaScript the disclosure shows a static breakdown instead of editable inputs.
   document.getElementById('monthly-cost')!.hidden = true;
   costs.querySelector('summary')!.textContent = 'Use your own numbers';
   costs.querySelector<HTMLElement>('.costFields')!.hidden = false;
-  reset.hidden = false;
+  updateCost();
   window.addEventListener('pageshow', updateCost);
 </script>
 
@@ -239,8 +223,10 @@ const dollars = (n: number) => '$' + n.toLocaleString('en-US');
   summary:hover { text-decoration: underline; text-underline-offset: 4px; }
   #edit-costs { font-size: .94rem; }
   #edit-costs p { margin: 8px 0 0; }
-  .costFields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); gap: 14px; }
-  .costFields label { display: flex; flex-direction: column; justify-content: end; font-size: .9rem; font-weight: 600; }
+  .costFields, .costLinks { display: flex; flex-wrap: wrap; align-items: end; gap: 0 20px; }
+  .costLinks { margin-top: 4px; }
+  .costLinks a { display: inline-flex; align-items: center; min-height: 44px; }
+  .costFields label { flex: 1 1 15rem; min-width: 0; font-size: .9rem; font-weight: 600; }
   .costFields label > span { display: flex; align-items: center; gap: 6px; margin-top: 6px; padding-inline: 12px; border: 1px solid #85969b; border-radius: 8px; }
   .costFields label > span:has([aria-invalid="true"]) { border-color: #932817; }
   .costFields input { min-width: 0; width: 100%; font-size: 1rem; min-height: 46px; }
