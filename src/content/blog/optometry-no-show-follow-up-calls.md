@@ -5,9 +5,8 @@ description: Build optometry no-show follow-up calls around clear ownership, res
   scripts, clinician escalation, and tracking for solo practices and groups.
 seoDescription: Build optometry no-show follow-up calls around clear ownership, respectful
   scripts, clinician escalation, and tracking for solo practices and groups.
-publishDate: '2026-12-15'
-status: scheduled
-scheduledDate: '2026-12-15'
+publishDate: '2026-12-18'
+status: published
 author: Ankit Patel
 category: Patient Care
 tags:
