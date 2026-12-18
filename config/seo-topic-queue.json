@@ -5777,6 +5777,118 @@
         "rule_id": "optometry-auto-release-v1",
         "approved_at": "2026-12-17T21:33:46.712Z"
       }
+    },
+    {
+      "id": "ai-after-hours-answering-for-optometrists",
+      "slot": 67,
+      "funnel": "service",
+      "buyer_stage": "consideration",
+      "content_cluster": "ai-projects",
+      "topic": "AI After-Hours Answering for Optometrists",
+      "keyword": "ai after-hours answering for optometrists",
+      "suggested_title": "AI After-Hours Answering for Optometrists",
+      "slug": "ai-after-hours-answering-for-optometrists",
+      "content_action": "scheduled-release",
+      "intended_crm_outcome": "operator-inquiry",
+      "cannibalization_note": "Automatic check of the target term and slug against 244 existing post slugs and titles: overlaps. Closest: after-hours-medical-answering-sla-group-practices (0.75), after-hours-medical-answering-service-benefits-2 (0.75), ai-call-answering-for-optometry (0.5). Links to the overlapping posts: after-hours-medical-answering-sla-group-practices linked, after-hours-medical-answering-service-benefits-2 not linked. No manual study was run.",
+      "cannibalization_reviewed": true,
+      "cannibalization_check": {
+        "verdict": "overlaps",
+        "method": "term_slug_title_token_containment.v2",
+        "threshold": 0.75,
+        "compared": 244,
+        "closest": [
+          {
+            "slug": "after-hours-medical-answering-sla-group-practices",
+            "score": 0.75
+          },
+          {
+            "slug": "after-hours-medical-answering-service-benefits-2",
+            "score": 0.75
+          },
+          {
+            "slug": "ai-call-answering-for-optometry",
+            "score": 0.5
+          }
+        ],
+        "overlapping": [
+          "after-hours-medical-answering-sla-group-practices",
+          "after-hours-medical-answering-service-benefits-2"
+        ],
+        "overlap_linked": {
+          "after-hours-medical-answering-sla-group-practices": true,
+          "after-hours-medical-answering-service-benefits-2": false
+        }
+      },
+      "geography": [
+        "GA",
+        "FL",
+        "AL",
+        "TN",
+        "SC",
+        "NC"
+      ],
+      "search_intent": "commercial",
+      "category": "Technology",
+      "word_count": 2418,
+      "pillar_url": "/industries/optometry/",
+      "cta_id": "talk-to-mybcat",
+      "status": "publish_ready",
+      "research_reviewed": true,
+      "research_reviewed_at": "2026-12-18T21:23:47.464Z",
+      "claims_reviewed": true,
+      "required_external_source_count": 5,
+      "evidence_set": [
+        {
+          "title": "www.aoa.org",
+          "publisher": "www.aoa.org",
+          "url": "https://www.aoa.org/practice/aoaexcel/aoaexcel-resource-updates/aoaexcel-news/aoaexcel-endorses-its-first-ever-ehr-barti-ehr",
+          "accessed_at": "2026-12-18",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "ai after-hours answering for optometrists"
+        },
+        {
+          "title": "assets.speakcdn.com",
+          "publisher": "assets.speakcdn.com",
+          "url": "https://assets.speakcdn.com/assets/2330/_on-call_manual.pdf",
+          "accessed_at": "2026-12-18",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "ai after-hours answering for optometrists"
+        },
+        {
+          "title": "www.aao.org",
+          "publisher": "www.aao.org",
+          "url": "https://www.aao.org/eyenet/article/6-tips-after-hours-telephone-consult",
+          "accessed_at": "2026-12-18",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "ai after-hours answering for optometrists"
+        },
+        {
+          "title": "www.hhs.gov",
+          "publisher": "www.hhs.gov",
+          "url": "https://www.hhs.gov/hipaa/for-professionals/privacy/guidance/business-associates/index.html",
+          "accessed_at": "2026-12-18",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "ai after-hours answering for optometrists"
+        },
+        {
+          "title": "pmc.ncbi.nlm.nih.gov",
+          "publisher": "pmc.ncbi.nlm.nih.gov",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13446888",
+          "accessed_at": "2026-12-18",
+          "snippet": "Cited by the scheduled post.",
+          "supports": "ai after-hours answering for optometrists"
+        }
+      ],
+      "evidence_packet": "scheduled-post:ai-after-hours-answering-for-optometrists",
+      "review_basis": "Automatic checks only (optometry scope, source count, term and slug overlap). No human review.",
+      "approval": {
+        "decision": "approved",
+        "mode": "automatic",
+        "owner": "standing-rule:optometry-auto-release-v1",
+        "rule_id": "optometry-auto-release-v1",
+        "approved_at": "2026-12-18T21:23:47.464Z"
+      }
     }
   ]
 }
