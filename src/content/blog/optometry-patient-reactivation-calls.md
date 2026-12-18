@@ -5,9 +5,8 @@ description: Build optometry patient reactivation calls around accurate recall l
   respectful scripts, clear scheduling handoffs, and practical outcome tracking.
 seoDescription: Build optometry patient reactivation calls around accurate recall
   lists, respectful scripts, clear scheduling handoffs, and practical outcome tracking.
-publishDate: '2026-12-14'
-status: scheduled
-scheduledDate: '2026-12-14'
+publishDate: '2026-12-17'
+status: published
 author: Ankit Patel
 category: Patient Care
 tags:
