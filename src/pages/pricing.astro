@@ -84,10 +84,11 @@ const dollars = (n: number) => '$' + n.toLocaleString('en-US');
           </p>
           <p class="comparisonNote">
             We estimate <strong>{savingsShare * 100}% lower labor costs</strong> for the work we cover.
-            This example uses <span id="pay-example">{dollars(pay)}</span> a month in pay and benefits.
+            That’s based on <span id="pay-example">{dollars(pay)}</span> a month in pay and benefits.
           </p>
         </figcaption>
-        <div id="cost-error" role="alert" hidden>Enter monthly pay and benefits in whole dollars from 0 to 999,999.</div>
+        <p id="cost-prompt" hidden>Enter your monthly pay and benefits to see your estimated annual savings.</p>
+        <div id="cost-error" role="status"></div>
         <details id="edit-costs">
           <summary>See the breakdown</summary>
           <div id="monthly-cost">
@@ -106,7 +107,8 @@ const dollars = (n: number) => '$' + n.toLocaleString('en-US');
           </div>
           <p>Leave out backup, supervision and tools. Your MyBCAT quote is separate.</p>
           <div class="costLinks">
-            <a class="text" href="/book/discovery?src=pricing-plans" target="_blank" rel="noopener">Discuss pricing</a>
+            <a class="text" href="/book/discovery?src=pricing-plans" target="_blank" rel="noopener"
+              aria-label="Discuss pricing (opens in a new tab)">Discuss pricing<span aria-hidden="true">&thinsp;↗</span></a>
             <a class="text" href="/compare/build-vs-buy/">Compare full hiring costs</a>
           </div>
         </details>
@@ -121,27 +123,32 @@ const dollars = (n: number) => '$' + n.toLocaleString('en-US');
   const lead = document.getElementById('savings-lead')!;
   const defaultLead = lead.textContent;
   const estimate = document.getElementById('hiring-title')!;
+  const prompt = document.getElementById('cost-prompt')!;
   const monthlyPay = document.getElementById('pay-example')!;
   const savings = document.getElementById('labor-savings')!;
   const share = Number(savings.dataset.savingsShare);
   const error = document.getElementById('cost-error')!;
   const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
-  function updateCost() {
+  function updateCost(editing = false) {
     // Accept whole-dollar amounts with optional US currency formatting.
     const value = field.value.trim();
     const valid = /^(?:\d{1,6}|\d{1,3},\d{3})$/.test(value);
+    const partial = editing && (!value || /^\d{1,3},\d{0,2}$/.test(value));
     const pay = Number(value.replace(',', ''));
-    field.setAttribute('aria-invalid', String(!valid));
+    field.setAttribute('aria-invalid', String(!valid && !partial));
     lead.textContent = valid && pay === 0 ? 'With no labor cost, you’d save' : defaultLead;
     monthlyPay.textContent = valid ? money.format(pay) : '—';
     savings.textContent = valid ? money.format(pay * 12 * share) : '—';
-    estimate.hidden = !valid;
-    error.hidden = valid;
+    estimate.style.visibility = valid ? '' : 'hidden';
+    prompt.hidden = !partial;
+    const message = valid || partial ? '' : 'Enter monthly pay and benefits in whole dollars from 0 to 999,999.';
+    if (error.textContent !== message) error.textContent = message;
   }
   field.addEventListener('input', () => {
     if (field.value.trimStart().startsWith('$')) field.value = field.value.trimStart().slice(1).trimStart();
-    updateCost();
+    updateCost(true);
   });
+  field.addEventListener('blur', () => updateCost());
   document.getElementById('reset-cost')!.addEventListener('click', () => {
     field.value = field.defaultValue;
     updateCost();
@@ -151,7 +158,7 @@ const dollars = (n: number) => '$' + n.toLocaleString('en-US');
   costs.querySelector('summary')!.textContent = 'Use your own numbers';
   costs.querySelector<HTMLElement>('.costFields')!.hidden = false;
   updateCost();
-  window.addEventListener('pageshow', updateCost);
+  window.addEventListener('pageshow', () => updateCost());
 </script>
 
 <style>
@@ -191,13 +198,16 @@ const dollars = (n: number) => '$' + n.toLocaleString('en-US');
   .call { margin: 19px 0 0; }
   .call a, #edit-costs button { display: inline-flex; align-items: center; min-height: 44px; }
   .comparison img { width: 100%; aspect-ratio: 1.35; object-fit: cover; border-radius: 16px; }
-  .hiring { margin: 28px 0 0; }
+  .hiring { margin: 28px 0 0; display: grid; grid-template-columns: minmax(0, 1fr); }
+  /* Keep the field in place while the visitor is between two valid amounts. */
+  figcaption, #cost-prompt, #cost-error { grid-area: 1 / 1; }
+  #cost-prompt, #cost-error { align-self: center; margin: 0; }
   figcaption { margin: 0; }
   .annual { margin: 0 0 8px; font-size: clamp(1.35rem, 1.95vw, 1.8rem); line-height: 1.28; letter-spacing: -.03em; color: var(--ink); text-wrap: balance; }
   .annual strong { font-weight: 700; color: var(--sea); }
   output, #pay-example, .costFields input { font-variant-numeric: tabular-nums; }
   .comparisonNote { font-size: .96rem; max-width: 52ch; margin: 0; }
-  #cost-error { color: #932817; font-weight: 600; margin-top: 12px; }
+  #cost-error { color: #932817; font-weight: 600; }
   summary {
     display: flex;
     align-items: center;
@@ -233,6 +243,12 @@ const dollars = (n: number) => '$' + n.toLocaleString('en-US');
   @media (prefers-reduced-motion: no-preference) {
     li svg { transition: transform .22s cubic-bezier(.16,1,.3,1); }
     li a:is(:hover,:focus-visible) svg { transform: translateX(4px); }
+  }
+  @media (min-width: 460px) {
+    .annual strong { display: block; }
+  }
+  @media (min-width: 841px) and (max-width: 1000px) {
+    .comparisonNote { min-height: 3lh; }
   }
   @media (max-width: 840px) {
     .pricing { grid-template-columns: minmax(0, 1fr); max-width: 620px; gap: 36px; padding-block: 32px 48px; }

@@ -104,6 +104,7 @@ test('changing hiring costs keeps the same quote and booking, even on a narrow p
   await expect(pay).toHaveValue('6,000');
   await expect(monthly).toHaveText('$6,000');
   await expect(savings).toHaveText('$36,000');
+  await expect(page.getByRole('status', { name: 'Estimated annual labor savings' })).toHaveText('$36,000');
   await expect(page.locator('#monthly-cost')).toBeHidden();
   await expect(page).toHaveURL('/pricing/?issue=billing&mode=operations#scope');
   for (const [mode] of services) {
@@ -114,8 +115,23 @@ test('changing hiring costs keeps the same quote and booking, even on a narrow p
   const stored = await page.evaluate(() => JSON.stringify([localStorage, sessionStorage]));
   expect(stored).not.toMatch(/\b(?:6,?000|36,?000)\b/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  const position = () => pay.evaluate(el => Math.round(el.getBoundingClientRect().top + window.scrollY));
+  const start = await position();
+  for (const partial of ['', '5,', '5,2', '5,20']) {
+    await pay.fill(partial);
+    await expect(pay).toHaveAttribute('aria-invalid', 'false');
+    await expect(page.locator('#cost-error')).toBeEmpty();
+    await expect(page.locator('#cost-prompt')).toBeVisible();
+    await expect(savings).toBeHidden();
+    expect(Math.abs((await position()) - start)).toBeLessThanOrEqual(1);
+  }
+  await pay.fill('5,200');
+  await expect(savings).toHaveText('$31,200');
+  await expect(page.locator('#cost-prompt')).toBeHidden();
+  expect(Math.abs((await position()) - start)).toBeLessThanOrEqual(1);
   for (const invalid of ['', '-1', '12.5', '1000000', '4,70', 'abc', '1e3', '1,000,000']) {
     await pay.fill(invalid);
+    await pay.blur();
     await expect(pay).toHaveAttribute('aria-invalid', 'true');
     await expect(monthly).toHaveText('—');
     await expect(savings).toHaveText('—');
