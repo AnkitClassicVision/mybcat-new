@@ -394,6 +394,8 @@ test('a new-business label cannot override contrary sales evidence', async () =>
   const setup = { ...signed, agreementId: 'setup', kind: 'setup', recurring: false };
   assert.equal(count(signed, setup), 1);
   assert.equal(count(setup, signed), 1);
+  assert.equal(count({ ...signed, kind: 'setup', recurring: false }, signed), 1);
+  assert.equal(count({ ...signed, kind: 'setup', recurring: false }), 0);
   const legacy = { companyId: signed.companyId, stage: 'CUSTOMER', onboardingStatus: 'EXISTING_CLIENT',
     signedAt: '2025-04-10' };
   assert.equal(count(legacy, signed), 0);

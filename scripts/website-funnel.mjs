@@ -19,6 +19,9 @@ function excludesNewPractice(r) {
   return priorCustomer(r) || r.kind !== 'new' || r.bcatOpportunityType === 'ACQUISITION' ||
     r.bcatDiscoveryOutcome === 'CLOSED_LOST' || r.closedLostReason === 'DUPLICATE_TEST';
 }
+function isSetupFee(r) {
+  return r.kind === 'setup' && r.recurring === false;
+}
 export function noteMetadata(note){
   const blocks=JSON.parse(note.bodyV2.blocknote);
   const text=blocks.at(-1)?.content?.[0]?.text;
@@ -94,10 +97,12 @@ export function report({year,inquiries=[],meetings=[],contracts=[]}){
     else if (first === prior.at) prior.rows.push(r);
   }
   for (const { at, rows } of wins.values()) {
-    // A setup fee can accompany the first contract. Ignore it, but never
-    // let an equally dated renewal or an existing client become a new win.
-    if (!inYear(at) || rows.some(excludesNewPractice)) continue;
-    const eligible = rows.filter(r => r.opportunityId && r.recurring === true);
+    // A setup fee can accompany the first contract. Ignore that fee when
+    // checking the other rows at the same signature time, but never ignore
+    // an equally dated renewal or an existing client.
+    const substantive = rows.filter(r => !isSetupFee(r));
+    if (!inYear(at) || !substantive.length || substantive.some(excludesNewPractice)) continue;
+    const eligible = substantive.filter(r => r.opportunityId && r.recurring === true);
     if (!eligible.length) continue;
     const channels = new Set(eligible.map(r => channelFor(r, at)));
     const b = get(channels.size === 1 ? channels.values().next().value : 'unknown');
