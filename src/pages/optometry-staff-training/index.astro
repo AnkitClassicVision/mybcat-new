@@ -1,0 +1,789 @@
+---
+import Studio from '@/layouts/Studio.astro';
+---
+
+<Studio
+  title="AI Training for Optometry Staff &amp; Optical Teams | MyBCAT"
+  description="Hands-on AI training for optometry staff. Practice writing instructions, checking AI drafts and catching errors in scheduling, optical orders and benefits."
+  image="/media/stories/clinic/optical-staff-coaching.webp"
+>
+  <Fragment slot="head">
+    <script is:inline type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Service",
+        "name": "AI Training for Optometry Staff & Optical Teams | MyBCAT",
+        "description": "Hands-on AI training for optometry staff. Practice writing instructions, checking AI drafts and catching errors in scheduling, optical orders and benefits.",
+        "isPartOf": { "@type": "WebSite", "url": "https://mybcat.com/", "name": "MyBCAT" },
+        "serviceType": "AI training for optometry staff and optical teams",
+        "provider": {
+          "@type": "Organization",
+          "name": "My Business Care Team",
+          "url": "https://mybcat.com/"
+        },
+        "audience": {
+          "@type": "BusinessAudience",
+          "audienceType": "Optometry practices and optical offices"
+        },
+        "image": "https://mybcat.com/media/stories/clinic/optical-staff-coaching.webp",
+        "url": "https://mybcat.com/optometry-staff-training/"
+      }
+    </script>
+  </Fragment>
+  <section class="learnHero">
+    <div class="wrap learnGrid">
+      <div>
+        <div class="kicker">
+          <svg
+            class="ico i-people"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="9" cy="8" r="4" />
+            <path d="M2 21v-2a7 5 0 0 1 14 0v2M16 5a3 3 0 0 1 0 6m2 4a6 5 0 0 1 4 5v1" />
+          </svg>
+          AI training for optometry teams
+        </div>
+
+        <h1>
+          AI says the glasses are ready. <span>Are they?</span>
+        </h1>
+
+        <p>
+          A pickup message sent too soon costs your patient a trip and your team another call. We teach staff
+          to give AI clear instructions, check its drafts against the record and know when to step in.
+        </p>
+
+        <div class="actions">
+          <a href="/contact/?interest=training" class="btn primary">
+            Plan AI training
+          </a>
+          <a href="#practice" class="btn secondary">
+            Try an exercise
+          </a>
+        </div>
+
+        <p class="trainNote">Book AI training on its own or as part of a new workflow.</p>
+      </div>
+
+      <div class="casePreview">
+        <div class="caseHead">
+          <svg
+            class="ico i-glasses"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="5.5" cy="14" r="4.5" />
+            <circle cx="18.5" cy="14" r="4.5" />
+            <path d="M10 14q2-3 4 0M1 13l2-7q.5-2 3-1m17 8-2-7q-.5-2-3-1" />
+          </svg>
+          <strong>Optical team exercise</strong>
+        </div>
+
+        <div class="paper">
+          <span>AI draft · Fictional order</span>
+          <h2>“Your glasses are ready for pickup.”</h2>
+
+          <div>
+            Lab status{' '}
+            <b>
+              <svg
+                class="ico i-check"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="m4 12 5 5L20 6" />
+              </svg>{' '}
+              Shipped
+            </b>
+          </div>
+          <div>
+            Received in office <b>Unconfirmed</b>
+          </div>
+          <div>
+            Final inspection <b>Pending</b>
+          </div>
+        </div>
+        <a class="text" href="#practice" data-begin="optical">
+          Would you send this message?
+        </a>
+      </div>
+    </div>
+  </section>
+  <section class="wrap section learnBlock" id="practice">
+    <div class="kicker">Hands-on AI training</div>
+
+    <h2>Would you trust the AI suggestion?</h2>
+    <p>
+      Choose a task. Review the AI suggestion, decide what to do, then try a second case. All examples are
+      fictional.
+    </p>
+
+    <div class="roleSet" aria-label="Choose an AI training topic" role="group">
+      <button type="button" class="role" data-lane="coverage" aria-pressed="true">
+        <svg
+          class="ico i-people"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle cx="9" cy="8" r="4" />
+          <path d="M2 21v-2a7 5 0 0 1 14 0v2M16 5a3 3 0 0 1 0 6m2 4a6 5 0 0 1 4 5v1" />
+        </svg>
+        Staff coverage
+      </button>
+      <button type="button" class="role" data-lane="recall" aria-pressed="false">
+        <svg
+          class="ico i-clock"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7v6l4 2" />
+        </svg>
+        Patient recall
+      </button>
+      <button type="button" class="role" data-lane="optical" aria-pressed="false">
+        <svg
+          class="ico i-glasses"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle cx="5.5" cy="14" r="4.5" />
+          <circle cx="18.5" cy="14" r="4.5" />
+          <path d="M10 14q2-3 4 0M1 13l2-7q.5-2 3-1m17 8-2-7q-.5-2-3-1" />
+        </svg>
+        Optical orders
+      </button>
+      <button type="button" class="role" data-lane="calls" aria-pressed="false">
+        <svg
+          class="ico i-calendar"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect x="3" y="5" width="18" height="16" rx="3" />
+          <path d="M7 3v4m10-4v4M3 10h18M8 14h2m4 0h2m-8 3h2" />
+        </svg>
+        Front desk
+      </button>
+      <button type="button" class="role" data-lane="benefits" aria-pressed="false">
+        <svg
+          class="ico i-shield"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M12 2 3 6v5c0 6 6 10 9 11 3-1 9-5 9-11V6z" />
+          <path d="m8 12 2.5 2.5L16 9" />
+        </svg>
+        Insurance
+      </button>
+      <button type="button" class="role" data-lane="billing" aria-pressed="false">
+        <svg
+          class="ico i-sheet"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect x="4" y="4" width="16" height="18" rx="3" />
+          <rect x="8" y="2" width="8" height="5" rx="1.5" fill="white" />
+          <path d="M8 12h8m-8 4h5" />
+        </svg>
+        Billing
+      </button>
+      <button type="button" class="role" data-lane="inventory" aria-pressed="false">
+        <svg
+          class="ico i-recall"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M4 5v6h6m-6 0a8.5 8.5 0 1 1 1 6M12 8v5l3 2" />
+        </svg>
+        Inventory &amp; credits
+      </button>
+      <button type="button" class="role" data-lane="manager" aria-pressed="false">
+        <svg
+          class="ico i-people"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle cx="9" cy="8" r="4" />
+          <path d="M2 21v-2a7 5 0 0 1 14 0v2M16 5a3 3 0 0 1 0 6m2 4a6 5 0 0 1 4 5v1" />
+        </svg>
+        Office managers
+      </button>
+    </div>
+
+    <div class="workshop">
+      <div>
+        <div class="kicker" id="caseLabel"></div>
+        <h3 id="caseTitle" tabindex="-1"></h3>
+        <p id="scenario"></p>
+        <div id="choices" role="group" aria-labelledby="caseTitle"></div>
+      </div>
+
+      <aside>
+        <div class="kicker">Example AI instruction</div>
+        <p id="samplePrompt"></p>
+        <strong>Manager’s guide</strong>
+        <p id="teach"></p>
+        <strong>What to measure</strong>
+        <p id="metric"></p>
+        <div id="outcome" role="status" aria-live="polite"></div>
+        <div class="nextGroup">
+          <button type="button" class="btn primary" id="nextCase" hidden>
+            Try the follow-up
+          </button>
+          <button type="button" class="text" id="again" hidden>
+            Start over
+          </button>
+        </div>
+        <a class="text" id="roleCta" href="/contact/?interest=training">
+          Plan AI training for this task
+        </a>
+      </aside>
+    </div>
+
+    <p class="note">
+      These simulations use prewritten examples. Answers stay in this tab and clear on reload. Use fictional
+      data when practicing.
+    </p>
+    <noscript>
+      <p>
+        To try an exercise, enable JavaScript. For the optical example, verify receipt and inspection before
+        confirming pickup. Give one staff member responsibility for the next update.
+      </p>
+    </noscript>
+  </section>
+  <script is:inline type="application/json" id="practiceCases">
+    [
+      [
+        "coverage",
+        "Staff coverage",
+        "people",
+        "The receptionist is out. Who has the callbacks?",
+        "The receptionist calls out. Three callbacks are due by noon. AI writes \u201cThe front desk will cover them.\u201d No one has accepted the work. What should happen before the shift starts?",
+        [
+          "Tell both people to watch the list between patients.",
+          "Give one trained person the list, a backup and a time to check open items.",
+          "Wait until lunch to see what is left."
+        ],
+        1,
+        "A general AI summary leaves the assignment unclear. One person owns each callback. Make the backup and deadline visible, then confirm the handoff.",
+        "AI marks two calls complete because someone dialed. One patient did not answer. The other needs a decision outside the booking rules. What should the backup do?",
+        [
+          "Mark both calls complete because someone tried.",
+          "Send every open call to the doctor.",
+          "Set the next attempt for the first patient and send just the exception to the designated lead."
+        ],
+        2,
+        "Keep the next attempt on the list with a name and a time. Route only the decision that needs a lead.",
+        "Rehearse a morning absence. Name the person who takes each task, who covers a break and what warrants an interruption.",
+        "Flag callbacks with no assignee or a missed deadline.",
+        "A manager confirms who is trained and available to cover each task.",
+        "Overdue callbacks and avoidable interruptions per shift.",
+        "List each open callback with its owner, deadline and next action. Flag any missing owner. A call attempt alone does not close the task."
+      ],
+      [
+        "recall",
+        "Patient recall",
+        "clock",
+        "Which patients still need an appointment?",
+        "AI drafts a recall text from yesterday\u2019s list. This morning the patient booked online. What should you check before sending?",
+        [
+          "Confirm the booking covers the intended visit, then update the list.",
+          "Send the reminder because the list is already approved.",
+          "Remove all patients with any scheduled visit."
+        ],
+        0,
+        "Check the visit type and location. A scheduled pickup may not satisfy an overdue exam.",
+        "AI marks a patient as booked at a different location, but the record only shows a request. That office has no suitable opening this week. What happens next?",
+        [
+          "Mark the patient as booked.",
+          "Offer a suitable alternative or assign follow-up using the agreed contact rules.",
+          "Schedule the patient in a short visit slot."
+        ],
+        1,
+        "Keep contact, booking and attendance separate. Agree on who follows up and when.",
+        "Check an approved recall list against current bookings, contact preferences and exam types. Practice what to do when no suitable slot fits.",
+        "Flag duplicate reminders and existing bookings.",
+        "Staff check eligibility and contact preferences before outreach.",
+        "Completed exams from the recall list, with available exam slots shown separately.",
+        "Compare the fictional recall list with current bookings. Separate confirmed exams from requests and other visits. Flag uncertain matches for review."
+      ],
+      [
+        "optical",
+        "Optical orders",
+        "glasses",
+        "A patient is on the way. Are the glasses ready?",
+        "AI drafts \u201cYour glasses are ready for pickup.\u201d The lab shows a shipment, but the office has no receiving record. What should you do before the patient makes the trip?",
+        [
+          "Send a pickup reminder based on the ship date.",
+          "Verify receipt and inspection, then confirm pickup or agree on an update time.",
+          "Ask the patient to check back at closing."
+        ],
+        1,
+        "A shipment can still be in transit. Check the order with the optical team and name the person responsible for the next update.",
+        "AI schedules a pickup reminder after a frame arrives. The lab is still remaking the lenses. What happens next?",
+        [
+          "Check the complete order, pause the message and assign an update.",
+          "Leave the message in place because the frame is ready.",
+          "Close the order and rely on the lab to follow up."
+        ],
+        0,
+        "A partial delivery does not make the pair ready. Confirm the hold, next owner and date of the update.",
+        "Trace a frame and lens order from the lab to pickup. Practice handling delays, partial shipments and remakes.",
+        "Flag late orders, missing receipt dates and duplicate messages.",
+        "An optician confirms readiness before anyone invites the patient in.",
+        "Premature pickup notices per 100 orders.",
+        "Use the order log to draft a short patient update. If receipt or inspection is missing, flag it for staff and leave the pickup date unconfirmed."
+      ],
+      [
+        "calls",
+        "Front desk",
+        "calendar",
+        "Two offices, one appointment request.",
+        "AI suggests booking a routine exam in a short follow-up slot at the second office. The usual location is full. What should you do?",
+        [
+          "Use the short slot and ask the doctor later.",
+          "Tell them neither office has appointments this week.",
+          "Check visit length and provider rules, then offer a suitable opening or a named waitlist contact."
+        ],
+        2,
+        "A free slot may be the wrong type. Confirm the visit, site and timing before offering it.",
+        "AI reports a move to the second office as complete. The patient agreed, but the original appointment still shows as active. What happens next?",
+        [
+          "Keep both appointments just in case.",
+          "Confirm the change with the patient, reconcile both schedules and document the final booking.",
+          "Cancel the old visit before confirming the new one."
+        ],
+        1,
+        "Verify the replacement first. Check both calendars and confirm the location with the patient.",
+        "Practice exam scheduling, recall and location changes using your own booking rules.",
+        "Compare recall lists with booked visits and flag potential duplicates.",
+        "A coordinator verifies visit type, location and availability with the patient.",
+        "Correct bookings per 100 eligible requests.",
+        "List available appointments that meet the visit length, provider and location rules. If none fit, flag the request for staff. Make no bookings."
+      ],
+      [
+        "benefits",
+        "Insurance",
+        "shield",
+        "Does an active plan cover the new frames?",
+        "AI drafts \u201cYour new frames are covered.\u201d The portal confirms enrollment but shows no frame allowance or last use. What should the team say?",
+        [
+          "Explain what is confirmed and assign someone to verify the remaining details.",
+          "Promise the full frame allowance.",
+          "Use last year\u2019s benefit as the current amount."
+        ],
+        0,
+        "Enrollment alone does not establish the available allowance. Record the open question, owner and response time.",
+        "A benefit summary and the latest portal entry disagree. An AI draft quotes the higher figure. What should you do?",
+        [
+          "Send the draft with a general disclaimer.",
+          "Use the lower amount just in case.",
+          "Hold the draft, verify the discrepancy and document the source before replying."
+        ],
+        2,
+        "A person should check the source and resolve the conflict before communicating a figure.",
+        "Rehearse benefit checks, conflicting information and how to explain an unresolved question.",
+        "Compare upcoming visits with completed checks and highlight missing fields.",
+        "Staff verify exceptions with the payer and identify what remains uncertain.",
+        "Unresolved benefit checks at check-in per 100 visits.",
+        "Separate verified information from missing details. List the source of each amount and flag disagreements for a person to resolve. Never infer an allowance."
+      ],
+      [
+        "billing",
+        "Billing",
+        "sheet",
+        "One deposit, two payment batches.",
+        "AI assigns an entire bank deposit to the first remittance, even though the amounts differ. A second batch may have arrived the same day. What should you check?",
+        [
+          "Post the difference to the first account.",
+          "Compare the deposit and batch references and route any unmatched balance to the billing lead.",
+          "Mark both batches complete because the deposit cleared."
+        ],
+        1,
+        "Match the payment evidence before changing balances. Keep unexplained amounts open for review.",
+        "AI recommends posting both imports. They share the same remittance reference. What should happen before posting?",
+        [
+          "Check unique payment and batch IDs against prior postings and refer the overlap for review.",
+          "Treat the imports as separate payments.",
+          "Delete one file based on its name."
+        ],
+        0,
+        "Verify whether money moved once or twice. A duplicate file is a reason to investigate.",
+        "Match remittance details to deposits, investigate posting differences and document ownership of unresolved items.",
+        "Group potential matches and flag duplicate references.",
+        "Your billing lead verifies discrepancies and approves changes.",
+        "Unmatched amounts and days outstanding.",
+        "Compare the fictional deposit and remittance lists. Show candidate matches, amount differences and duplicate references for review. Do not post anything."
+      ],
+      [
+        "inventory",
+        "Inventory & credits",
+        "recall",
+        "Did a returned frame earn a credit?",
+        "AI closes a return because the shipping receipt is on file. Three weeks later the vendor statement still shows no credit. What would actually close the return?",
+        [
+          "Mark it closed using the shipping receipt.",
+          "Apply a credit for the full retail price.",
+          "Match the return authorization to a posted credit or document how the vendor resolved it."
+        ],
+        2,
+        "Shipping and credit are separate events. Until the credit is reconciled or the issue resolved, assign a follow-up date.",
+        "AI marks a three-frame return as credited. The credit memo lists two frames. What should happen to the third?",
+        [
+          "Close the entire return because the memo arrived.",
+          "Reconcile the two credited items and track the missing line with the vendor.",
+          "Open another return for all three frames."
+        ],
+        1,
+        "Track each line separately. Check the vendor response and verify the next statement.",
+        "Follow a return through authorization, shipment, credit memo and the next vendor statement.",
+        "Match order and return IDs, flag partial credits and prepare an aging list.",
+        "A staff member resolves differences with the vendor. Your practice approves adjustments.",
+        "Unresolved returns by age and actual credits posted.",
+        "Match each returned item to a posted credit. List unmatched items and the next follow-up date. Keep shipping evidence separate from posted credits."
+      ],
+      [
+        "manager",
+        "Office managers",
+        "people",
+        "Two supervisors score the same task differently.",
+        "An AI coaching report rates a new hire as independent. A supervisor remembers giving a hint. How should the manager handle the conflicting evidence?",
+        [
+          "Keep the higher score to encourage the new hire.",
+          "Average both marks.",
+          "Agree on what counts as a prompt, rescore together and observe a new case."
+        ],
+        2,
+        "Managers need a shared standard. Separate what staff can do alone from what they can do with help.",
+        "AI suggests more training after two offices miss the same follow-up. Neither checklist names an owner. What should change first?",
+        [
+          "Name the owner and deadline, update both checklists and retest.",
+          "Give both teams a lower performance score.",
+          "Repeat the original training unchanged."
+        ],
+        0,
+        "An unclear handoff is a process problem. Update the rule and check that it works.",
+        "Build a practical onboarding checklist, compare supervisor decisions and verify that coaching changes the work.",
+        "Draft practice cases from approved procedures and group common errors.",
+        "Managers review examples, observe independent performance and update unclear rules.",
+        "Repeat errors per 100 tasks and agreement between supervisors.",
+        "Compare the observation notes with the written procedure. Separate independent work from prompted work. Flag missing evidence or unclear instructions for a manager."
+      ]
+    ]
+  </script>
+  <section class="mist">
+    <div class="wrap section split detail">
+      <div>
+        <div class="kicker">What your team learns</div>
+        <h2>Can they do it without a second opinion?</h2>
+        <p>
+          Your team leaves with a reusable instruction for an approved AI tool, a review checklist and a clear
+          rule for asking a manager for help.
+        </p>
+        <a class="text" href="/pricing/#training">
+          How AI training is priced
+        </a>
+        <img
+          class="coachPhoto"
+          src="/media/stories/clinic/optical-staff-coaching.webp"
+          width="1536"
+          height="1024"
+          loading="lazy"
+          decoding="async"
+          alt="Two members of the optical team talk through a task at a laptop beside a frame repair kit."
+        />
+      </div>
+
+      <div class="trainSteps">
+        <h3>Write a useful instruction.</h3>
+        <p>
+          Pick one office task. Specify the source, the output and what AI should leave blank. Practice with
+          fictional records and agree on which tools your office permits.
+        </p>
+
+        <h3>Catch a plausible mistake.</h3>
+        <p>
+          Compare the AI output with the source. Fix an invented allowance, stop a duplicate reminder or flag
+          a payment for review. Decide who approves the next step.
+        </p>
+
+        <h3>Check again next week.</h3>
+        <p>
+          Your manager uses a fresh example and marks each step independent, prompted or missed. Then check
+          ordinary work for the same mistake and revise the training or procedure.
+        </p>
+      </div>
+    </div>
+  </section>
+  <section class="wrap section split detail">
+    <div>
+      <div class="kicker">Beyond the workshop</div>
+      <h2>Who will check the work next week?</h2>
+    </div>
+    <div>
+      <p>
+        Give your manager an observation sheet and a new case. If the team can do the work but has no time to
+        finish it, we can take on the overflow. If the tools are missing, start with a practice-owned setup.
+      </p>
+      <div class="actions">
+        <a href="/ai-implementation/" class="btn secondary">
+          Plan an AI setup
+        </a>
+        <a href="/contact/?interest=shared" class="btn secondary">
+          Share the work
+        </a>
+      </div>
+    </div>
+  </section>
+  <section class="wrap section readings">
+    <div class="readhead">
+      <div>
+        <a class="kicker" href="/blog/">
+          From the blog
+        </a>
+        <h2>For practice managers</h2>
+      </div>
+      <a class="text" href="/blog/">
+        View all articles
+      </a>
+    </div>
+    <div class="readgrid">
+      <a class="postlink" href="/blog/effective-hiring-and-training-strategies-for-optometrists/">
+        <div>
+          <span class="posttopic">Staffing</span>
+          <h3>Hiring and Training Strategies for Optometry Staff Teams</h3>
+          <span class="postmeta">
+            <time datetime="2023-11-07">Nov 7, 2023</time> · 10 min read
+          </span>
+        </div>
+      </a>
+      <a class="postlink" href="/blog/optometry-practice-staffing/">
+        <div>
+          <span class="posttopic">Staffing</span>
+          <h3>Optometry Practice Staffing: Hire and Retain Top Talent</h3>
+          <span class="postmeta">
+            <time datetime="2026-01-10">Jan 10, 2026</time> · 9 min read
+          </span>
+        </div>
+      </a>
+      <a
+        class="postlink"
+        href="/blog/unlocking-efficient-inventory-management-strategies-for-optometry-products/"
+      >
+        <div>
+          <span class="posttopic">Practice management</span>
+          <h3>Efficient Inventory Management Strategies for Optometry</h3>
+          <span class="postmeta">
+            <time datetime="2023-11-16">Nov 16, 2023</time> · 9 min read
+          </span>
+        </div>
+      </a>
+    </div>
+  </section>
+  <section class="wrap section questions">
+    <div>
+      <div class="kicker">Common questions</div>
+      <h2>Before you decide.</h2>
+    </div>
+    <div>
+      <details>
+        <summary>
+          Can we book AI training without outsourcing?
+          <svg
+            class="ico i-plus"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 4v16M4 12h16" />
+          </svg>
+        </summary>
+        <p>
+          Yes. We can work directly with the people you already employ. Your employees can learn to use your
+          approved tools while keeping the work in-house. Your manager gets a checklist for follow-up.
+        </p>
+      </details>
+      <details>
+        <summary>
+          Who is the AI training for?
+          <svg
+            class="ico i-plus"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 4v16M4 12h16" />
+          </svg>
+        </summary>
+        <p>
+          We can build exercises for reception, optical orders, benefits verification, billing support,
+          inventory and office management. We focus on administrative skills. Your clinicians set clinical
+          protocols and make clinical decisions.
+        </p>
+      </details>
+      <details>
+        <summary>
+          Can we use our own procedures for AI training?
+          <svg
+            class="ico i-plus"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 4v16M4 12h16" />
+          </svg>
+        </summary>
+        <p>
+          Yes. Start with an example that contains no identifying information. We adapt the exercise and
+          manager checklist to your booking rules, optical workflow or office policy.
+        </p>
+      </details>
+      <details>
+        <summary>
+          Can we learn how to check AI-generated work?
+          <svg
+            class="ico i-plus"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 4v16M4 12h16" />
+          </svg>
+        </summary>
+        <p>
+          Yes. We can practice reviewing a suggested patient reply, comparing it with the underlying order or
+          benefit record, and deciding when to stop and ask for help. See{' '}
+          <a href="/ai-consulting/">AI consulting</a> for help choosing or testing tools.
+        </p>
+      </details>
+      <details>
+        <summary>
+          What if our process is the problem?
+          <svg
+            class="ico i-plus"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 4v16M4 12h16" />
+          </svg>
+        </summary>
+        <p>
+          We can help redesign a confusing handoff or see whether a recurring task fits{' '}
+          <a href="/practice-operations/">managed practice operations</a>. Any additional support is scoped
+          separately.
+        </p>
+      </details>
+    </div>
+  </section>
+  <section class="wrap feature-episode">
+    <img
+      loading="lazy"
+      width="180"
+      height="180"
+      src="/media/podcast-cover.webp"
+      alt="Optometrists Building Empires"
+    />
+    <div>
+      <div class="kicker">On the podcast · Episode 97</div>
+      <h2>Fix your staffing, fix your practice</h2>
+      <p>Hear how other offices approach team performance.</p>
+      <div class="actions">
+        <a class="text" href="/resources/podcast/episode-97/">
+          Listen to the episode →
+        </a>
+        <a href="/resources/podcast/">Browse all episodes</a>
+      </div>
+    </div>
+  </section>
+  <section class="endcap">
+    <div class="wrap">
+      <div>
+        <h2>Which task should your team practice with AI?</h2>
+        <p>
+          Tell us where the work gets stuck. We’ll build an exercise around your office rules and give your
+          manager a way to check progress. Leave patient details out.
+        </p>
+      </div>
+      <a href="/contact/?interest=training" class="btn white">
+        Plan AI training
+      </a>
+    </div>
+  </section>
+</Studio>

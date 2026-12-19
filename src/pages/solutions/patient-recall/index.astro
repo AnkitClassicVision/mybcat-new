@@ -1,0 +1,356 @@
+---
+import Studio from '@/layouts/Studio.astro';
+---
+
+<Studio
+  title="Optometry Patient Recall Service &amp; Follow-Up | MyBCAT"
+  description="Follow up with overdue patients and measure bookings and attendance separately. Get managed optometry recall support or get AI training for your staff."
+  image="/media/stories/clinic/schedule-callback.webp"
+>
+  <Fragment slot="head">
+    <script is:inline type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Service",
+        "name": "Optometry Patient Recall Service & Follow-Up | MyBCAT",
+        "description": "Follow up with overdue patients and measure bookings and attendance separately. Get managed optometry recall support or get AI training for your staff.",
+        "isPartOf": { "@type": "WebSite", "url": "https://mybcat.com/", "name": "MyBCAT" },
+        "serviceType": "Optometry Patient Recall Service & Follow-Up",
+        "provider": {
+          "@type": "Organization",
+          "name": "My Business Care Team",
+          "url": "https://mybcat.com/"
+        },
+        "audience": {
+          "@type": "BusinessAudience",
+          "audienceType": "Optometry practices and optical offices"
+        },
+        "image": "https://mybcat.com/media/stories/clinic/schedule-callback.webp",
+        "url": "https://mybcat.com/solutions/patient-recall/"
+      }
+    </script>
+  </Fragment>
+  <section class="adviceHero">
+    <div class="wrap journey">
+      <div>
+        <div class="kicker">Optometry patient recall</div>
+        <h1>
+          The reminders went out. <span>Who came back?</span>
+        </h1>
+        <p>
+          We can check your recall list, contact overdue patients under your rules and track appointments
+          through to the visit when attendance data is available.
+        </p>
+        <div class="actions">
+          <a class="btn secondary" href="/book/discovery?src=patient-recall-hero">
+            Book a Discovery Call
+          </a>
+          <a href="/contact/?interest=operations&amp;workflow=recall" class="btn primary">
+            Discuss patient recall
+          </a>
+          <a href="/optometry-staff-training/?role=recall#practice" class="btn secondary">
+            Try an AI recall exercise
+          </a>
+        </div>
+      </div>
+      <aside>
+        <div class="kicker">An illustrative recall list</div>
+        <ol>
+          <li>
+            <svg
+              class="ico i-sheet"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="4" y="4" width="16" height="18" rx="3" />
+              <rect x="8" y="2" width="8" height="5" rx="1.5" fill="white" />
+              <path d="M8 12h8m-8 4h5" />
+            </svg>
+            <div>
+              <strong>100 patients on the list</strong>
+              <p>20 already have a suitable booking. That leaves 80 to review.</p>
+            </div>
+          </li>
+          <li>
+            <svg
+              class="ico i-phone"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M7 3H4a2 2 0 0 0-2 2c0 9 8 17 17 17a2 2 0 0 0 2-2v-3l-5-2-2 2c-3-1-6-4-7-7l2-2zM14 3c4 0 7 3 7 7m-7-3a3 3 0 0 1 3 3" />
+            </svg>
+            <div>
+              <strong>40 patients reached</strong>
+              <p>Of those 40, 16 book an exam.</p>
+            </div>
+          </li>
+          <li>
+            <svg
+              class="ico i-calendar"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="3" y="5" width="18" height="16" rx="3" />
+              <path d="M7 3v4m10-4v4M3 10h18M8 14h2m4 0h2m-8 3h2" />
+            </svg>
+            <div>
+              <strong>12 patients attend</strong>
+              <p>Four visits are still pending or did not take place.</p>
+            </div>
+          </li>
+        </ol>
+        <div class="journeyFoot">
+          Example only • Attendance alone does not establish how many extra visits outreach produced.
+        </div>
+      </aside>
+    </div>
+  </section>
+  <section class="adReport" id="sample-report" data-task="recall">
+    <div class="wrap adGrid">
+      <div>
+        <div class="kicker" data-r-label>
+          Manager’s view
+        </div>
+        <h2 data-r-title>Who’s still waiting for a call?</h2>
+        <p data-r-owner>
+          The recall coordinator checks the remaining names against current bookings and contact preferences
+          before reaching out.
+        </p>
+        <p data-r-decide>Your office sets the recall rules and decides how to handle a disputed due date.</p>
+      </div>
+
+      <div class="adSheet">
+        <div class="adHead">
+          <strong data-r-name>Patient recall</strong>
+          <span>Fictional example</span>
+        </div>
+        <dl class="adTotals">
+          <div>
+            <dd>60</dd>
+            <dt>due for review</dt>
+          </div>
+          <div>
+            <dd>48</dd>
+            <dt>reviewed</dt>
+          </div>
+          <div>
+            <dd>12</dd>
+            <dt>to check</dt>
+          </div>
+        </dl>
+        <div class="adCheck">
+          <strong data-r-prompt>What to measure</strong>
+          <p data-r-check>
+            Track completed exams separately from bookings. Compare weeks with similar doctor hours and open
+            slots.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="check" class="lined">
+    <div class="wrap section split detail sceneRow">
+      <div>
+        <div class="kicker">Before you send another text</div>
+        <h2>What happened to the other patients?</h2>
+        <p>
+          Separate someone waiting for a Saturday exam from someone who never received the reminder. Each
+          needs a different next step.
+        </p>
+        <p>
+          Compare completed visits against a similar group with the same available doctor hours. Separate
+          patients who were already scheduled.
+        </p>
+        <a href="/blog/patient-recall-scripts/" class="btn primary">
+          Read the recall scripts
+        </a>
+      </div>
+      <img
+        src="/media/stories/clinic/schedule-callback.webp"
+        width="1536"
+        height="1024"
+        loading="lazy"
+        decoding="async"
+        alt="A receptionist checks open appointment times while calling a patient."
+      />
+    </div>
+  </section>
+  <section class="mist ownership">
+    <div class="wrap section">
+      <div class="kicker">Who does the work</div>
+      <h2>Who should handle patient recall?</h2>
+      <div class="ways">
+        <div>
+          <svg
+            class="ico i-headset"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M3 15v-3a9 9 0 0 1 18 0v3m-1 3q0 4-7 3" />
+            <rect x="3" y="12" width="4" height="7" rx="2" />
+            <rect x="17" y="12" width="4" height="7" rx="2" />
+          </svg>
+          <h3>MyBCAT runs the work</h3>
+          <p>
+            We check your approved recall list against current bookings, reach out under your rules and offer
+            suitable appointments.
+          </p>
+          <a class="text" href="/contact/?interest=operations&amp;workflow=recall">
+            Hand this off
+          </a>
+        </div>
+        <div>
+          <svg
+            class="ico i-people"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="9" cy="8" r="4" />
+            <path d="M2 21v-2a7 5 0 0 1 14 0v2M16 5a3 3 0 0 1 0 6m2 4a6 5 0 0 1 4 5v1" />
+          </svg>
+          <h3>We work alongside your team</h3>
+          <p>
+            Your office approves the list and sends the first reminder. We work the nonresponses, check for
+            existing bookings and follow up on requests.
+          </p>
+          <a class="text" href="/contact/?interest=shared&amp;workflow=recall">
+            Plan shared coverage
+          </a>
+        </div>
+        <div>
+          <svg
+            class="ico i-sheet"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect x="4" y="4" width="16" height="18" rx="3" />
+            <rect x="8" y="2" width="8" height="5" rx="1.5" fill="white" />
+            <path d="M8 12h8m-8 4h5" />
+          </svg>
+          <h3>We equip your staff</h3>
+          <p>
+            Your team checks AI-generated reminder lists against current bookings, visit types and contact
+            preferences.
+          </p>
+          <a class="text" href="/contact/?interest=training&amp;workflow=recall">
+            Equip my team
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="wrap section questions">
+    <div>
+      <div class="kicker">Common questions</div>
+      <h2>Before you decide.</h2>
+    </div>
+    <div>
+      <details>
+        <summary>
+          How is recall different from rescheduling?
+          <svg
+            class="ico i-plus"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 4v16M4 12h16" />
+          </svg>
+        </summary>
+        <p>
+          Recall helps someone due for care arrange a visit.{' '}
+          <a href="/solutions/no-show-recovery/">No-show recovery</a> starts with an appointment that did not
+          happen.
+        </p>
+      </details>
+      <details>
+        <summary>
+          Can you use our contact rules?
+          <svg
+            class="ico i-plus"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 4v16M4 12h16" />
+          </svg>
+        </summary>
+        <p>
+          We agree on eligible lists, allowed channels, timing, stop requests and handoffs before outreach.
+        </p>
+      </details>
+    </div>
+  </section>
+  <section class="wrap feature-episode">
+    <img
+      loading="lazy"
+      width="180"
+      height="180"
+      src="/media/podcast-cover.webp"
+      alt="Optometrists Building Empires"
+    />
+    <div>
+      <div class="kicker">On the podcast · Episode 121</div>
+      <h2>Before you add a location</h2>
+      <p>Check the unused capacity in the practice you already own.</p>
+      <div class="actions">
+        <a class="text" href="/resources/podcast/episode-121/">
+          Listen to the episode →
+        </a>
+        <a href="/resources/podcast/">Browse all episodes</a>
+      </div>
+    </div>
+  </section>
+  <section class="endcap">
+    <div class="wrap">
+      <div>
+        <h2>What happened the last time?</h2>
+        <p>
+          Bring one example without patient details. We’ll talk through who can handle it next time and how
+          you can check the result.
+        </p>
+      </div>
+      <a href="/contact/?interest=operations&amp;workflow=recall" class="btn white">
+        Talk it through
+      </a>
+    </div>
+  </section>
+</Studio>

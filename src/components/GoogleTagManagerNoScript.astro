@@ -1,18 +1,17 @@
 ---
-/**
- * Google Tag Manager NoScript fallback
- * Place immediately after opening <body> tag
- */
+import { analyticsSettings } from '../utils/analytics-settings.mjs';
 
-const GTM_ID = 'GTM-MFK3VKPN';
+const { container: GTM_ID } = analyticsSettings({ ...import.meta.env, VERCEL_ENV: process.env.VERCEL_ENV });
 ---
 
-<!-- Google Tag Manager (noscript) -->
-<noscript>
-  <iframe
-    src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
-    height="0"
-    width="0"
-    style="display:none;visibility:hidden"
-  ></iframe>
-</noscript>
+{GTM_ID && (
+  <noscript>
+    <iframe
+      src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
+      height="0"
+      width="0"
+      referrerpolicy="no-referrer"
+      style="display:none;visibility:hidden"
+    ></iframe>
+  </noscript>
+)}

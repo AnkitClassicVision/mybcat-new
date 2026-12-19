@@ -22,6 +22,10 @@ const SRC = /^[a-z0-9][a-z0-9-]{0,63}$/;
  */
 export const BOOKING_PLACEMENTS = Object.freeze([
   'header',
+  'idoc-direct', 'idoc-calendar', 'odof-direct', 'odof-calendar',
+  'idoc-qr', 'idoc-booth', 'idoc-followup',
+  'growth-hero', 'growth-social', 'growth-convert', 'growth-grow', 'growth-close',
+  'onboard-hero', 'onboard-summary', 'blog-body',
   'home-hero',
   'home-cta',
   'how-it-works',
@@ -115,4 +119,11 @@ export function bookingHref(src) {
     throw new Error(`Unknown booking src: ${src}. Add it to BOOKING_PLACEMENTS in src/utils/booking.mjs.`);
   }
   return `${BOOKING_PATH}?src=${src}`;
+}
+
+// Normalize legacy Markdown links and inline HTML at the same rendering boundary.
+// Only exact, untagged first-party destinations qualify. Preserve any existing query.
+export function labelArticleBookings(html) {
+  const unlabelled = /(<a\b[^>]*?\shref\s*=\s*)(["'])(?:https:\/\/(?:www\.)?mybcat\.com)?\/book\/discovery\/?\2/gi;
+  return html.replace(unlabelled, (_, prefix, quote) => prefix + quote + bookingHref('blog-body') + quote);
 }

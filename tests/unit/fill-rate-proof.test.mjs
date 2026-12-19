@@ -24,7 +24,7 @@ const CTA_TEXT = 'Book a 15-minute fill rate review';
 export const APPROVED_NUMBERS = ['17', '91.0', '6,550', '7,199', '88.9', '6,252', '7,034', '431', '422', '5', '13', '48'];
 
 /** Dates and the call length are not data. They are removed before the number check. */
-const ALLOWED_PHRASES = [/\bOct 24 to Nov 14, 2026\b/g, /\bSept 19 to Oct 3\b/g, /\bNov 23, 2026\b/g, /\b15-minute\b/g];
+const ALLOWED_PHRASES = [/\bOct 24 to Nov 14, 2026\b/g, /\bSept 19 to Oct 3\b/g, /\bNov 23, 2026\b/g, /\b15-minute\b/g, /Google reserves a 30-minute slot for this review\./g];
 
 /** Number words that would carry a figure outside the approved list. */
 const NUMBER_WORDS = /\b(?:two|four|six|seven|nine|ten|eleven|twelve|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|dozen|half|double|twice|triple)\b/gi;
@@ -214,6 +214,7 @@ test('the finance page block states claim 1 with its dates, where schedules ende
   assert.ok(text.includes('Across the 17 optometry practices in our fill rate reporting, 91.0% of appointment slots were filled from Oct 24 to Nov 14, 2026 (6,550 of 7,199), compared with 88.9% in the earlier window, Sept 19 to Oct 3 (6,252 of 7,034).'), 'claim 1 in one sentence');
   assert.ok(text.includes(HONEST_SENTENCES[0]), 'where schedules ended up, not lift');
   assert.ok(block.includes(CTA_TEXT), 'CTA text');
+  assert.ok(block.includes('Google reserves a 30-minute slot for this review.'));
   assert.match(page, /discoveryBookingHref\('fill-rate-finance-mid'\)/, 'CTA src');
   // The post goes live on the daily publish. Until then the page must not link a missing page.
   assert.match(block, /\{fillRatePostLive && <a href=\{fillRatePostHref\}>/, 'the post link waits for the post');
@@ -246,5 +247,6 @@ test('the built post shows only the fill rate review as its booking offer', (t) 
     .map((m) => ({ href: m[1], text: m[2].replace(/<[^>]+>/g, '').trim() }));
   assert.deepEqual(booking.map((l) => l.href).sort(), ['top', 'mid', 'end'].map((p) => `/book/discovery?src=fill-rate-blog-${p}`).sort());
   for (const link of booking) assert.equal(link.text, CTA_TEXT, link.href);
+  assert.ok((main.match(/Google reserves a 30-minute slot for this review\./g) || []).length >= 3, 'all three placements disclose the calendar hold');
   assert.doesNotMatch(main, /Book a Discovery Call|Know Your Books/);
 });

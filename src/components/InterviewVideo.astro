@@ -1,0 +1,18 @@
+---
+import { getImage } from 'astro:assets';
+import still from '../../public/media/final-optimized-landscape.webp';
+
+const poster = await getImage({ src: still, width: 720, format: 'webp' });
+---
+<video
+  controls
+  playsinline
+  preload="none"
+  width="640"
+  height="360"
+  poster={poster.src}
+  aria-label="Dr. Dittman on working with MyBCAT"
+  src="/media/dittman-optimized.mp4"
+>
+  <track kind="captions" src="/media/dittman.en.vtt" srclang="en" label="English" />
+</video>

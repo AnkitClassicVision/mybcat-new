@@ -1,0 +1,24 @@
+---
+import type { journal } from '@utils/journal';
+import { serializeSchema } from '@utils/schema';
+interface Props {
+  posts: Awaited<ReturnType<typeof journal>>;
+}
+const { posts } = Astro.props;
+---
+
+<script is:inline type="application/json" id="postindex" set:html={serializeSchema(posts)} />
+<div id="matches" hidden>
+  <div class="readhead">
+    <h2 aria-live="polite" id="matchTitle">
+      Results
+    </h2>
+    <a href={Astro.url.pathname} class="text">
+      Clear search
+    </a>
+  </div>
+  <div id="matchingRows"></div>
+  <button class="btn secondary" id="moreRows" type="button">
+    Show more articles
+  </button>
+</div>

@@ -773,3 +773,14 @@ test('built pages: every booking link on the site is counted under its own src',
     assert.equal(await locationFor(href), `${CALENDAR}?src=${src}`, href);
   }
 });
+
+test('a preview redirect ignores business PostHog settings and only uses a separate QA token', async () => {
+  const env = { VERCEL_ENV: 'preview', ...TOKEN_ENV };
+  const unconfigured = rig({ env });
+  await unconfigured.run(request('/book/discovery?src=header'), recorder());
+  assert.equal(unconfigured.calls.length, 0);
+  const configured = rig({ env: { ...env, PUBLIC_QA_POSTHOG_PROJECT_TOKEN: 'phc_isolated' } });
+  await configured.run(request('/book/discovery?src=header'), recorder());
+  assert.equal(configured.calls.length, 1);
+  assert.equal(JSON.parse(configured.calls[0].init.body).api_key, 'phc_isolated');
+});

@@ -1,82 +1,80 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
+
+async function openMenu(page: Page) {
+  const burger = page.locator('header button[aria-controls="menu"]');
+  if (await burger.isVisible()) {
+    await burger.click();
+    await expect(burger).toHaveAttribute('aria-expanded', 'true');
+  }
+  const menu = page.getByRole('navigation', { name: 'Main navigation' });
+  await expect(menu).toBeVisible();
+  return menu;
+}
 
 test.describe('Navigation', () => {
-  test('should navigate to Solutions page', async ({ page }) => {
+  test('opens Services and follows the Solutions link', async ({ page }) => {
     await page.goto('/');
-    await page.click('a[href="/solutions/"]');
-    await expect(page).toHaveURL(/solutions/);
+    const menu = await openMenu(page);
+    await menu.locator('button[aria-controls="menu-services"]').click();
+    await menu.locator('#menu-services a[href="/solutions/"]').click();
+    await expect(page).toHaveURL('/solutions/');
   });
 
-  test('should navigate to Industries page', async ({ page }) => {
+  for (const section of ['pricing', 'blog']) {
+    test(`opens ${section} from the main menu`, async ({ page }) => {
+      await page.goto('/');
+      const menu = await openMenu(page);
+      await menu.locator(`a[href="/${section}/"]`).click();
+      await expect(page).toHaveURL(`/${section}/`);
+    });
+  }
+
+  for (const section of ['industries', 'contact']) {
+    test(`opens ${section} from the footer`, async ({ page }) => {
+      await page.goto('/');
+      await page.locator(`footer a[href="/${section}/"]`).click();
+      await expect(page).toHaveURL(`/${section}/`);
+    });
+  }
+
+  test('header booking works without opening the menu', async ({ page }) => {
     await page.goto('/');
-    await page.click('a[href="/industries/"]');
-    await expect(page).toHaveURL(/industries/);
+    const book = page.locator('header').getByRole('link', { name: 'Book a call' });
+    await expect(book).toBeInViewport({ ratio: 1 });
+    await expect(book).toHaveAttribute('href', '/book/discovery?src=header');
+    await expect(book).toHaveAttribute('target', '_blank');
+    await expect(book).toHaveAttribute('rel', /noopener/);
   });
 
-  test('should navigate to Pricing page', async ({ page }) => {
+  test("More offers Ankit's Book and supports keyboard dismissal", async ({ page }) => {
     await page.goto('/');
-    await page.click('a[href="/pricing/"]');
-    await expect(page).toHaveURL(/pricing/);
+    const menu = await openMenu(page);
+    const more = menu.locator('button[aria-controls="menu-more"]');
+    await more.press('Enter');
+    const book = menu.locator('a[href="/resources/book/"]');
+    await expect(book).toBeVisible();
+    await expect(book).toHaveText("Ankit's Book");
+    await book.press('Escape');
+    await expect(more).toBeFocused();
+    await expect(more).toHaveAttribute('aria-expanded', 'false');
+    await expect(book).toBeHidden();
+    await more.click();
+    await book.click();
+    await expect(page).toHaveURL('/resources/book/');
   });
 
-  test('should navigate to Blog page', async ({ page }) => {
-    await page.goto('/');
-    await page.click('a[href="/blog/"]');
-    await expect(page).toHaveURL(/blog/);
-  });
-
-  test('should navigate to Contact page', async ({ page }) => {
-    await page.goto('/');
-    await page.locator('footer a[href="/contact/"]').click();
-    await expect(page).toHaveURL(/contact/);
-  });
-
-  test('header CTA books a discovery call', async ({ page }) => {
-    await page.goto('/');
-    const viewport = page.viewportSize();
-    const isCompact = Boolean(viewport && viewport.width <= 1024);
-    const headerCta = isCompact
-      ? page.locator('.mobile-menu a.mobile-cta')
-      : page.locator('nav.nav-dock a.nav-cta-glow');
-
-    if (isCompact) {
-      await page.locator('.mobile-menu-toggle').click();
-    }
-
-    await expect(headerCta).toBeVisible();
-    await expect(headerCta).toHaveText('Book a Discovery Call');
-    await expect(headerCta).toHaveAttribute('href', '/book/discovery?src=header');
-  });
-
-  test("resources nav item reads Ankit's Book", async ({ page }) => {
-    await page.goto('/');
-    const bookLinks = page.locator('a[href="/resources/book/"]');
-    const labels = await bookLinks.evaluateAll((els) =>
-      els.map((el) => (el.textContent || '').trim())
-    );
-    expect(labels.length).toBeGreaterThan(0);
-    expect(labels.every((label) => label === "Ankit's Book")).toBeTruthy();
-  });
-
-  test('logo should link to homepage', async ({ page }) => {
+  test('logo links to homepage', async ({ page }) => {
     await page.goto('/solutions/');
-    await page.click('a[href="/"]');
+    await page.locator('header a[href="/"]').click();
     await expect(page).toHaveURL('/');
   });
 });
 
-test.describe('Footer Links', () => {
-  test('footer should have company links', async ({ page }) => {
-    await page.goto('/');
-    const footer = page.locator('footer');
-    await expect(footer.locator('a[href="/about/"]')).toBeVisible();
-    await expect(footer.locator('a[href="/contact/"]')).toBeVisible();
-  });
-
-  test('footer should have legal links', async ({ page }) => {
-    await page.goto('/');
-    const footer = page.locator('footer');
-    await expect(footer.locator('a[href="/privacy-policy/"]')).toBeVisible();
-    await expect(footer.locator('a[href="/terms/"]')).toBeVisible();
-  });
+test.describe('Footer links', () => {
+  for (const section of ['about', 'contact', 'privacy-policy', 'terms']) {
+    test(`shows a link to ${section}`, async ({ page }) => {
+      await page.goto('/');
+      await expect(page.locator(`footer a[href="/${section}/"]`)).toBeVisible();
+    });
+  }
 });

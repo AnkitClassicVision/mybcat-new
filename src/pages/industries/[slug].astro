@@ -19,7 +19,9 @@ import { solutions } from '@data/solutions';
 import { enterpriseVerticals } from '@data/enterprise';
 
 export function getStaticPaths() {
-  return industries.map(industry => ({
+  // Dedicated Studio pages own these slugs.
+  const studio = new Set(["optometry"]);
+  return industries.filter(item => !studio.has(item.slug)).map(industry => ({
     params: { slug: industry.slug },
     props: { industry }
   }));

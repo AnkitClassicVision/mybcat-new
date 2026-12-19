@@ -4,8 +4,8 @@
  *
  * Stores where a visitor came from so a form fill or a booking click can be
  * counted by source. Browser storage only: localStorage for the first touch,
- * sessionStorage for the last touch of the current session. No cookie, no
- * visitor id. A visitor who sends Global Privacy Control or Do Not Track gets
+ * sessionStorage for the last touch, IndexedDB for short-lived booking
+ * receipts. No cookie or visitor id. Global Privacy Control or Do Not Track gets
  * nothing stored, read or attached.
  *
  * Stored values follow an allow rule, not a block list. A value is kept only
@@ -27,6 +27,8 @@
 
 export const FIRST_TOUCH_KEY = 'mybcat_first_touch_v1';
 export const LAST_TOUCH_KEY = 'mybcat_last_touch_v1';
+const BOOKING_KEY = 'mybcat_booking_v1';
+const bookingWindow = 15 * 60 * 1000;
 export const BOOKING_EVENT = 'mybcat_booking_click';
 export const CHANNELS = ['organic_search', 'social', 'podcast', 'email', 'ai_assistant', 'referral', 'paid', 'direct'];
 
@@ -363,6 +365,55 @@ function optedOut(win) {
   }
 }
 
+// The event receipt is a server HMAC, stable across a reschedule. Store no
+// calendar identifier or form fields. Expire entries with the polling ticket.
+function activeBookings(stored) {
+  const now = Date.now();
+  if (!Array.isArray(stored)) return [];
+  // Clocks in separate tabs may round the same instant differently.
+  return stored.filter((row) => /^[a-f0-9]{64}$/.test(row?.receipt) &&
+    Number.isFinite(row.until) && row.until > now && row.until <= now + bookingWindow + 1000).slice(-8);
+}
+
+function recentBookings(store) {
+  return activeBookings(readJson(store, BOOKING_KEY));
+}
+
+// A Web Lock alone can release before another process sees a localStorage
+// update. Read and write in one IndexedDB transaction across all tabs, then
+// allow the booking event only after the winning transaction commits.
+function claimInDatabase(win, receipt) {
+  return new Promise((resolve, reject) => {
+    const request = win.indexedDB.open(BOOKING_KEY, 1);
+    request.onupgradeneeded = () => request.result.createObjectStore('claims');
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      const db = request.result;
+      try {
+        if (optedOut(win)) return resolve(false);
+        const tx = db.transaction('claims', 'readwrite');
+        const store = tx.objectStore('claims');
+        let added = false;
+        tx.onabort = () => reject(tx.error);
+        tx.oncomplete = () => resolve(added && !optedOut(win));
+        const read = store.get('recent');
+        read.onsuccess = () => {
+          const recent = activeBookings(read.result);
+          if (optedOut(win) || recent.some((row) => row.receipt === receipt)) return;
+          store.put([...recent.slice(-7), { receipt, until: Date.now() + bookingWindow }], 'recent');
+          added = true;
+        };
+      } catch (error) {
+        reject(error);
+      } finally {
+        // Existing transactions may finish after close. No tab holds a
+        // connection open that could block removal on a later privacy opt-out.
+        db.close();
+      }
+    };
+  });
+}
+
 function closestLink(node) {
   let current = node;
   while (current) {
@@ -382,14 +433,26 @@ export function initAttribution(win) {
   if (!win || !win.document) return null;
   if (win.MyBCATLeadSource) return win.MyBCATLeadSource;
   const doc = win.document;
-  if (!doc.querySelector('meta[name="mybcat-attribution"]')) return null;
+  const marker = doc.querySelector('meta[name="mybcat-attribution"]');
+  if (!marker) return null;
+  const measurement = marker.dataset?.ga4;
 
   const local = getStore(win, 'localStorage');
   const session = getStore(win, 'sessionStorage');
   if (optedOut(win)) {
     removeKey(local, FIRST_TOUCH_KEY);
     removeKey(session, LAST_TOUCH_KEY);
+    removeKey(local, BOOKING_KEY);
+    removeKey(session, BOOKING_KEY);
+    try {
+      win.indexedDB?.deleteDatabase(BOOKING_KEY);
+    } catch {
+      // A browser may deny all storage access in private mode.
+    }
     return null;
+  }
+  for (const store of [local, session]) {
+    if (!recentBookings(store).length) removeKey(store, BOOKING_KEY);
   }
 
   const loc = win.location;
@@ -402,6 +465,14 @@ export function initAttribution(win) {
 
   // One booking event per page view. The first one sets the trigger.
   let bookingCounted = false;
+  let leadCounted = false;
+  const seen = new Set();
+
+  // Only the form identifier can accompany a saved inquiry to GA4. Google
+  // reads gtag commands as Arguments objects on the shared queue.
+  function gtag() {
+    win.dataLayer.push(arguments);
+  }
 
   const api = {
     get() {
@@ -413,9 +484,51 @@ export function initAttribution(win) {
     utm() {
       return firstTouchUtm(merged);
     },
+    async claimBooking(receipt) {
+      if (typeof receipt !== 'string' || !/^[a-f0-9]{64}$/.test(receipt) ||
+          optedOut(win) || seen.has(receipt)) return false;
+      if (getStore(win, 'indexedDB')) {
+        try {
+          const added = await claimInDatabase(win, receipt);
+          seen.add(receipt);
+          return added;
+        } catch {
+          // Storage may be unavailable. Fall back to browser storage or memory.
+        }
+      }
+      const claim = () => {
+        if (optedOut(win) || seen.has(receipt)) return false;
+        const recent = recentBookings(local);
+        if (recent.concat(recentBookings(session)).some((row) => row.receipt === receipt)) return false;
+        seen.add(receipt);
+        const entry = { receipt, until: Date.now() + bookingWindow };
+        writeJson(local, BOOKING_KEY, [...recent.slice(-7), entry]);
+        if (!recentBookings(local).some((row) => row.receipt === receipt)) {
+          writeJson(session, BOOKING_KEY, [...recentBookings(session).slice(-7), entry]);
+        }
+        return true;
+      };
+      try {
+        if (win.navigator?.locks) return await win.navigator.locks.request(BOOKING_KEY, claim);
+      } catch {
+        // Some private browsing modes deny locks. Still check browser storage.
+      }
+      return claim();
+    },
     push(event, props) {
+      if (optedOut(win)) return;
       win.dataLayer = win.dataLayer || [];
       win.dataLayer.push({ event, ...(props || {}) });
+      if (leadCounted || !/^G-[A-Z0-9]{6,16}$/.test(measurement)) return;
+      const id = props?.form_id;
+      const inquiry = event === 'mybcat_contact_form_submitted' &&
+        ['contact', 'idoc', 'odof', 'idoc-qr', 'idoc-booth', 'idoc-followup',
+          'optometry-analysis', 'practice-growth-onboard'].includes(id);
+      const estimate = event === 'mybcat_roi_calculator_email_submitted' && id === 'roi-calculator';
+      if (inquiry || estimate) {
+        leadCounted = true;
+        gtag('event', 'generate_lead', { send_to: measurement, form_id: id });
+      }
     },
     trackBookingStart(options = {}) {
       if (bookingCounted) return false;

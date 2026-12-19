@@ -65,7 +65,7 @@ export const solutions: Solution[] = [
     name: 'Medical Answering Service',
     tagline: 'Every Call Answered. Every Patient Captured.',
     headline: 'Medical Answering Service for Healthcare Practices',
-    description: '24/7 medical answering service with live healthcare coordinators who book appointments directly into your EHR. Never miss a patient call again.',
+    description: 'Phone staff can answer calls, book visits where your system permits and follow up on messages during agreed coverage hours.',
     tldr: 'My Business Care Team\'s medical answering service ensures every call is answered by a trained healthcare coordinator who books appointments directly into your EHR. We handle inbound calls, schedule appointments, collect patient information, and verify insurance—available 24/7 including after hours.',
     metaDescription: '24/7 medical answering service that books appointments directly into your EHR. HIPAA compliant, US-managed healthcare coordinators. Never miss a patient call.',
     serviceType: 'Medical Answering Service',
@@ -641,311 +641,72 @@ My Business Care Team's front desk outsourcing goes beyond typical call center s
   {
     slug: 'integrations',
     name: 'EHR & PMS Integrations',
-    tagline: 'Direct Connection to Your Systems',
-    headline: 'Seamless Integration With Your Practice Systems',
-    description: 'My Business Care Team integrates directly with your existing EHR/PMS, phone system, and communication tools. No double entry, no disconnected workflows—just seamless operations.',
-    tldr: 'My Business Care Team integrates directly with 50+ EHR and practice management systems including Eyefinity, Dentrix, ModMed, and more. Our team schedules appointments directly in your system—no message-taking or double entry required. Setup typically takes 3-5 days.',
-    metaDescription: 'My Business Care Team integrates with major EHR and practice management systems. Eyefinity, Dentrix, ModMed, and 50+ more. Direct scheduling, no message-taking.',
+    metaTitle: 'EHR and Practice Management System Integration',
+    tagline: 'Connecting your office systems',
+    headline: 'Where does the appointment show up?',
+    description: 'Check how a booking made by phone reaches your office schedule. MyBCAT can work with your team to test access, scheduling rules and follow-up.',
+    tldr: 'Start with a test booking. Check that the correct office, time and visit type appear where your team works. Your software, license and permissions determine whether staff can book directly, use an approved connection or send a request for your office to finish.',
+    metaDescription: 'Test scheduling in your electronic health record or practice management system. Check access, booking changes and software fees with MyBCAT.',
     serviceType: 'Healthcare System Integration Service',
     problem: {
-      question: 'Is disconnected technology slowing down your practice?',
-      stats: [
-        { label: 'Time lost to double entry', value: '10+ hrs/week' },
-        { label: 'Data entry errors', value: '15-20%' },
-        { label: 'Failed outsourcing attempts', value: '40%' }
-      ],
-      painPoints: [
-        'Previous services just took messages, didn\'t schedule',
-        'Double data entry creates errors and wastes time',
-        'Disconnected systems mean constant manual updates',
-        'IT complexity makes change feel impossible'
-      ]
+      question: 'Who will finish the booking?',
+      stats: [],
+      painPoints: ['The front desk has to enter a request twice.', 'A change in one calendar may be missing in another.'],
     },
     features: [
-      {
-        title: 'Direct EHR/PMS Access',
-        description: 'Our team schedules directly in your system—Eyefinity, Dentrix, ModMed, and many more.',
-        icon: 'link'
-      },
-      {
-        title: 'Phone System Integration',
-        description: 'Seamless connection to your existing phone system via forwarding, VoIP, or direct integration.',
-        icon: 'phone'
-      },
-      {
-        title: 'Real-Time Sync',
-        description: 'Appointments, patient notes, and updates sync instantly—no delays or data gaps.',
-        icon: 'refresh'
-      },
-      {
-        title: 'Secure Access',
-        description: 'HIPAA-compliant access with role-based permissions and full audit trails.',
-        icon: 'shield'
-      }
+      { icon: 'calendar', title: 'Direct scheduling', description: 'An authorized team member enters the visit in your practice system.' },
+      { icon: 'link', title: 'Software connection', description: 'If your vendor supports a connection, test which details it can send and receive.' },
+      { icon: 'phone', title: 'Office follow-up', description: 'When only your staff can finish a booking, agree on who will call back and when.' },
     ],
-    benefits: [
-      'No double data entry',
-      'Real-time visibility into your schedule',
-      'Eliminate manual message-taking',
-      'Consistent with your existing workflows',
-      'Minimal IT involvement required'
-    ],
+    benefits: ['A clear record of the visit', 'A named owner for requests that need a callback'],
     process: [
-      {
-        step: 1,
-        title: 'System Assessment',
-        description: 'We identify your EHR/PMS and determine the best integration approach.'
-      },
-      {
-        step: 2,
-        title: 'Access Setup',
-        description: 'Secure user accounts created with appropriate permissions for our team.'
-      },
-      {
-        step: 3,
-        title: 'Testing & Validation',
-        description: 'Full integration testing before any patient-facing work begins.'
-      }
+      { step: 1, title: 'Name the system', description: 'Tell us which electronic health record (EHR), practice management system and phone service you use. Leave out login details.' },
+      { step: 2, title: 'Book a test visit', description: 'Use made-up details in a test account. Check that the date, doctor, office and visit type match.' },
+      { step: 3, title: 'Move it, then cancel', description: 'Check both schedules. The old time should open up after the move and the new time should be free after cancellation.' },
     ],
-    stats: [
-      { label: 'EHR Systems Supported', value: '50+' },
-      { label: 'Average Setup Time', value: '3-5 days' },
-      { label: 'Integration Success Rate', value: '100%' }
-    ],
+    stats: [],
     extendedContent: {
-      whatIs: {
-        title: 'Why EHR Integration Matters for Outsourced Services',
-        content: `The difference between a successful healthcare outsourcing engagement and a failed one often comes down to integration. When your external team can't access your systems, they become message-takers instead of problem-solvers. Every call creates more work for your staff instead of less.
-
-True EHR integration means your outsourced team works directly in your practice management system—scheduling appointments, viewing availability, accessing patient information, and documenting interactions just like your in-house staff. There's no middleware, no manual data transfer, no disconnect between the call and the action.
-
-My Business Care Team's integration-first approach is why practices see immediate ROI from our services. When a patient calls, we schedule their appointment right then. When you check your calendar, the appointment is already there. No callbacks, no message loops, no lost opportunities.`
-      },
-      howItWorks: {
-        title: 'How Our Integration Process Works',
-        content: `Our integration approach prioritizes security, reliability, and minimal IT burden:
-
-<strong>System Assessment:</strong> We identify your EHR, practice management system, phone system, and any other relevant tools. For most common systems, we already have established integration protocols.
-
-<strong>Secure Access Setup:</strong> We work with you or your IT team to establish secure user accounts with appropriate role-based permissions. Our team members get exactly the access they need—no more, no less.
-
-<strong>HIPAA Compliance:</strong> All connections are encrypted. We sign Business Associate Agreements (BAAs) with every client. Our team completes HIPAA training before accessing any patient information.
-
-<strong>Phone System Connection:</strong> We integrate with your existing phone system through call forwarding, VoIP integration, or direct line assignment depending on your setup. Most phone integrations are completed within 24-48 hours.
-
-<strong>Testing & Validation:</strong> Before going live, we test every integration point thoroughly. We verify we can schedule appointments, access the information we need, and document interactions properly.`
-      },
-      whoItsFor: {
-        title: 'Systems We Support',
-        content: `We integrate with 50+ EHR and practice management systems across healthcare specialties:
-
-<strong>Optometry & Ophthalmology:</strong> Eyefinity, RevolutionEHR, Crystal PM, Compulink, MaximEyes, OfficeMate, and more.
-
-<strong>Dental:</strong> Dentrix, Eaglesoft, Open Dental, Curve Dental, Denticon, and most major dental PMS platforms.
-
-<strong>General Healthcare:</strong> Epic, Cerner, Athena, ModMed, eClinicalWorks, DrChrono, Practice Fusion, and dozens more.
-
-<strong>Veterinary:</strong> Cornerstone, AVImark, IDEXX, eVetPractice, and other veterinary-specific systems.
-
-<strong>Phone Systems:</strong> RingCentral, 8x8, Vonage, Nextiva, traditional PBX systems, and most VoIP providers.
-
-If you don't see your system listed, ask us. We've likely integrated with it before or can establish a new integration quickly.`
-      },
-      comparison: {
-        title: 'Direct Integration vs Message-Taking Services',
-        content: `<strong>Message-Taking Services:</strong> Traditional answering services take messages and send them to you—usually via email or text. Then you or your staff must call the patient back, check availability, and schedule. The service created work instead of completing it.
-
-<strong>Middleware Solutions:</strong> Some services use middleware that syncs with your EHR periodically. This creates delays, potential data conflicts, and another system to manage. It's better than message-taking but still adds complexity.
-
-<strong>No Integration:</strong> Some practices try using outsourced teams without any integration. Staff must manually enter everything the external team does. This doubles the work and introduces errors.
-
-<strong>My Business Care Team:</strong> Direct integration means our team works in your system in real-time. When we schedule an appointment, it appears immediately. When we update patient information, it's live. There's no delay, no double-entry, no middleware layer to manage.`
-      },
       faqs: [
-        {
-          question: 'How long does integration typically take?',
-          answer: 'Most integrations are completed within 3-5 business days. Simple setups (cloud-based EHRs with standard permissions) can be done in 1-2 days. Complex enterprise systems may take longer.'
-        },
-        {
-          question: 'Do we need to involve our IT team?',
-          answer: 'Minimal IT involvement is typically needed—usually just creating user accounts and setting permissions. For cloud-based systems, this can often be done by practice administrators. We provide step-by-step guidance.'
-        },
-        {
-          question: 'What if our system isn\'t on your supported list?',
-          answer: 'We can likely still integrate. Our team has experience with hundreds of systems. If we haven\'t worked with yours before, we\'ll assess it during onboarding and develop an integration plan.'
-        },
-        {
-          question: 'Is the integration HIPAA compliant?',
-          answer: 'Yes. All connections use encryption. We sign BAAs with every client. Our team members complete HIPAA training. Access is logged and auditable.'
-        },
-        {
-          question: 'What happens if our system goes down?',
-          answer: 'We have contingency protocols for system outages. We can take detailed messages, flag urgent matters, and batch-process appointments once systems are restored. We communicate proactively about any service impacts.'
-        }
-      ]
-    }
+        { question: 'Can you use our current software?', answer: 'Send the product name and version. We need to check your plan, vendor rules and access options before promising a connection.' },
+        { question: 'What will setup cost?', answer: 'Ask for a written quote that lists setup work, extra user accounts, vendor fees and ongoing support.' },
+        { question: 'How soon can we start?', answer: 'The start date depends on vendor approval, test access and whether the trial booking works. Confirm those steps before picking a date.' },
+      ],
+    },
   },
   {
     slug: 'virtual-medical-scribe',
     name: 'Virtual Scribe Service',
-    metaTitle: 'Virtual Scribe Service for Clinical Charting',
-    tagline: 'A human virtual scribe service. Notes done same day.',
-    headline: 'Virtual Scribe Service for Healthcare Providers',
-    description: 'A virtual scribe service with remote medical scribes who document visits in real time. Cut after-hours charting, keep note quality consistent, and give providers time back for patients.',
-    tldr: 'My Business Care Team virtual scribe service assigns trained remote scribes who document encounters in real time by audio or video. Notes are complete during or right after the visit, which typically returns 2+ hours a day to the provider.',
-    metaDescription: 'Virtual scribe service with trained remote scribes who document visits in real time, cut after-hours charting, and support HIPAA-ready clinical notes.',
+    metaTitle: 'Virtual Medical Scribe Service for Clinical Charting',
+    tagline: 'Virtual medical scribe service',
+    headline: 'Who writes the first draft of the visit note?',
+    description: 'A remote medical scribe can prepare a draft while you see the patient. You check the note, make corrections and sign it.',
+    tldr: 'A human scribe follows the visit through a connection approved by your practice. The scribe puts a draft in the right chart for the clinician to review. Agree on what the scribe can access, which sections to complete and what to do if a detail is unclear.',
+    metaDescription: 'See how a virtual medical scribe drafts visit notes for clinician review. Plan a trial with a sample chart and ask for a quote for your practice.',
     serviceType: 'Virtual Medical Scribe Service',
     problem: {
-      question: 'How much time are your providers losing to documentation?',
-      stats: [
-        { label: 'Time spent on documentation daily', value: '2-3 hours' },
-        { label: 'Physicians report burnout', value: '63%' },
-        { label: 'Notes completed after hours', value: '50%+' }
-      ],
-      painPoints: [
-        'Providers spend evenings and weekends catching up on notes',
-        'Documentation burden reduces patient face time',
-        'EHR complexity makes charting slow and frustrating',
-        'Hiring in-person scribes is expensive and hard to staff'
-      ]
+      question: 'What part of the note takes the most time?',
+      stats: [],
+      painPoints: ['Notes can spill into the evening.', 'Doctors in the same office may use different templates.'],
     },
     features: [
-      {
-        title: 'Real-Time Documentation',
-        description: 'The virtual scribe service documents encounters as they happen via audio or video, so notes are done when the visit ends.',
-        icon: 'edit'
-      },
-      {
-        title: 'EHR Integration',
-        description: 'Direct documentation into your EHR: Epic, Cerner, Athena, ModMed, and 50+ systems supported.',
-        icon: 'link'
-      },
-      {
-        title: 'Specialty-Trained Scribes',
-        description: 'Scribes trained in your specialty terminology, workflows, and documentation preferences.',
-        icon: 'graduation'
-      },
-      {
-        title: 'Quality Assurance',
-        description: 'All notes reviewed for accuracy, completeness, and compliance before finalization.',
-        icon: 'check-circle'
-      }
+      { icon: 'file', title: 'Your template', description: 'Choose the sections you want drafted and which fields the clinician will complete.' },
+      { icon: 'check', title: 'Your review', description: 'The scribe flags unclear details. The clinician checks the facts, edits the draft and signs the note.' },
+      { icon: 'clock', title: 'Your schedule', description: 'List the sessions you want covered and when you need drafts ready for review.' },
     ],
-    benefits: [
-      'Reduce documentation time by 2+ hours daily',
-      'Complete notes before leaving the office',
-      'Increase patient face time',
-      'Reduce provider burnout',
-      'Improve note quality and completeness'
-    ],
+    benefits: ['A draft to review after the visit', 'A way to compare time spent charting before and during a trial'],
     process: [
-      {
-        step: 1,
-        title: 'Workflow Assessment',
-        description: 'We learn your documentation style, EHR workflows, and specialty requirements.'
-      },
-      {
-        step: 2,
-        title: 'Scribe Training',
-        description: 'Your dedicated scribe is trained on your preferences and templates.'
-      },
-      {
-        step: 3,
-        title: 'Go Live',
-        description: 'Start with supervised sessions, transition to full documentation support in 1-2 weeks.'
-      }
+      { step: 1, title: 'Choose a sample visit', description: 'Walk through a made-up visit using a blank version of your template.' },
+      { step: 2, title: 'Review the draft', description: 'Check for missing facts, wrong details and sections you would rewrite. Mark anything the scribe should leave for you.' },
+      { step: 3, title: 'Measure your time', description: 'Compare the minutes it takes to review and edit a draft with the time you usually spend writing a similar note.' },
     ],
-    stats: [
-      { label: 'Documentation Time Saved', value: '2+ hrs/day' },
-      { label: 'Notes Completed Same-Day', value: '95%+' },
-      { label: 'Provider Satisfaction', value: '98%' }
-    ],
+    stats: [],
     extendedContent: {
-      whatIs: {
-        title: 'What is a Virtual Scribe Service?',
-        content: `A virtual scribe service is a remote clinical documentation team. A trained scribe joins the visit by audio or video and writes the note in your EHR while you see the patient. The product is finished notes, not an extra body in the exam room.
-
-Providers often spend 2-3 hours a day on documentation, much of it after clinic. That after-hours work is a common burnout driver. The figure we use on this page is 63% of physicians reporting burnout.
-
-My Business Care Team virtual scribe service assigns a specialty-trained human scribe. When the visit ends, the note is ready for review. Evening charting and weekend catch-up should be the exception, not the default. Eye-care groups can pair this with <a href="/industries/optometry/">optometry patient-access support</a>. Administrative work that is not charting belongs on the <a href="/solutions/medical-virtual-assistant/">medical virtual assistant</a> page.`
-      },
-      howItWorks: {
-        title: 'How Virtual Medical Scribing Works',
-        content: `Our virtual scribe service integrates into your workflow with minimal disruption:
-
-<strong>Connection Setup:</strong> Your scribe connects via secure audio (phone/VoIP) or video (tablet/laptop in the exam room). You control the connection—starting and stopping as needed for sensitive discussions.
-
-<strong>Real-Time Documentation:</strong> As you conduct the patient encounter, your scribe documents in real-time directly in your EHR. They capture chief complaint, history, exam findings, assessment, and plan using your templates and preferences.
-
-<strong>Provider Review:</strong> At the end of the encounter—or at the end of the day for batch review—you review and sign the notes. Most providers find review takes 1-2 minutes per note versus 10-15 minutes for self-documentation.
-
-<strong>Quality Assurance:</strong> All notes undergo QA review before finalization to ensure accuracy, completeness, and compliance with documentation standards.
-
-<strong>Continuous Improvement:</strong> Your scribe learns your style, terminology, and preferences over time. The longer you work together, the more efficient the documentation becomes.`
-      },
-      whoItsFor: {
-        title: 'Who Benefits from Virtual Medical Scribes?',
-        content: `Virtual scribing delivers the most value for providers facing documentation burden:
-
-<strong>High-Volume Providers:</strong> If you see 20+ patients daily, documentation time compounds quickly. Virtual scribing can recover 2+ hours daily—time that can be spent seeing additional patients, going home earlier, or both.
-
-<strong>Providers Experiencing Burnout:</strong> Documentation is the #1 contributor to physician burnout. If charting is consuming your evenings and weekends, virtual scribing can restore work-life balance.
-
-<strong>Specialty Practices:</strong> Complex specialties with detailed documentation requirements (dermatology, orthopedics, cardiology) benefit significantly from trained scribes who understand specialty-specific terminology and workflows.
-
-<strong>Practices Where In-Person Scribes Aren't Practical:</strong> Some practices lack space for an additional person in exam rooms. Virtual scribing provides the same documentation support without the physical presence.
-
-<strong>Cost-Conscious Practices:</strong> Virtual scribes typically cost 40-60% less than in-person scribes while delivering comparable documentation quality and time savings.`
-      },
-      comparison: {
-        title: 'Virtual Scribe Service vs In-Person Scribes vs AI Documentation',
-        content: `<strong>In-person scribes:</strong> A person in the room can catch non-verbal cues and ask a quick clarifying question. The cost, space, and turnover load are higher.
-
-<strong>AI documentation (ambient listening):</strong> Useful as a first draft. Accuracy, speaker identification, and clinical reasoning still need a provider edit.
-
-<strong>Voice dictation:</strong> Faster than typing. The provider still does the documentation work.
-
-<strong>Virtual scribe service:</strong> A trained human writes the note remotely. You review and sign. Medical scribes are listed on the Enterprise row of <a href="/pricing/">published pricing</a> (Starting at $10/hr). That is a starting rate for the Enterprise tier, not a per-note quote. Ask for a scoped scribe plan if documentation is the job you need filled.`
-      },
       faqs: [
-        {
-          question: 'How does the audio/video connection work?',
-          answer: 'We use HIPAA-compliant connection methods—typically a dedicated phone line or secure video application. You control when the connection is active. Most providers use a tablet or speakerphone in the exam room.'
-        },
-        {
-          question: 'Will patients be uncomfortable with a remote scribe?',
-          answer: 'Most patients are comfortable once introduced to the concept. Providers typically explain briefly at the start of the visit. Patient acceptance rates exceed 95% in our experience.'
-        },
-        {
-          question: 'How do scribes learn my documentation style?',
-          answer: 'During onboarding, we review your existing notes, templates, and preferences. Your scribe works supervised for the first 1-2 weeks, with regular feedback sessions to refine their understanding of your style.'
-        },
-        {
-          question: 'What EHR systems do you support?',
-          answer: 'We support 50+ EHR systems including Epic, Cerner, Athena, ModMed, eClinicalWorks, DrChrono, and many specialty-specific systems. Our scribes are trained on your specific system.'
-        },
-        {
-          question: 'What if I need to discuss something sensitive with a patient?',
-          answer: 'You control the connection. Simply mute or disconnect when needed for sensitive discussions, and reconnect when ready to continue documentation.'
-        },
-        {
-          question: 'What is a virtual scribe service?',
-          answer: 'A virtual scribe service is a remote documentation team. A trained scribe listens to the visit and writes the clinical note in your EHR. You review and sign. The goal is same-day notes without hiring an in-room scribe.'
-        },
-        {
-          question: 'What is the difference between a virtual scribe and a medical virtual assistant?',
-          answer: 'Virtual scribes own real-time clinical encounter documentation. Medical virtual assistants own non-clinical administrative workflows, including insurance verification, referral coordination, and billing follow-up. Use the medical virtual assistant page if the work is admin, not charting.'
-        },
-        {
-          question: 'How much does a virtual scribe service cost?',
-          answer: 'This site does not publish a per-note scribe price. Medical scribes appear on the Enterprise tier at Starting at $10/hr on the pricing page. Treat that as a published starting rate, not a scribe quote. We will scope hours, specialty, and EHR before naming a number.'
-        },
-        {
-          question: 'Does a virtual scribe service work for optometry?',
-          answer: 'Yes, when the provider wants encounter notes written during clinic instead of after hours. Pair documentation with the optometry industry page if the front desk is the other bottleneck.'
-        }
-      ]
-    }
+        { question: 'Is this an AI scribe?', answer: 'This service uses a person to draft the note. If you are comparing software, ask how each option handles corrections, access and review.' },
+        { question: 'How much does a virtual scribe cost?', answer: 'Scribing needs its own quote. Tell us how many clinicians need help, which hours to cover and which chart system you use.' },
+        { question: 'What should we check before a live visit?', answer: 'Review the agreement, sign-in permissions, patient notice and consent process with your practice lead. Agree on a way to handle visits without a scribe.' },
+      ],
+    },
   },
   {
     slug: 'medical-virtual-assistant',

@@ -8,7 +8,7 @@ import FAQ from '@/components/sections/FAQ.astro';
 import { bodyHasFaqSchema, splitBeforeSources } from '@utils/blog-faq.mjs';
 import { getBlogCta, getBlogCtaTheme } from '@data/blog-ctas';
 import { discoveryBookingHref } from '@data/navigation';
-import { BOOKING_LABEL, CONFIDENTIAL_HREF, CONFIDENTIAL_LABEL, blogTopCta } from '@utils/booking.mjs';
+import { BOOKING_LABEL, CONFIDENTIAL_HREF, CONFIDENTIAL_LABEL, blogTopCta, labelArticleBookings } from '@utils/booking.mjs';
 import { isPostVisible } from '@utils/blog';
 import { generateArticleSchema, generateBreadcrumbSchema, combineSchemas, serializeSchema } from '@/utils/schema';
 import { company } from '@data/company';
@@ -18,16 +18,20 @@ interface Props {
   post: CollectionEntry<'blog'>;
 }
 
+import { cover } from '@utils/journal';
+import { calculateReadingTime } from '@utils/formatting';
 const { post } = Astro.props;
-const { title, description, publishDate, modifiedDate, author, category, tags, featuredImage, relatedPosts, seoTitle, seoDescription, canonical, cluster, ctaTheme, funnel, ctaId, faqs } = post.data;
+const featuredImage = cover(post.slug, post.data.featuredImage);
+const { title, description, publishDate, modifiedDate, author, category, tags, relatedPosts, seoTitle, seoDescription, canonical, cluster, ctaTheme, funnel, ctaId, faqs } = post.data;
 
 // A post's visible FAQ comes from frontmatter and renders through the shared FAQ
 // component, which also emits the FAQPage JSON-LD. A post that already embeds its
 // own FAQPage block keeps that one, so a page never carries two. The FAQ goes just
 // before the Sources heading; posts without faqs render their body unchanged.
+const articleHtml = labelArticleBookings(await Astro.slots.render('default'));
 const faqSchemaInBody = bodyHasFaqSchema(post.body);
 const [bodyBeforeSources, bodyFromSources] = faqs.length > 0
-  ? splitBeforeSources(await Astro.slots.render('default'))
+  ? splitBeforeSources(articleHtml)
   : ['', ''];
 
 // Funnel-themed CTA variant resolved from the post's cluster (see src/data/blog-ctas.ts).
@@ -61,7 +65,7 @@ const metaDescription = seoDescription || description;
 // Calculate reading time and word count (rough estimate: 200 words per minute)
 const content = post.body || '';
 const wordCount = content.split(/\s+/).length;
-const readingTime = Math.ceil(wordCount / 200);
+const readingTime = calculateReadingTime(content);
 
 // Author URL map for schema and linking
 const authorUrlMap: Record<string, string> = {
@@ -148,7 +152,7 @@ const authorInfo = authorData[author] || { role: '', image: '' };
       <h1 class="post-title" itemprop="headline">{title}</h1>
       <p class="post-description" itemprop="description">{description}</p>
       {topCta === 'booking' && (
-        <p class="post-booking"><a class="post-booking-cta" href={cta.topHref ?? discoveryBookingHref('blog-top')}>{cta.topText ?? BOOKING_LABEL}</a></p>
+        <p class="post-booking"><a class="post-booking-cta" href={cta.topHref ?? discoveryBookingHref('blog-top')}>{cta.topText ?? BOOKING_LABEL}</a>{cta.topNote && <small style="display:block;margin-top:.65rem">{cta.topNote}</small>}</p>
       )}
       {topCta === 'confidential' && (
         <p class="post-booking"><a class="post-booking-cta" href={CONFIDENTIAL_HREF}>{CONFIDENTIAL_LABEL}</a></p>
@@ -204,7 +208,7 @@ const authorInfo = authorData[author] || { role: '', image: '' };
           <Fragment set:html={bodyFromSources} />
         </Fragment>
       ) : (
-        <slot />
+        <Fragment set:html={articleHtml} />
       )}
     </div>
 

@@ -1,0 +1,77 @@
+---
+import JournalSearch from '@/components/blog/JournalSearch.astro';
+import JournalMatches from '@/components/blog/JournalMatches.astro';
+import Studio from '@/layouts/Studio.astro';
+import { journal } from '@utils/journal';
+import JournalCards from '@/components/blog/JournalCards.astro';
+const posts = (await journal()).filter((post) => post.group === 'Patient recall');
+---
+
+<Studio
+  title="Patient recall Articles | MyBCAT"
+  description="Plan reminders, follow up with overdue patients and measure visits completed after outreach."
+>
+  <Fragment slot="head">
+    <script is:inline type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "name": "Patient recall Articles | MyBCAT",
+        "description": "Plan reminders, follow up with overdue patients and measure visits completed after outreach.",
+        "isPartOf": { "@type": "WebSite", "url": "https://mybcat.com/", "name": "MyBCAT" },
+        "url": "https://mybcat.com/blog/topic/recall/"
+      }
+    </script>
+  </Fragment>
+  <section class="journalTop">
+    <div class="wrap journalIntro">
+      <div>
+        <div class="kicker">MyBCAT blog</div>
+        <h1>Patient recall</h1>
+        <p>Plan reminders, follow up with overdue patients and measure visits completed after outreach.</p>
+      </div>
+      <JournalSearch />
+    </div>
+  </section>
+  <section class="wrap catalogue">
+    <div class="categories" aria-label="Browse by topic" role="navigation">
+      <a href="/blog/">All articles</a>
+      <a href="/blog/topic/ai/">AI &amp; automation</a>
+      <a href="/blog/topic/access/">Phones &amp; scheduling</a>
+      <a href="/blog/topic/recall/" aria-current="page">
+        Patient recall
+      </a>
+      <a href="/blog/topic/staffing/">Staffing</a>
+      <a href="/blog/topic/practice/">Practice management</a>
+      <a href="/blog/topic/ownership/">Buying &amp; selling</a>
+    </div>
+    <JournalMatches posts={posts} />
+    <div id="regular">
+      <div class="readhead">
+        <h2>Articles on patient recall</h2>
+        <span class="postmeta">{posts.length} articles</span>
+      </div>
+      <JournalCards articles={posts} />
+    </div>
+    <div class="exploreLinks">
+      <a href="/resources/">Selected guides</a>
+      <a href="/blog/tags/">Categories &amp; tags</a>
+      <a href="/blog/archive/">Article archive</a>
+    </div>
+  </section>
+  <section class="endcap">
+    <div class="wrap">
+      <div>
+        <div class="kicker">Patient recall</div>
+        <h2>Who’s still waiting for a callback?</h2>
+        <p>
+          See how our coordinators check for existing bookings, follow up with patients and report the
+          results.
+        </p>
+      </div>
+      <a class="btn white" href="/solutions/patient-recall/">
+        Explore patient recall
+      </a>
+    </div>
+  </section>
+</Studio>

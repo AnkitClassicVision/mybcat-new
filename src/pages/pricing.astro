@@ -1,749 +1,278 @@
 ---
-/**
- * Pricing Page
- * Detailed pricing tiers and comparison
- */
-import PageLayout from '@/layouts/PageLayout.astro';
-import Pricing from '@/components/sections/Pricing.astro';
-import FAQ from '@/components/sections/FAQ.astro';
-import CTA from '@/components/sections/CTA.astro';
-import Card from '@/components/Card.astro';
-import { pricingTiers, allFeatures } from '@data/pricing';
-import { getFAQsByCategory } from '@data/faq';
-import { discoveryBookingHref } from '@data/navigation';
-import { BOOKING_LABEL } from '@utils/booking.mjs';
+import { Image } from 'astro:assets';
+import Studio from '@/layouts/Studio.astro';
+import examples from '@data/practice-examples.json';
+import team from '../../public/media/stories/clinic/coordinators-on-calls.webp';
+
+const title = 'Pricing for Optometry Practices | MyBCAT';
+const description = 'Estimate what a remote team could save your practice in labor costs. Get a written quote for front desk support, custom AI setup or AI training.';
+const topics = Object.fromEntries(Object.entries(examples).map(([id, [name]]) => [id, name]));
+const services = [
+  {
+    id: 'operations',
+    title: 'Remote team',
+    work: 'Full or backup front desk coverage, a virtual assistant or a scribe.',
+    price: 'Based on hours and workload.',
+  },
+  {
+    id: 'implementation',
+    title: 'Custom AI setup',
+    work: 'AI sorts patient messages by topic so your staff can focus on replies.',
+    price: 'Based on tasks and tools.',
+  },
+  {
+    id: 'training',
+    title: 'AI training',
+    work: 'Staff learn to check AI drafts so you get fewer interruptions.',
+    price: 'Based on team size and sessions.',
+  },
+];
+
+// The same illustrative monthly pay as /compare/build-vs-buy/.
+const pay = 4800;
+// MyBCAT's estimate applies only to pay and benefits for the work we cover.
+const savingsShare = 0.5;
+const dollars = (n: number) => '$' + n.toLocaleString('en-US');
 ---
+<Studio title={title} description={description} image="/media/stories/clinic/coordinators-on-calls.webp">
+  <script slot="head" is:inline type="application/ld+json" set:html={JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: title,
+    description,
+    isPartOf: { '@type': 'WebSite', url: 'https://mybcat.com/', name: 'MyBCAT' },
+    url: 'https://mybcat.com/pricing/',
+  })} />
+  <section id="scope" class="wrap pricing">
+    <div class="services">
+      <h1>Pricing for your practice</h1>
+      <p class="prompt">Choose a service for a written quote.</p>
+      <p data-price-context hidden>
+        <span></span>
+        <button type="button" class="text" data-reset>Clear</button>
+      </p>
+      <ul id="options" aria-label="Services" data-price-topics={JSON.stringify(topics)}>
+        {services.map(({ id, title, work, price }) => (
+          <li>
+            <a id={id} href={'/contact/?interest=' + id + '#form-content'} data-quote-service={id}>
+              <span class="name">{title}</span>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M3 12h17m-7-7 7 7-7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span class="summary">
+                {work}
+                <span class="basis">{price}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="call">Unsure? <a href="/book/discovery?src=pricing-hero">Book a Discovery Call</a></p>
+    </div>
 
-<PageLayout
-  title="Pricing for Optometry Practices of Any Size | MyBCAT"
-  description="MyBCAT pricing starting at $10/hr for optometry practices of any size, from single practices to groups. All calls answered 24/7. Click to book."
-  breadcrumbs={[
-    { name: 'Home', url: '/' },
-    { name: 'Pricing' }
-  ]}
-  heroEyebrow="MyBCAT Pricing"
-  heroTitle="Pricing for Optometry Practices of Any Size"
-  heroSubtitle="One team for your calls, whether you run one practice or several. No per-call charges."
->
-  <div class="pricing-page">
-    <p class="hero-action"><a class="hero-book" href={discoveryBookingHref('pricing-hero')}>{BOOKING_LABEL}</a></p>
-
-    <!-- Enterprise Callout -->
-    <section class="enterprise-callout">
-      <div class="enterprise-box">
-        <div class="enterprise-badge">One Practice or Several</div>
-        <h2>Every Call Answered. Every Patient Captured.</h2>
-        <p class="enterprise-desc">We answer your overflow calls and book appointments directly into your EHR, so your staff can focus on patients, not phones.</p>
-        <div class="enterprise-pricing">
-          <span class="price">Starting at $10</span>
-          <span class="period">/hr</span>
-        </div>
-        <ul class="enterprise-includes">
-          <li><span class="check">&#10003;</span> Unified reporting by location</li>
-          <li><span class="check">&#10003;</span> Scale at your pace</li>
-        </ul>
-        <a href={discoveryBookingHref('pricing-callout')} class="enterprise-cta">Click to book</a>
-      </div>
-    </section>
-
-    <!-- Pricing Tiers -->
-    <section class="tiers-section">
-      <div class="tiers-header">
-        <h2>All Plans</h2>
-        <p>From single practices to enterprise groups</p>
-      </div>
-      <Pricing tiers={pricingTiers} title="" eyebrow="" />
-    </section>
-
-    <!-- Feature Comparison Table -->
-    <section class="comparison-section">
-      <div class="section-header">
-        <h2>Compare Plans</h2>
-        <p>See what's included in each tier</p>
-      </div>
-
-      <div class="comparison-table-wrapper">
-        <table class="comparison-table">
-          <thead>
-            <tr>
-              <th class="feature-col">Feature</th>
-              <th>Starter</th>
-              <th class="popular">Scale</th>
-              <th>Enterprise</th>
-            </tr>
-          </thead>
-          <tbody>
-            {allFeatures.map(feature => (
-              <tr>
-                <td class="feature-name">{feature.name}</td>
-                <td>
-                  {typeof feature.starter === 'boolean' ? (
-                    feature.starter ? (
-                      <span class="check">&#10003;</span>
-                    ) : (
-                      <span class="x">-</span>
-                    )
-                  ) : (
-                    <span class="value">{feature.starter}</span>
-                  )}
-                </td>
-                <td class="popular">
-                  {typeof feature.scale === 'boolean' ? (
-                    feature.scale ? (
-                      <span class="check">&#10003;</span>
-                    ) : (
-                      <span class="x">-</span>
-                    )
-                  ) : (
-                    <span class="value">{feature.scale}</span>
-                  )}
-                </td>
-                <td>
-                  {typeof feature.enterprise === 'boolean' ? (
-                    feature.enterprise ? (
-                      <span class="check">&#10003;</span>
-                    ) : (
-                      <span class="x">-</span>
-                    )
-                  ) : (
-                    <span class="value">{feature.enterprise}</span>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- Cost Comparison -->
-    <section class="comparison-section">
-      <div class="section-header">
-        <h2>More Cost-Effective Than Hiring. More Effective Than Voicemail.</h2>
-        <p>See how we compare to the real alternatives</p>
-      </div>
-      <div class="cost-comparison">
-        <div class="cost-card">
-          <h3>Full-Time Receptionist</h3>
-          <div class="cost-value">$45,000+<span>/year</span></div>
-          <ul class="cost-details">
-            <li>Salary, benefits, training</li>
-            <li>Sick days = no coverage</li>
-            <li>Only 40 hours/week</li>
-            <li>You manage, you replace</li>
-          </ul>
-        </div>
-        <div class="cost-card highlight">
-          <div class="best-value">Best Value</div>
-          <h3>My Business Care Team</h3>
-          <div class="cost-value">Starting at $10<span>/hr</span></div>
-          <ul class="cost-details">
-            <li>Full managed team, always covered</li>
-            <li>Business hours to 24/7 options</li>
-            <li>Books directly into your EHR</li>
-            <li>We manage everything</li>
-          </ul>
-          <p class="savings">Replaces 2-3 FTEs across locations</p>
-        </div>
-        <div class="cost-card">
-          <h3>Cost-effective Answering Service</h3>
-          <div class="cost-value">$300<span>/month</span></div>
-          <ul class="cost-details">
-            <li>Message-taking only</li>
-            <li>No EHR booking</li>
-            <li>Patients wait for callbacks</li>
-            <li>Lost appointments</li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <!-- ROI Calculator Teaser -->
-    <section class="roi-section">
-      <Card variant="pricing" class="roi-card">
-        <div class="roi-content">
-          <h2>Calculate Your ROI</h2>
-          <p>The average practice loses $95,000-$150,000 per year to missed calls. Patient lifetime values range from $1,500 (veterinary) to $8,500+ (ENT surgical)-capturing just a few extra appointments pays for the service.</p>
-          <div class="roi-example">
-            <div class="roi-stat">
-              <span class="stat-value">5</span>
-              <span class="stat-label">Missed new patients/week</span>
-            </div>
-            <div class="roi-operator">&times;</div>
-            <div class="roi-stat">
-              <span class="stat-value">$2,400</span>
-              <span class="stat-label">Optometry example*</span>
-            </div>
-            <div class="roi-operator">=</div>
-            <div class="roi-stat highlight">
-              <span class="stat-value">$624K</span>
-              <span class="stat-label">Lost revenue/year</span>
-            </div>
+    <div class="comparison">
+      <Image src={team} alt="Two scheduling specialists taking calls at their desks."
+        widths={[360, 480, 600, 704, 800, 980, 1064, 1168, 1240]}
+        sizes="(max-width: 689px) 90vw, (max-width: 840px) 620px, (max-width: 1140px) 43vw, (max-width: 1480px) 41.3vw, 611px"
+        loading="eager" fetchpriority="high" quality={80} />
+      <figure id="compare" class="hiring ph-no-capture ph-mask inspectletIgnore" aria-label="Remote team savings estimate">
+        <figcaption id="hiring-title">
+          <p class="annual">
+            <span id="savings-lead">A remote team could save you</span>
+            <strong><output id="labor-savings" for="monthly-pay" aria-label="Estimated annual labor savings"
+              data-savings-share={savingsShare}>{dollars(pay * 12 * savingsShare)}</output> a year.</strong>
+          </p>
+          <p class="comparisonNote">
+            We estimate <strong>{savingsShare * 100}% lower labor costs</strong> for the work we cover.
+            That’s based on <span id="pay-example">{dollars(pay)}</span> a month in pay and benefits.
+          </p>
+        </figcaption>
+        <p id="cost-prompt" hidden>Enter your monthly pay and benefits to see your estimated annual savings.</p>
+        <div id="cost-error" role="status"></div>
+        <details id="edit-costs">
+          <summary>See the breakdown</summary>
+          <div id="monthly-cost">
+            {dollars(pay)} a month × 12 months × {savingsShare * 100}% = {dollars(pay * 12 * savingsShare)} a year.
           </div>
-          <p class="roi-note">*Patient lifetime values vary: Veterinary ~$1,500 | Dental ~$3,000+ | MedSpa ~$2,500+ | ENT ~$8,500+</p>
-        </div>
-      </Card>
-    </section>
-
-    <!-- Satisfaction Guarantee -->
-    <section class="guarantee-section">
-      <div class="guarantee-card">
-        <div class="guarantee-icon">
-          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-            <polyline points="9 12 11 14 15 10"></polyline>
-          </svg>
-        </div>
-        <h2>Our Satisfaction Guarantee</h2>
-        <p class="guarantee-text">
-          We're confident you'll see results. If you don't see improvement in your call answer rate and appointment bookings within the first 90 days, we'll work with you until you do-at no additional cost.
-        </p>
-        <div class="guarantee-points">
-          <div class="guarantee-point">
-            <span class="point-check">✓</span>
-            <span>90-day performance commitment</span>
+          <div class="costFields" hidden>
+            <label>
+              Monthly in-house pay and benefits
+              <span>
+                <span aria-hidden="true">$</span>
+                <input id="monthly-pay" value={pay} type="text" inputmode="numeric"
+                  autocomplete="off" aria-describedby="cost-error" required />
+              </span>
+            </label>
+            <button id="reset-cost" type="button" class="text">Reset example</button>
           </div>
-          <div class="guarantee-point">
-            <span class="point-check">✓</span>
-            <span>Month-to-month after initial period</span>
+          <p>Leave out backup, supervision and tools. Your MyBCAT quote is separate.</p>
+          <div class="costLinks">
+            <a class="text" href="/book/discovery?src=pricing-plans" target="_blank" rel="noopener"
+              aria-label="Discuss pricing (opens in a new tab)">Discuss pricing<span aria-hidden="true">&thinsp;↗</span></a>
+            <a class="text" href="/compare/build-vs-buy/">Compare full hiring costs</a>
           </div>
-          <div class="guarantee-point">
-            <span class="point-check">✓</span>
-            <span>30-day pilot available for enterprise</span>
-          </div>
-        </div>
-      </div>
-    </section>
+        </details>
+      </figure>
+    </div>
+  </section>
+</Studio>
 
-    <!-- Pricing FAQs -->
-    <section class="faq-section">
-      <FAQ
-        items={getFAQsByCategory('pricing')}
-        title="Pricing Questions"
-        eyebrow="Common Questions"
-      />
-    </section>
-
-    <!-- CTA -->
-    <section class="cta-section">
-      <CTA
-        title="Ready to Get Started?"
-        description="Book a discovery call to get a custom quote for your practice."
-        buttonText="Book Your Call"
-        buttonHref={discoveryBookingHref('pricing-cta')}
-      />
-    </section>
-  </div>
-</PageLayout>
+<script>
+  const costs = document.querySelector<HTMLDetailsElement>('#edit-costs')!;
+  const field = costs.querySelector<HTMLInputElement>('#monthly-pay')!;
+  const lead = document.getElementById('savings-lead')!;
+  const defaultLead = lead.textContent;
+  const estimate = document.getElementById('hiring-title')!;
+  const prompt = document.getElementById('cost-prompt')!;
+  const monthlyPay = document.getElementById('pay-example')!;
+  const savings = document.getElementById('labor-savings')!;
+  const share = Number(savings.dataset.savingsShare);
+  const error = document.getElementById('cost-error')!;
+  const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+  function updateCost(editing = false) {
+    // Accept whole-dollar amounts with optional US currency formatting.
+    const value = field.value.trim();
+    const valid = /^(?:\d{1,6}|\d{1,3},\d{3})$/.test(value);
+    const partial = editing && (!value || /^\d{1,3},\d{0,2}$/.test(value));
+    const pay = Number(value.replace(',', ''));
+    field.setAttribute('aria-invalid', String(!valid && !partial));
+    lead.textContent = valid && pay === 0 ? 'With no labor cost, you’d save' : defaultLead;
+    monthlyPay.textContent = valid ? money.format(pay) : '—';
+    savings.textContent = valid ? money.format(pay * 12 * share) : '—';
+    estimate.style.visibility = valid ? '' : 'hidden';
+    prompt.hidden = !partial;
+    const message = valid || partial ? '' : 'Enter monthly pay and benefits in whole dollars from 0 to 999,999.';
+    if (error.textContent !== message) error.textContent = message;
+  }
+  field.addEventListener('input', () => {
+    if (field.value.trimStart().startsWith('$')) field.value = field.value.trimStart().slice(1).trimStart();
+    updateCost(true);
+  });
+  field.addEventListener('blur', () => updateCost());
+  document.getElementById('reset-cost')!.addEventListener('click', () => {
+    field.value = field.defaultValue;
+    updateCost();
+  });
+  // Without JavaScript the disclosure shows a static breakdown instead of editable inputs.
+  document.getElementById('monthly-cost')!.hidden = true;
+  costs.querySelector('summary')!.textContent = 'Use your own numbers';
+  costs.querySelector<HTMLElement>('.costFields')!.hidden = false;
+  updateCost();
+  window.addEventListener('pageshow', () => updateCost());
+</script>
 
 <style>
-  .hero-action {
-    text-align: center;
-    margin: 0 0 32px;
-  }
-
-  .hero-book {
-    display: inline-block;
-    padding: 14px 28px;
-    background: var(--oceanic-teal);
-    color: white;
-    font-weight: 600;
-    border-radius: 8px;
-    text-decoration: none;
-  }
-
-  .hero-book:hover {
-    background: var(--navy-900);
-  }
-
-  .pricing-page {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 24px 80px;
-  }
-
-  .enterprise-callout {
-    margin-bottom: 60px;
-  }
-
-  .enterprise-box {
-    background: linear-gradient(135deg, rgba(0, 96, 100, 0.08) 0%, rgba(0, 96, 100, 0.02) 100%);
-    border: 2px solid var(--oceanic-teal);
-    border-radius: 24px;
-    padding: 48px;
-    text-align: center;
-    position: relative;
-  }
-
-  .enterprise-badge {
-    position: absolute;
-    top: -14px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: var(--oceanic-teal);
-    color: white;
-    font-size: 13px;
-    font-weight: 600;
-    padding: 6px 20px;
-    border-radius: 999px;
-  }
-
-  .enterprise-box h2 {
-    font-size: 1.75rem;
-    font-weight: 700;
-    color: var(--navy-900);
-    margin-bottom: 12px;
-  }
-
-  .enterprise-desc {
-    font-size: 1.05rem;
-    color: var(--text-secondary);
-    line-height: 1.6;
-    max-width: 600px;
-    margin: 0 auto 24px;
-  }
-
-  .enterprise-pricing {
-    margin-bottom: 24px;
-  }
-
-  .enterprise-pricing .price {
-    font-size: 2.5rem;
-    font-weight: 800;
-    color: var(--oceanic-teal);
-  }
-
-  .enterprise-pricing .period {
-    font-size: 1.25rem;
-    color: var(--text-muted);
-    font-weight: 500;
-  }
-
-  .enterprise-includes {
-    list-style: none;
-    padding: 0;
-    margin: 0 auto 28px;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 16px 32px;
-    max-width: 500px;
-  }
-
-  .enterprise-includes li {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 15px;
-    color: var(--navy-900);
-    font-weight: 500;
-  }
-
-  .enterprise-includes .check {
-    color: var(--oceanic-teal);
-    font-weight: 700;
-  }
-
-  .enterprise-cta {
-    display: inline-block;
-    padding: 16px 32px;
-    background: var(--oceanic-teal);
-    color: white;
-    font-size: 1rem;
-    font-weight: 600;
-    border-radius: 8px;
-    text-decoration: none;
-    transition: all 0.2s;
-  }
-
-  .enterprise-cta:hover {
-    background: var(--navy-900);
-    transform: translateY(-2px);
-    box-shadow: 0 4px 20px rgba(0, 96, 100, 0.3);
-  }
-
-  .tiers-section {
-    margin-bottom: 60px;
-  }
-
-  .tiers-header {
-    text-align: center;
-    margin-bottom: 32px;
-  }
-
-  .tiers-header h2 {
-    font-size: 1.5rem;
-    font-weight: 700;
-    color: var(--navy-900);
-    margin-bottom: 8px;
-  }
-
-  .tiers-header p {
-    font-size: 1rem;
-    color: var(--text-secondary);
-  }
-
-  .comparison-section {
-    margin-bottom: 60px;
-  }
-
-  .section-header {
-    text-align: center;
-    margin-bottom: 32px;
-  }
-
-  .section-header h2 {
-    font-size: 1.75rem;
-    font-weight: 700;
-    color: var(--navy-900);
-    margin-bottom: 8px;
-  }
-
-  .section-header p {
-    font-size: 1.1rem;
-    color: var(--text-secondary);
-  }
-
-  .comparison-table-wrapper {
-    overflow-x: auto;
-  }
-
-  .comparison-table {
-    width: 100%;
-    border-collapse: collapse;
-    background: white;
-    border: 1px solid var(--glass-border);
-    border-radius: 16px;
-    overflow: hidden;
-  }
-
-  .comparison-table th,
-  .comparison-table td {
-    padding: 16px 20px;
-    text-align: center;
-    border-bottom: 1px solid var(--glass-border);
-  }
-
-  .comparison-table th {
-    background: var(--spatial-glass);
-    font-weight: 600;
-    font-size: 1rem;
-    color: var(--navy-900);
-  }
-
-  .comparison-table th.feature-col {
-    text-align: left;
-    width: 40%;
-  }
-
-  .comparison-table th.popular {
-    background: rgba(0, 96, 100, 0.1);
-    color: var(--oceanic-teal);
-  }
-
-  .comparison-table td.popular {
-    background: rgba(0, 96, 100, 0.03);
-  }
-
-  .feature-name {
-    text-align: left;
-    font-weight: 500;
-    color: var(--navy-900);
-  }
-
-  .check {
-    color: var(--oceanic-teal);
-    font-weight: 600;
-    font-size: 1.1rem;
-  }
-
-  .x {
-    color: var(--text-muted);
-    font-size: 1.1rem;
-  }
-
-  .value {
-    font-weight: 500;
-    color: var(--navy-900);
-  }
-
-  .comparison-table tr:last-child td {
-    border-bottom: none;
-  }
-
-  .roi-section {
-    margin-bottom: 60px;
-  }
-
-  :global(.roi-card) {
-    padding: 48px;
-    background: linear-gradient(135deg, var(--cream-200) 0%, rgba(255, 253, 245, 0.8) 100%);
-  }
-
-  .roi-content {
-    text-align: center;
-  }
-
-  .roi-content h2 {
-    font-size: 1.5rem;
-    font-weight: 700;
-    color: var(--navy-900);
-    margin-bottom: 12px;
-  }
-
-  .roi-content > p {
-    font-size: 1.05rem;
-    color: var(--text-secondary);
-    line-height: 1.6;
-    max-width: 600px;
-    margin: 0 auto 32px;
-  }
-
-  .roi-example {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 24px;
-    flex-wrap: wrap;
-  }
-
-  .roi-stat {
-    text-align: center;
-  }
-
-  .roi-stat .stat-value {
-    display: block;
-    font-size: 2rem;
-    font-weight: 800;
-    color: var(--navy-900);
-  }
-
-  .roi-stat .stat-label {
-    font-size: 14px;
-    color: var(--text-secondary);
-  }
-
-  .roi-stat.highlight .stat-value {
-    color: var(--revenue-gold);
-  }
-
-  .roi-operator {
-    font-size: 1.5rem;
-    font-weight: 600;
-    color: var(--text-muted);
-  }
-
-  .roi-note {
-    font-size: 0.85rem;
-    color: var(--text-muted);
-    margin-top: 24px;
-    padding-top: 16px;
-    border-top: 1px solid var(--glass-border);
-  }
-
-  /* Guarantee Section */
-  .guarantee-section {
-    margin-bottom: 60px;
-  }
-
-  .guarantee-card {
-    text-align: center;
-    padding: 48px;
-    background: linear-gradient(135deg, rgba(0, 96, 100, 0.08) 0%, rgba(0, 96, 100, 0.02) 100%);
-    border: 2px solid var(--oceanic-teal);
-    border-radius: 24px;
-  }
-
-  .guarantee-icon {
-    width: 80px;
-    height: 80px;
-    background: white;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0 auto 20px;
-    color: var(--oceanic-teal);
-    box-shadow: 0 4px 20px rgba(0, 96, 100, 0.15);
-  }
-
-  .guarantee-card h2 {
-    font-size: 1.75rem;
-    font-weight: 700;
-    color: var(--navy-900);
-    margin-bottom: 16px;
-  }
-
-  .guarantee-text {
-    font-size: 1.1rem;
-    color: var(--text-secondary);
-    line-height: 1.7;
-    max-width: 600px;
-    margin: 0 auto 32px;
-  }
-
-  .guarantee-points {
-    display: flex;
-    justify-content: center;
-    gap: 32px;
-    flex-wrap: wrap;
-  }
-
-  .guarantee-point {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 15px;
-    font-weight: 500;
-    color: var(--navy-900);
-  }
-
-  .point-check {
-    color: var(--oceanic-teal);
-    font-weight: 600;
-  }
-
-  /* Cost Comparison */
-  .cost-comparison {
+  .pricing {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 24px;
-    margin-top: 32px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 7%;
+    padding-block: clamp(40px, 6vh, 88px);
+    overflow-wrap: anywhere;
   }
-
-  .cost-card {
-    background: white;
-    border: 1px solid var(--glass-border);
-    border-radius: 16px;
-    padding: 28px;
-    text-align: center;
-    position: relative;
-  }
-
-  .cost-card.highlight {
-    border: 2px solid var(--oceanic-teal);
-    box-shadow: 0 8px 32px rgba(0, 96, 100, 0.15);
-  }
-
-  .best-value {
-    position: absolute;
-    top: -12px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: var(--oceanic-teal);
-    color: white;
-    font-size: 12px;
-    font-weight: 600;
-    padding: 4px 16px;
-    border-radius: 999px;
-  }
-
-  .cost-card h3 {
-    font-size: 1.1rem;
-    font-weight: 600;
-    color: var(--navy-900);
-    margin-bottom: 16px;
-  }
-
-  .cost-value {
-    font-size: 2rem;
-    font-weight: 800;
-    color: var(--navy-900);
-    margin-bottom: 20px;
-  }
-
-  .cost-value span {
-    font-size: 1rem;
-    font-weight: 500;
-    color: var(--text-muted);
-  }
-
-  .cost-card.highlight .cost-value {
-    color: var(--oceanic-teal);
-  }
-
-  .cost-details {
-    list-style: none;
-    padding: 0;
+  h1 {
+    font-size: clamp(2rem, 3.65vw, 3.375rem);
+    line-height: 1.1;
+    letter-spacing: -.04em;
     margin: 0;
-    text-align: left;
   }
-
-  .cost-details li {
-    padding: 8px 0;
-    font-size: 0.9rem;
-    color: var(--text-secondary);
-    border-bottom: 1px solid var(--glass-border);
+  .prompt { margin: 14px 0 0; font-size: clamp(1rem, 1.4vw, 1.21rem); }
+  [data-price-context] { margin: 4px 0 0; color: var(--sea); font-weight: 600; }
+  [data-price-context] button { min-height: 44px; margin-inline-start: 12px; font-size: .92rem; }
+  ul { margin: 26px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+  [data-price-context]:not([hidden]) + ul { margin-top: 8px; }
+  li { margin: 0; padding: 0; border-bottom: 1px solid var(--line); }
+  li a {
+    display: grid;
+    align-items: center;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 18px;
+    padding: clamp(15px, 2.2vh, 24px) 5px clamp(15px, 2.2vh, 24px) 0;
+    color: var(--ink);
   }
-
-  .cost-details li:last-child {
-    border-bottom: none;
-  }
-
-  .savings {
-    margin-top: 16px;
-    padding: 10px;
-    background: rgba(0, 96, 100, 0.08);
-    border-radius: 8px;
-    font-size: 0.9rem;
+  .name { font-size: clamp(1.4rem, 1.95vw, 1.8rem); font-weight: 700; line-height: 1.2; letter-spacing: -.035em; }
+  .summary { grid-column: 1 / -1; font-size: 1rem; line-height: 1.46; color: var(--copy); text-wrap: pretty; }
+  .basis { display: block; margin-top: 4px; font-size: .92rem; font-weight: 600; color: var(--sea); }
+  li svg { color: var(--sea); }
+  li a:is(:hover,:focus-visible) .name, li a[data-chosen] .name { color: var(--sea); }
+  .call { margin: 19px 0 0; }
+  .call a, #edit-costs button { display: inline-flex; align-items: center; min-height: 44px; }
+  .comparison img { width: 100%; aspect-ratio: 1.35; object-fit: cover; border-radius: 16px; }
+  .hiring { margin: 28px 0 0; display: grid; grid-template-columns: minmax(0, 1fr); }
+  /* Keep the field in place while the visitor is between two valid amounts. */
+  figcaption, #cost-prompt, #cost-error { grid-area: 1 / 1; }
+  #cost-prompt, #cost-error { align-self: center; margin: 0; }
+  figcaption { margin: 0; }
+  .annual { margin: 0 0 8px; font-size: clamp(1.35rem, 1.95vw, 1.8rem); line-height: 1.28; letter-spacing: -.03em; color: var(--ink); text-wrap: balance; }
+  .annual strong { font-weight: 700; color: var(--sea); }
+  output, #pay-example, .costFields input { font-variant-numeric: tabular-nums; }
+  .comparisonNote { font-size: .96rem; max-width: 52ch; margin: 0; }
+  #cost-error { color: #932817; font-weight: 600; }
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: fit-content;
+    color: var(--sea);
+    cursor: pointer;
     font-weight: 600;
-    color: var(--oceanic-teal);
+    line-height: 1.5;
+    padding-block: 12px;
   }
-
-  .faq-section {
-    margin-bottom: 60px;
+  summary::-webkit-details-marker { display: none; }
+  summary::after {
+    content: '';
+    flex: none;
+    width: .44em;
+    height: .44em;
+    border: solid currentColor;
+    border-width: 0 1.7px 1.7px 0;
+    transform: translateY(-2px) rotate(45deg);
   }
-
-  .cta-section {
-    margin-bottom: 40px;
+  details[open] summary::after { transform: translateY(2px) rotate(225deg); }
+  summary:hover { text-decoration: underline; text-underline-offset: 4px; }
+  #edit-costs { font-size: .94rem; }
+  #edit-costs p { margin: 8px 0 0; }
+  .costFields, .costLinks { display: flex; flex-wrap: wrap; align-items: end; gap: 0 20px; }
+  .costLinks { margin-top: 4px; }
+  .costLinks a { display: inline-flex; align-items: center; min-height: 44px; }
+  .costFields label { flex: 1 1 15rem; min-width: 0; font-size: .9rem; font-weight: 600; }
+  .costFields label > span { display: flex; align-items: center; gap: 6px; margin-top: 6px; padding-inline: 12px; border: 1px solid #85969b; border-radius: 8px; }
+  .costFields label > span:has([aria-invalid="true"]) { border-color: #932817; }
+  .costFields input { min-width: 0; width: 100%; font-size: 1rem; min-height: 46px; }
+  @media (prefers-reduced-motion: no-preference) {
+    li svg { transition: transform .22s cubic-bezier(.16,1,.3,1); }
+    li a:is(:hover,:focus-visible) svg { transform: translateX(4px); }
   }
-
-  @media (max-width: 768px) {
-    .roi-example {
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .roi-operator {
-      transform: rotate(90deg);
-    }
-
-    .cost-comparison {
-      grid-template-columns: 1fr;
-    }
+  @media (min-width: 460px) {
+    .annual strong { display: block; }
+  }
+  @media (min-width: 841px) and (max-width: 1000px) {
+    .comparisonNote { min-height: 3lh; }
+  }
+  @media (max-width: 840px) {
+    .pricing { grid-template-columns: minmax(0, 1fr); max-width: 620px; gap: 36px; padding-block: 32px 48px; }
+    h1 { font-size: clamp(1.55rem, 7.4vw, 3.2rem); }
+    .comparison { display: flex; flex-direction: column; gap: 19px; }
+    .comparison img { aspect-ratio: 1.65; order: 1; }
+    .hiring { margin: 0; }
+    .call { margin-top: 12px; }
+  }
+  @media (max-width: 540px) {
+    .pricing { gap: 24px; padding-top: 24px; }
+    .prompt { margin-top: 10px; }
+    ul { margin-top: 18px; }
+    li a { gap: 5px 12px; padding-block: 15px; }
+    .summary { font-size: .97rem; }
+    .basis { font-size: .89rem; }
+  }
+  @media (max-width: 540px) and (max-height: 670px) {
+    .pricing { padding-top: 18px; }
+    .prompt { margin-top: 6px; }
+    ul { margin-top: 14px; }
+    li a { padding-block: 11px; gap: 3px 12px; }
+    .name { font-size: 1.26rem; }
+    .summary { font-size: .95rem; line-height: 1.4; }
+    .basis { font-size: .875rem; }
   }
 </style>
-
-<script is:inline>
-  // PostHog: track pricing CTA clicks
-  document.addEventListener('DOMContentLoaded', function () {
-    // Track the enterprise CTA
-    const enterpriseCta = document.querySelector('.enterprise-cta');
-    if (enterpriseCta) {
-      enterpriseCta.addEventListener('click', function () {
-        if (window.posthog) {
-          window.posthog.capture('pricing_cta_clicked', {
-            plan_name: 'Enterprise',
-            cta_text: enterpriseCta.textContent ? enterpriseCta.textContent.trim() : '',
-            cta_href: enterpriseCta.getAttribute('href') || ''
-          });
-        }
-      });
-    }
-
-    // Track tier CTA buttons inside the pricing grid
-    document.querySelectorAll('.pricing-section .pricing-card a, .pricing-section .pricing-card button').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        const card = btn.closest('.pricing-card');
-        const planName = card && card.querySelector('h3') ? card.querySelector('h3').textContent.trim() : 'unknown';
-        if (window.posthog) {
-          window.posthog.capture('pricing_cta_clicked', {
-            plan_name: planName,
-            cta_text: btn.textContent ? btn.textContent.trim() : '',
-            cta_href: btn.getAttribute('href') || ''
-          });
-        }
-      });
-    });
-  });
-</script>

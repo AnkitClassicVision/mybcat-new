@@ -4,7 +4,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { BOOKING_LABEL, BOOKING_PATH, CONFIDENTIAL_LABEL, bookingHref, blogTopCta } from '../../src/utils/booking.mjs';
+import { BOOKING_LABEL, BOOKING_PATH, CONFIDENTIAL_LABEL, bookingHref, blogTopCta, labelArticleBookings } from '../../src/utils/booking.mjs';
 
 // One booking route: every discovery-call CTA goes through /book/discovery with a
 // src naming the page and position, and each page in the booking set shows one
@@ -101,6 +101,18 @@ test('no source file in the booking set links straight to the calendar', () => {
   for (const file of SOURCES) assert.doesNotMatch(read(file), CALENDAR, file);
 });
 
+test('kit booking links keep the confirmation page open while the visitor schedules', (t) => {
+  if (!fs.existsSync(path.join(built, 'index.html'))) return t.skip('run astro build first');
+  for (const [folder, campaign] of [['', 'idoc-qr'], ['booth', 'idoc-booth'], ['follow-up', 'idoc-followup']]) {
+    const html = fs.readFileSync(path.join(built, 'idoc-connections-2026', folder, 'index.html'), 'utf8');
+    const thanks = html.match(/<p\b[^>]*\bid="idoc-kit-thanks"[^>]*>([\s\S]*?)<\/p>/)?.[1];
+    const link = thanks?.match(/<a\b[^>]*>/)?.[0];
+    assert.ok(link?.includes(`href="${bookingHref(campaign)}"`), campaign);
+    assert.match(link, /\btarget="_blank"/, campaign);
+    assert.match(link, /\brel="[^"]*\bnoopener\b/, campaign);
+  }
+});
+
 test('built pages: one first-screen booking CTA with the shared label, and no bypass', (t) => {
   if (!fs.existsSync(path.join(built, 'index.html'))) {
     t.skip('no build output; run astro build first');
@@ -118,10 +130,14 @@ test('built pages: one first-screen booking CTA with the shared label, and no by
     assert.ok(firstH2 < 0 || cta.index < main + firstH2, `${page}: ${src} sits above the first section heading`);
   }
   const home = fs.readFileSync(path.join(built, 'index.html'), 'utf8');
-  const heroGroup = home.slice(home.indexOf('hero-cta-group'), home.indexOf('</div>', home.indexOf('hero-cta-group')));
+  const heroGroup = home.slice(home.indexOf('class="actions"'), home.indexOf('</div>', home.indexOf('class="actions"')));
   const order = links(heroGroup).map((l) => l.text);
-  assert.deepEqual(order, [BOOKING_LABEL, 'Get Started', 'See How It Works'], 'home hero links, booking first');
-  assert.ok(home.indexOf('hero-cta-group') < home.indexOf('hero-benefit-bar'), 'home tick list sits below the buttons');
+  assert.deepEqual(order, [BOOKING_LABEL, 'See how it works'], 'home hero links, booking first');
+  assert.equal(links(heroGroup)[1].href, '#work');
+  const work = home.indexOf('id="work"');
+  const proof = home.indexOf('id="interview"');
+  assert.ok(work > home.indexOf('class="actions"') && proof > work, 'the practice example and interview follow the hero');
+  assert.ok(links(home.slice(proof)).some(link => link.href === '/case-studies/dittman-eye-care/'));
   const transitions = fs.readFileSync(path.join(built, 'optometry-practice-transitions/index.html'), 'utf8');
   assert.match(transitions, /href="#transition-form-title"[^>]*>Start the confidential inquiry</);
 });
@@ -157,4 +173,20 @@ test('built blog posts: no top booking link off-audience, the confidential link 
     assert.ok(confidential, `${slug} has the confidential link at the top`);
     assert.match(confidential.href, /^\/optometry-practice-transitions\//);
   }
+});
+
+test('article renderer labels legacy booking anchors without rewriting existing sources or copy', () => {
+  const anchors = [
+    ['<a href="https://mybcat.com/book/discovery">Schedule</a>', '<a href="/book/discovery?src=blog-body">Schedule</a>'],
+    ["<a class='cta' href='/book/discovery/'>Talk</a>", "<a class='cta' href='/book/discovery?src=blog-body'>Talk</a>"],
+  ];
+  for (const [before, after] of anchors) {
+    assert.equal(labelArticleBookings(before), after);
+    assert.equal(labelArticleBookings(after), after);
+  }
+  for (const keep of [
+    '<a href="/book/discovery?src=blog-top">Book</a>',
+    '<a href="https://elsewhere.example/book/discovery">Book</a>',
+    '<p>https://mybcat.com/book/discovery</p>',
+  ]) assert.equal(labelArticleBookings(keep), keep);
 });

@@ -1,0 +1,66 @@
+---
+import Studio from '@/layouts/Studio.astro';
+import InterviewVideo from '@/components/InterviewVideo.astro';
+import { getCaseStudyBySlug } from '@data/case-studies';
+import { company } from '@data/company';
+import { generateArticleSchema, generateBreadcrumbSchema, serializeSchema } from '@utils/schema';
+
+const study = getCaseStudyBySlug('dittman-eye-care')!;
+const pageTitle = `${study.seoTitle} | MyBCAT`;
+const metaDescription = study.seoDescription!;
+const url = new URL(Astro.url.pathname, company.site.url).href;
+const articleSchema = generateArticleSchema({
+  headline: study.title,
+  description: metaDescription,
+  image: study.featuredImage!,
+  author: 'MyBCAT Team',
+  datePublished: '2025-12-19',
+  dateModified: '2026-12-16',
+  url,
+});
+const breadcrumbs = [
+  { name: 'Home', url: '/' },
+  { name: 'Case Studies', url: '/case-studies/' },
+  { name: study.client }
+];
+---
+
+<Studio title={pageTitle} description={metaDescription} image="/media/final-optimized-landscape.webp">
+  <Fragment slot="head">
+    <script is:inline type="application/ld+json" set:html={serializeSchema(articleSchema)} />
+    <script is:inline type="application/ld+json" set:html={serializeSchema(generateBreadcrumbSchema(breadcrumbs, url))} />
+  </Fragment>
+  <section class="entry wrap">
+    <a href="/case-studies/" class="kicker">Practice stories / {study.location}</a>
+    <h1>{study.title}</h1>
+    <p>{study.challenge}</p>
+  </section>
+  <section id="interview" class="wrap section quote story">
+    <div>
+      <div class="kicker">From the interview at 1:11</div>
+      <blockquote>“{study.testimonial.quote}”</blockquote>
+      <p><strong>{study.testimonial.author}</strong><br />{study.client}</p>
+    </div>
+    <InterviewVideo />
+  </section>
+  <section class="mist">
+    <div class="wrap section split">
+      <div>
+        <h2>What changed at the practice?</h2>
+        <p>{study.solution}</p>
+        <p>{study.results}</p>
+      </div>
+      <div class="pathlist">
+        <a href="/solutions/medical-answering-service/">How we handle calls</a>
+        <a href="/solutions/billing-support/">How we help with billing</a>
+        <a href="/pricing/">See pricing</a>
+      </div>
+    </div>
+  </section>
+  <section class="endcap">
+    <div class="wrap">
+      <h2>Which job is hard to staff at your office?</h2>
+      <a class="btn white" href="/contact/?interest=operations">Talk to our team</a>
+    </div>
+  </section>
+</Studio>

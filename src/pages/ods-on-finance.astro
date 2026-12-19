@@ -1,4 +1,5 @@
 ---
+import { bookingHref } from '@utils/booking.mjs';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Card from '@/components/Card.astro';
 import Button from '@/components/Button.astro';
@@ -30,8 +31,8 @@ const description = 'ODs on Finance members can book a MyBCAT discovery call and
           </div>
 
           <p class="eyebrow">Exclusive for ODs on Finance members</p>
-          <h1 id="page-title">Get your tasks completed, your books full, and get results for less than $10 an hour.</h1>
-          <p class="lead">Instead of just another person to manage who isn't even in your office.</p>
+          <h1 id="page-title">Get help with calls and save $250 on setup.</h1>
+          <p class="lead">Tell us when the phones get busy. We’ll go over the work we can take on, your quote and how to use your member offer.</p>
           <img class="hero-photo" src="/images/landing/partner-lp/reception.webp" alt="Bright optometry practice reception area" width="1200" height="800" />
           <div class="trust-row">
             <img src="/images/ankit_headshot.webp" alt="Ankit Patel" width="72" height="72" />
@@ -61,7 +62,8 @@ const description = 'ODs on Finance members can book a MyBCAT discovery call and
             <p>Tell us about your practice. Your calendar opens next.</p>
 
             <noscript><p class="form-noscript">This form needs JavaScript. Please turn it on, or email us at <a href="mailto:hello@mybcat.com">hello@mybcat.com</a>.</p></noscript>
-            <form id="contact-form" method="post" action="javascript:void(0)" novalidate>
+            <form class="ph-no-capture inspectletIgnore" data-campaign="odof" id="contact-form" method="post" action="javascript:void(0)" novalidate>
+              <input type="text" name="fax" hidden tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none" />
               <div class="field-grid">
                 <label>First name <span class="required-mark" aria-hidden="true">*</span><input id="cf-firstname" name="firstname" autocomplete="given-name" required /></label>
                 <label>Last name <span class="required-mark" aria-hidden="true">*</span><input id="cf-lastname" name="lastname" autocomplete="family-name" required /></label>
@@ -80,17 +82,18 @@ const description = 'ODs on Finance members can book a MyBCAT discovery call and
               <input type="hidden" name="promo_code" value="ODF" />
               <input type="hidden" name="utm_source" value="odof" />
               <p class="legal">Do not include patient information. See our <a href="/privacy-policy/">Privacy Policy</a>.</p>
-              <Button type="submit" variant="primary">Schedule Discovery Call</Button>
+              <Button type="submit" variant="primary">Send details and choose a time</Button>
+              <p class="intake-status" role="status" tabindex="-1" hidden></p>
             </form>
+            <p><a href={bookingHref('odof-direct')}>Book directly without sending these details</a></p>
           </div>
 
           <div id="post-submit-state" class="post-submit-state" hidden>
             <p class="card-kicker">Choose your time</p>
-            <h2>Pick a 30 min Discovery call</h2>
-            <p>Meet with My Business Care Team on Google Meet.</p>
-            <p id="intake-status" class="intake-status" aria-live="polite"></p>
-            <iframe id="meetings-iframe" title="Schedule a MyBCAT Discovery call" loading="lazy"></iframe>
-            <p class="calendar-help">Calendar trouble? <a href="https://mybcat.com/book/discovery">Open the booking page</a> or <a href="/contact/">contact our team</a>.</p>
+            <h2>Book your discovery call</h2>
+            <p>We received your details. Pick a time for a 30-minute call on Google Meet.</p>
+            <p class="calendar-help"><a href={bookingHref('odof-calendar')} target="_blank" rel="noopener">Open Google Calendar in a new tab</a> or <a href="/contact/">contact our team</a>.</p>
+            <iframe id="meetings-iframe" data-schedule="https://calendar.google.com/calendar/appointments/schedules/AcZssZ21kmAUBj4aZSq7DYPJ4jkhMAVh400vqdkedNXshigCOXwWVU87EvvK4as9dXOlAqZYOruIhLog" title="Schedule a MyBCAT Discovery call" loading="lazy"></iframe>
           </div>
           </Card>
         </div>
@@ -102,9 +105,9 @@ const description = 'ODs on Finance members can book a MyBCAT discovery call and
         <p class="section-eyebrow">Built for independent optometry</p>
         <h2 id="benefits-title">Support without another staffing burden</h2>
         <div class="card-grid">
-          <article><span>01</span><h3>Optometry-specialized agents</h3><p>Trained for the field, not a generic VA.</p></article>
-          <article><span>02</span><h3>All-inclusive management</h3><p>We hire, train, supervise, and replace.</p></article>
-          <article><span>03</span><h3>Coverage that does not leave with one person</h3><p>Backup is automatic.</p></article>
+          <article><span>01</span><h3>Help with eye care calls</h3><p>We follow your rules for exams, insurance and orders.</p></article>
+          <article><span>02</span><h3>Team management</h3><p>MyBCAT hires, trains and supervises the team.</p></article>
+          <article><span>03</span><h3>Backup coverage</h3><p>Plan who takes calls when someone is out.</p></article>
         </div>
       </div>
     </section>
@@ -113,15 +116,15 @@ const description = 'ODs on Finance members can book a MyBCAT discovery call and
       <div class="shell">
         <p class="section-eyebrow">Compare the models</p>
         <h2 id="comparison-title">Move the management load off your desk</h2>
-        <div class="table-wrap">
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Compare staffing responsibilities">
           <table>
             <thead><tr><th scope="col">Responsibility</th><th scope="col">In-house hire</th><th scope="col">Generic VA</th><th scope="col">MyBCAT</th></tr></thead>
             <tbody>
               <tr><th scope="row">Recruit / train / manage</th><td>You</td><td>You</td><td>We do</td></tr>
-              <tr><th scope="row">Optometry workflows</th><td>You train them</td><td>Maybe</td><td>Pre-trained (VSP, EyeMed, Eyefinity)</td></tr>
-              <tr><th scope="row">Sick / vacation coverage</th><td>You scramble</td><td>You scramble</td><td>Automatic backup</td></tr>
+              <tr><th scope="row">Optometry workflows</th><td>You train them</td><td>Check experience</td><td>Train on your office rules</td></tr>
+              <tr><th scope="row">Sick / vacation coverage</th><td>You arrange it</td><td>Check the agreement</td><td>Agree on backup hours</td></tr>
               <tr><th scope="row">Quality monitoring</th><td>You</td><td>You</td><td>Supervisor-managed</td></tr>
-              <tr><th scope="row">HIPAA / BAA</th><td>You</td><td>Varies</td><td>Yes</td></tr>
+              <tr><th scope="row">Access to records</th><td>Set staff permissions</td><td>Check access terms</td><td>Review access and the BAA</td></tr>
             </tbody>
           </table>
         </div>
@@ -164,83 +167,9 @@ const description = 'ODs on Finance members can book a MyBCAT discovery call and
   </main>
 
   <script>
-    const endpoint = 'https://estate-form-bridge.mybcat-estate.workers.dev';
-    const token = import.meta.env.PUBLIC_CUTOVER_FORMS_TOKEN || import.meta.env.PUBLIC_FORM_INTAKE_TOKEN || '';
-    // Every id below is rendered unconditionally by this page's own markup.
-    // The original code dereferenced each element directly, so the submit handler
-    // called preventDefault and then failed loudly if one were ever missing. A null
-    // guard here would instead let the browser post the form natively, which is a
-    // different outcome, so the lookups keep their original contract and only gain
-    // the concrete element types the handlers need.
-    const form = document.getElementById('contact-form') as HTMLFormElement;
-    const formContent = document.getElementById('form-content') as HTMLElement;
-    const postSubmitState = document.getElementById('post-submit-state') as HTMLElement;
-    const meetingsIframe = document.getElementById('meetings-iframe') as HTMLIFrameElement;
-    const phoneInput = document.getElementById('cf-phone') as HTMLInputElement;
-    const phoneError = document.getElementById('err-phone') as HTMLElement;
-    const intakeStatus = document.getElementById('intake-status') as HTMLElement;
-    const calendarUrl = 'https://calendar.google.com/calendar/appointments/schedules/AcZssZ21kmAUBj4aZSq7DYPJ4jkhMAVh400vqdkedNXshigCOXwWVU87EvvK4as9dXOlAqZYOruIhLog';
-
-    // The calendar loads without prefill: the visitor types their details into
-    // Google's own booking form. No name or email goes into the URL.
-    function showPostSubmitState() {
-      meetingsIframe.src = calendarUrl;
-      formContent.hidden = true;
-      postSubmitState.hidden = false;
-      postSubmitState.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
-    async function sendIntake(data: FormData) {
-      if (!token) {
-        intakeStatus.textContent = 'Intake token not set on this preview.';
-        intakeStatus.classList.add('is-error');
-        return;
-      }
-
-      const fieldNames = [
-        'firstname', 'lastname', 'email', 'mobilephone', 'website',
-        'number_of_locations', 'message', 'promo_code', 'utm_source'
-      ];
-      const fields = fieldNames.map((name) => ({ name, value: String(data.get(name) || '') }));
-      fields.push({ name: 'requested_meeting', value: 'Discovery' });
-      const payload = {
-        fields,
-        context: {
-          pageUri: window.location.href,
-          pageName: document.title,
-          source: 'odof'
-        }
-      };
-
-      try {
-        const res = await fetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'X-Forms-Token': token },
-          body: JSON.stringify(payload)
-        });
-        if (!res.ok) throw new Error(`Intake failed: ${res.status}`);
-        intakeStatus.textContent = 'Your details were received.';
-      } catch (error) {
-        console.error('ODF intake error', error);
-        intakeStatus.innerHTML = 'We could not send your details. Please email <a href="mailto:help@mybcat.com">help@mybcat.com</a>.';
-        intakeStatus.classList.add('is-error');
-      }
-    }
-
-    form.addEventListener('submit', (event) => {
-      event.preventDefault();
-      phoneError.textContent = '';
-      if (phoneInput.value.replace(/\D/g, '').length < 10) {
-        phoneError.textContent = 'A mobile number is required';
-        phoneInput.focus();
-        return;
-      }
-      if (!form.reportValidity()) return;
-      const data = new FormData(form);
-      showPostSubmitState();
-      void sendIntake(data);
-    });
-  </script>
+  import { bindCampaign } from '@utils/campaign-client';
+  bindCampaign();
+</script>
 </BaseLayout>
 
 <style>
@@ -283,13 +212,14 @@ const description = 'ODs on Finance members can book a MyBCAT discovery call and
   input, textarea { width: 100%; border: 1px solid rgba(39,52,60,.22); border-radius: 9px; padding: 11px 12px; background: white; color: var(--navy-900); font: inherit; font-weight: 400; }
   input:focus, textarea:focus { outline: 3px solid rgba(0,96,100,.15); border-color: var(--oceanic-teal); }
   .field-error, .is-error { color: #a33131; font-size: .76rem; font-weight: 700; }
-  .legal, .intake-status, .calendar-help { color: var(--text-secondary); font-size: .73rem; }
+  .legal, .intake-status { color: var(--text-secondary); font-size: .73rem; }
   a { color: var(--oceanic-teal); }
   .cta-button { display: inline-flex; justify-content: center; align-items: center; min-height: 50px; border: 0; border-radius: 10px; padding: 12px 22px; background: var(--oceanic-teal); color: white; font: inherit; font-weight: 800; text-decoration: none; cursor: pointer; }
   .cta-button:hover { filter: brightness(.9); transform: translateY(-1px); }
   .post-submit-state { scroll-margin-top: 80px; }
   #meetings-iframe { width: 100%; min-height: 650px; margin-top: 18px; border: 1px solid rgba(39,52,60,.13); border-radius: 12px; background: #f4f6f8; }
-  .calendar-help { margin-top: 14px; }
+  .calendar-help { margin-top: 14px; font-size: .9375rem; }
+  .calendar-help a { text-decoration: underline; text-underline-offset: .2em; }
   .section { padding: 88px 0; }
   .section h2 { max-width: 760px; margin: 8px 0 34px; color: var(--navy-900); font-size: clamp(2rem, 3.5vw, 3rem); line-height: 1.12; letter-spacing: -.03em; }
   .card-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
@@ -298,6 +228,8 @@ const description = 'ODs on Finance members can book a MyBCAT discovery call and
   .card-grid h3 { margin: 28px 0 10px; color: var(--navy-900); font-size: 1.15rem; }
   .card-grid p, .process-grid p { color: var(--text-secondary); }
   .comparison { background: white; }
+  .legal a { text-decoration: underline; text-underline-offset: .18em; }
+  .table-wrap:focus-visible { outline: 3px solid var(--oceanic-teal); outline-offset: 3px; }
   .table-wrap { overflow-x: auto; border: 1px solid rgba(39,52,60,.12); border-radius: 18px; }
   table { width: 100%; min-width: 720px; border-collapse: collapse; text-align: left; }
   th, td { padding: 17px 20px; border-bottom: 1px solid rgba(39,52,60,.1); }

@@ -21,12 +21,15 @@ export interface PricingTier {
   popular?: boolean;
 }
 
+export const pricingSummary = 'Your quote depends on the work, the tools and the team your practice needs.';
+export const pricingNote = 'Ask for a written quote that lists setup fees, software and ongoing support.';
+
 export const pricingTiers: PricingTier[] = [
   {
     name: 'Starter',
     slug: 'starter',
-    price: 'Starting at $10',
-    period: '/hr',
+    price: 'Request a quote',
+    period: '',
     description: 'Perfect for practices ready to capture every call around the clock.',
     features: [
       'All calls answered 24/7',
@@ -41,8 +44,8 @@ export const pricingTiers: PricingTier[] = [
   {
     name: 'Scale',
     slug: 'scale',
-    price: 'Starting at $10',
-    period: '/hr',
+    price: 'Request a quote',
+    period: '',
     description: 'For practices ready to scale with customizable workflows and full front desk support.',
     features: [
       '24/7 coverage with moderate customization',
@@ -59,8 +62,8 @@ export const pricingTiers: PricingTier[] = [
   {
     name: 'Enterprise',
     slug: 'enterprise',
-    price: 'Starting at $10',
-    period: '/hr',
+    price: 'Request a quote',
+    period: '',
     description: 'Multi-location groups with full virtual team support and complete customization.',
     features: [
       'Everything in Scale',

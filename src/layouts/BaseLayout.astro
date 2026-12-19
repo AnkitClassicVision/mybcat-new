@@ -10,6 +10,7 @@ import GoogleTagManager from '@/components/GoogleTagManager.astro';
 import GoogleTagManagerNoScript from '@/components/GoogleTagManagerNoScript.astro';
 import PostHog from '@/components/PostHog.astro';
 import AttributionCapture from '@/components/AttributionCapture.astro';
+import InquiryPreview from '@/components/InquiryPreview.astro';
 import { company } from '@data/company';
 import { generateOrganizationSchema, generateWebSiteSchema, serializeSchema } from '@utils/schema';
 
@@ -237,5 +238,6 @@ const shouldPreloadLogo = navMode !== 'hidden';
 
   {/* GTM moved to end of body for better FCP */}
   {!disableTracking && <GoogleTagManager />}
+  <InquiryPreview />
 </body>
 </html>

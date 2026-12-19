@@ -1,23 +1,53 @@
 ---
-/**
- * Google Tag Manager Component
- * Deferred analytics loading. The container loads only after explicit
- * analytics consent or a meaningful user interaction.
- *
- * GTM Container: GTM-MFK3VKPN
- */
+import { analyticsSettings, isLeadPage } from '../utils/analytics-settings.mjs';
 
-const GTM_ID = 'GTM-MFK3VKPN';
+const { container: GTM_ID } = analyticsSettings({ ...import.meta.env, VERCEL_ENV: process.env.VERCEL_ENV });
+const protectLead = isLeadPage(Astro.url.pathname);
+const contact = Astro.url.pathname.replace(/\/?$/, '/') === '/contact/';
+const insightsPath = process.env.VERCEL_ENV === 'production' ? Astro.url.pathname : '';
 ---
 
-<!-- Google Tag Manager - deferred until consent or meaningful interaction -->
-<script is:inline define:vars={{ GTM_ID }}>
+<!-- Google Tag Manager loads after consent or meaningful interaction. -->
+<script is:inline define:vars={{ GTM_ID, protectLead, contact, insightsPath }}>
+  // Ads can read the browser's full URL independently of GA4's page_location.
+  // Leave unrecognized or sensitive links intact and keep Google off those pages.
+  function safeLeadLink(href) {
+    if (!href) return true;
+    try {
+      const url = new URL(href);
+      if (url.username || url.password || /@|%|\d{7}/.test(url.pathname + url.hash)) return false;
+      for (const [key, value] of url.searchParams) {
+        if (/^(?:gclid|gbraid|wbraid|msclkid|fbclid)$/.test(key)) {
+          if (!/^[a-zA-Z0-9_~-]{1,256}$/.test(value) || /^\d{7,}$/.test(value)) return false;
+        } else if (
+          !/^(?:utm_(?:source|medium|campaign|content|term)|interest|workflow|episode|src|variant|promo|issue|mode)$/.test(key) ||
+          !/^[a-zA-Z0-9_.-]{1,64}$/.test(value) || value.replace(/\D/g, '').length >= 7
+        ) return false;
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  }
   function loadGTM() {
-    if (window.__gtmLoaded) return;
+    if (!GTM_ID || window.__gtmLoaded) return;
+    if (protectLead && (!safeLeadLink(location.href) || !safeLeadLink(document.referrer))) return;
     window.__gtmLoaded = true;
 
     window.dataLayer = window.dataLayer || [];
-    window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+    if (protectLead) {
+      // Queue the restrictions before any tag can inspect form fields.
+      // Google expects the gtag Arguments object.
+      // eslint-disable-next-line prefer-rest-params
+      function setConsent() { window.dataLayer.push(arguments); }
+      setConsent('consent', 'default', { ad_user_data: 'denied' });
+      window.dataLayer.push({ 'gtm.blocklist': ['html', 'nonGoogleScripts', 'nonGooglePixels'] });
+      setConsent('set', { page_location: location.origin + location.pathname });
+      // The published container turns a Contact page_view into a conversion.
+      // Count generate_lead only after the server returns a matching receipt.
+      if (contact) setConsent('set', 'send_page_view', false);
+    }
+    window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
     const script = document.createElement('script');
     script.async = true;
     script.src = 'https://www.googletagmanager.com/gtm.js?id=' + GTM_ID;
@@ -28,4 +58,26 @@ const GTM_ID = 'GTM-MFK3VKPN';
   ['pointerdown', 'keydown', 'touchstart'].forEach(function(eventName) {
     document.addEventListener(eventName, loadGTM, { once: true, passive: true });
   });
+
+  // Vercel's automatic script includes the full URL. Check the referrer before
+  // requesting it, then send only the built page path, even after history changes.
+  function allowInsights() {
+    return (
+      insightsPath && location.pathname === insightsPath &&
+      ['https://mybcat.com', 'https://www.mybcat.com'].includes(location.origin) &&
+      !navigator.globalPrivacyControl && navigator.doNotTrack !== '1' && window.doNotTrack !== '1' &&
+      safeLeadLink(location.href) && safeLeadLink(document.referrer)
+    );
+  }
+  if (!window.va && allowInsights()) {
+    window.va = (...args) => (window.vaq = window.vaq || []).push(args);
+    window.va('beforeSend', (event) =>
+      allowInsights() ? { ...event, url: location.origin + insightsPath } : null,
+    );
+    const script = document.createElement('script');
+    script.defer = true;
+    script.referrerPolicy = 'no-referrer';
+    script.src = '/_vercel/insights/script.js';
+    document.head.appendChild(script);
+  }
 </script>

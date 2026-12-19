@@ -1,0 +1,76 @@
+---
+import JournalSearch from '@/components/blog/JournalSearch.astro';
+import JournalMatches from '@/components/blog/JournalMatches.astro';
+import Studio from '@/layouts/Studio.astro';
+import { journal } from '@utils/journal';
+import JournalCards from '@/components/blog/JournalCards.astro';
+const posts = (await journal()).filter((post) => post.group === 'Buying & selling');
+---
+
+<Studio
+  title="Buying &amp; selling Articles | MyBCAT"
+  description="Prepare for a sale, compare valuation methods and plan a smooth transition for patients and staff."
+>
+  <Fragment slot="head">
+    <script is:inline type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "name": "Buying & selling Articles | MyBCAT",
+        "description": "Prepare for a sale, compare valuation methods and plan a smooth transition for patients and staff.",
+        "isPartOf": { "@type": "WebSite", "url": "https://mybcat.com/", "name": "MyBCAT" },
+        "url": "https://mybcat.com/blog/topic/ownership/"
+      }
+    </script>
+  </Fragment>
+  <section class="journalTop">
+    <div class="wrap journalIntro">
+      <div>
+        <div class="kicker">MyBCAT blog</div>
+        <h1>Buying &amp; selling</h1>
+        <p>
+          Prepare for a sale, compare valuation methods and plan a smooth transition for patients and staff.
+        </p>
+      </div>
+      <JournalSearch />
+    </div>
+  </section>
+  <section class="wrap catalogue">
+    <div class="categories" aria-label="Browse by topic" role="navigation">
+      <a href="/blog/">All articles</a>
+      <a href="/blog/topic/ai/">AI &amp; automation</a>
+      <a href="/blog/topic/access/">Phones &amp; scheduling</a>
+      <a href="/blog/topic/recall/">Patient recall</a>
+      <a href="/blog/topic/staffing/">Staffing</a>
+      <a href="/blog/topic/practice/">Practice management</a>
+      <a href="/blog/topic/ownership/" aria-current="page">
+        Buying &amp; selling
+      </a>
+    </div>
+    <JournalMatches posts={posts} />
+    <div id="regular">
+      <div class="readhead">
+        <h2>Articles on buying &amp; selling</h2>
+        <span class="postmeta">{posts.length} articles</span>
+      </div>
+      <JournalCards articles={posts} />
+    </div>
+    <div class="exploreLinks">
+      <a href="/resources/">Selected guides</a>
+      <a href="/blog/tags/">Categories &amp; tags</a>
+      <a href="/blog/archive/">Article archive</a>
+    </div>
+  </section>
+  <section class="endcap">
+    <div class="wrap">
+      <div>
+        <div class="kicker">Practice transitions</div>
+        <h2>How will patients reach the new team?</h2>
+        <p>Explore ways to keep phones covered and scheduling consistent as staff or ownership changes.</p>
+      </div>
+      <a class="btn white" href="/solutions/medical-answering-service/">
+        Explore phone coverage
+      </a>
+    </div>
+  </section>
+</Studio>

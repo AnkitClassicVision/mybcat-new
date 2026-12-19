@@ -2,7 +2,7 @@
  * Industry data for industry landing pages
  * Each industry has specific pain points, solutions, and messaging
  */
-import { testimonials } from './testimonials';
+import { dittmanInterview, testimonials } from './testimonials';
 import { caseStudies } from './case-studies';
 
 export type DescriptionPart =
@@ -100,12 +100,7 @@ export const industries: Industry[] = [
       { label: 'Typical No-Show Rate', value: '15-25%' },
       { label: 'Calls Going to Voicemail', value: '29%' }
     ],
-    testimonial: {
-      quote: "Honestly it was a godsend. You have taken a process that we struggled with, and once we got the kinks figured out, you just run with it.",
-      author: "Dr. Michael Dittman",
-      title: "Owner",
-      company: "Dittman Eye Care (5 locations)"
-    }
+    testimonial: dittmanInterview
   },
   {
     slug: 'dental',

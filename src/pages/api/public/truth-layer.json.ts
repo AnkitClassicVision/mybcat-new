@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { company } from '@data/company';
+import { pricingSummary, pricingNote } from '@data/pricing';
 
 export const prerender = true;
 
@@ -65,9 +66,9 @@ const truthLayer = {
       status: 'publicly supported',
     },
     {
-      claim: 'MyBCAT pricing is tiered by scope, with public starting points shown on the pricing page.',
+      claim: pricingSummary,
       evidenceUrls: [`${company.site.url}/pricing/`],
-      constraint: 'Published prices are starting points. Final pricing depends on call volume, location count, coverage hours, workflow complexity, integrations, and implementation scope.',
+      constraint: pricingNote,
       status: 'publicly supported with quote required',
     },
     {

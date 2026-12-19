@@ -1,0 +1,24 @@
+---
+import { dittmanInterview } from '@data/testimonials';
+import InterviewVideo from './InterviewVideo.astro';
+
+interface Props {
+  fullStoryLink?: boolean;
+}
+const { fullStoryLink = false } = Astro.props;
+---
+<section id="interview" class:list={['wrap section quote', { story: fullStoryLink }]}>
+  <div>
+    <div class="kicker">From an optometrist</div>
+    <blockquote>“{dittmanInterview.quote}”</blockquote>
+    <p>
+      <strong>{dittmanInterview.author}</strong>
+      <br />
+      {dittmanInterview.company}, Pennsylvania
+    </p>
+    <a href={fullStoryLink ? '/case-studies/dittman-eye-care/' : '/case-studies/'} class="text">
+      {fullStoryLink ? 'Read the full Dittman case study' : 'Read the practice story'}
+    </a>
+  </div>
+  <InterviewVideo />
+</section>

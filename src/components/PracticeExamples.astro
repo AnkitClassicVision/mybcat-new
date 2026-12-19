@@ -1,0 +1,20 @@
+---
+import { problems } from '@data/practice-solutions';
+import examples from '@data/practice-examples.json';
+
+const services = [
+  ['operations', 'Do it', 'for me'],
+  ['shared', 'Share', 'the work'],
+  ['implementation', 'Automate', 'with AI'],
+  ['training', 'Train', 'my team'],
+];
+---
+<div class="ownershipModes" role="group" aria-labelledby="help-question">
+  <span id="help-question">How can we help?</span>
+  {services.map(([mode, action, detail]) => (
+    <button type="button" data-mode={mode} aria-controls="sample-owner" aria-pressed={mode === 'operations' ? 'true' : 'false'}>
+      {action} <span>{detail}</span>
+    </button>
+  ))}
+</div>
+<script is:inline type="application/json" id="scopeData" set:html={JSON.stringify({ examples, problems }).replaceAll('<', '\\u003c')} />

@@ -16,12 +16,17 @@ export interface Testimonial {
   videoPoster?: string;
 }
 
+// The practice and the two services are named in the recording at 1:11.
+export const dittmanInterview = {
+  quote: "So we use your services for call center and billing. And honestly, it was a godsend when we brought them in.",
+  author: "Dr. Michael Dittman",
+  title: "Optometrist",
+  company: "Dittman EyeCare",
+};
+
 export const testimonials: Testimonial[] = [
   {
-    quote: "Honestly it was a godsend when we brought them in. You have taken a process that we were challenged with, we struggled, and once we got the little kinks figured out, you just run with it.",
-    author: "Dr. Michael Dittman",
-    title: "Owner",
-    company: "Dittman Eye Care (5 locations)",
+    ...dittmanInterview,
     industry: "optometry",
     initials: "MD",
     featured: true,

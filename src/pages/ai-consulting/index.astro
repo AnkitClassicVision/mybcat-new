@@ -1,0 +1,476 @@
+---
+import Studio from '@/layouts/Studio.astro';
+---
+
+<Studio
+  title="AI Consulting for Optometry Practices &amp; Optical Teams | MyBCAT"
+  description="Choose an AI project for your eye care practice. Map one workflow, compare tools and design a pilot with clear staff responsibilities and success measures."
+  image="/media/ankit.webp"
+>
+  <Fragment slot="head">
+    <script is:inline type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Service",
+        "name": "AI Consulting for Optometry Practices & Optical Teams | MyBCAT",
+        "description": "Choose an AI project for your eye care practice. Map one workflow, compare tools and design a pilot with clear staff responsibilities and success measures.",
+        "isPartOf": { "@type": "WebSite", "url": "https://mybcat.com/", "name": "MyBCAT" },
+        "serviceType": "AI consulting for optometry practices",
+        "provider": {
+          "@type": "Organization",
+          "name": "My Business Care Team",
+          "url": "https://mybcat.com/"
+        },
+        "audience": { "@type": "BusinessAudience", "audienceType": "Optometry practices and optical teams" },
+        "image": "https://mybcat.com/media/ankit.webp",
+        "url": "https://mybcat.com/ai-consulting/"
+      }
+    </script>
+  </Fragment>
+  <section class="adviceHero">
+    <div class="wrap adviceIntro">
+      <div>
+        <div class="kicker">
+          <svg
+            class="ico i-glasses"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="5.5" cy="14" r="4.5" />
+            <circle cx="18.5" cy="14" r="4.5" />
+            <path d="M10 14q2-3 4 0M1 13l2-7q.5-2 3-1m17 8-2-7q-.5-2-3-1" />
+          </svg>{' '}
+          AI consulting for optometry
+        </div>
+
+        <h1>
+          Would AI save time <span>or add more work?</span>
+        </h1>
+
+        <p>
+          An instant reply can still take ten minutes to fix. We’ll test one task against the way you do it
+          today, including the time it takes to review and correct the result.
+        </p>
+
+        <div class="actions">
+          <a href="/contact/?interest=consulting" class="btn primary">
+            Discuss my project
+          </a>
+          <a href="#examples" class="btn secondary">
+            See examples
+          </a>
+        </div>
+      </div>
+
+      <div class="advisor">
+        <img
+          src="/media/ankit.webp"
+          fetchpriority="high"
+          alt="Ankit Patel in the Classic Vision Care optical showroom"
+        />
+        <div>
+          <strong>Ankit Patel</strong>
+          <span>MyBCAT founder and co-founder of Classic Vision Care</span>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="wrap section split detail">
+    <div>
+      <div class="kicker">What you take away</div>
+      <h2>A decision about one process.</h2>
+    </div>
+    <div>
+      <p>
+        We map today’s steps, identify what a person must approve and estimate the time left after review. If
+        a simpler rule is enough, you can stop there.
+      </p>
+      <p>
+        Ready to put a plan into use? We can{' '}
+        <a href="/ai-implementation/">configure a practice-owned AI workspace</a>,{' '}
+        <a href="/optometry-staff-training/">train your staff</a> or{' '}
+        <a href="/practice-operations/">assign our people to the work</a>.
+      </p>
+    </div>
+  </section>
+  <section id="examples" class="wrap section usecases">
+    <div class="kicker">Example projects</div>
+    <h2>Which task takes too much time?</h2>
+
+    <div class="usegrid">
+      <div class="usechoices" role="group" aria-label="Example workflows">
+        <button type="button" data-example="calls" aria-controls="case-calls" aria-pressed="true">
+          <svg
+            class="ico i-phone"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M7 3H4a2 2 0 0 0-2 2c0 9 8 17 17 17a2 2 0 0 0 2-2v-3l-5-2-2 2c-3-1-6-4-7-7l2-2zM14 3c4 0 7 3 7 7m-7-3a3 3 0 0 1 3 3" />
+          </svg>
+          Missed calls
+        </button>
+        <button type="button" data-example="recall" aria-controls="case-recall" aria-pressed="false">
+          <svg
+            class="ico i-recall"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M4 5v6h6m-6 0a8.5 8.5 0 1 1 1 6M12 8v5l3 2" />
+          </svg>
+          Patient recall
+        </button>
+        <button type="button" data-example="optical" aria-controls="case-optical" aria-pressed="false">
+          <svg
+            class="ico i-glasses"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="5.5" cy="14" r="4.5" />
+            <circle cx="18.5" cy="14" r="4.5" />
+            <path d="M10 14q2-3 4 0M1 13l2-7q.5-2 3-1m17 8-2-7q-.5-2-3-1" />
+          </svg>
+          Eyewear orders
+        </button>
+        <button type="button" data-example="benefits" aria-controls="case-benefits" aria-pressed="false">
+          <svg
+            class="ico i-shield"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 2 3 6v5c0 6 6 10 9 11 3-1 9-5 9-11V6z" />
+            <path d="m8 12 2.5 2.5L16 9" />
+          </svg>
+          Insurance
+        </button>
+      </div>
+      <div class="examplebox" aria-live="polite">
+        <div id="case-calls" class="example">
+          <h3>Which callers still need a response?</h3>
+          <dl>
+            <dt>AI could help</dt>
+            <dd>Group repeat calls, flag appointment requests and draft a prioritized callback list.</dd>
+            <dt>Staff decide</dt>
+            <dd>A coordinator checks whether the patient already booked before returning the call.</dd>
+            <dt>What to track</dt>
+            <dd>Completed exams per 100 unresolved appointment requests. Check for duplicate callbacks.</dd>
+          </dl>
+          <a href="/contact/?interest=consulting&amp;workflow=calls" class="btn secondary">
+            Discuss this project
+          </a>
+        </div>
+        <div id="case-recall" class="example">
+          <h3>Who still needs a reminder?</h3>
+          <dl>
+            <dt>AI could help</dt>
+            <dd>
+              Compare the recall list with upcoming visits. Flag possible duplicates and draft a follow-up for
+              review.
+            </dd>
+            <dt>Staff decide</dt>
+            <dd>
+              Staff verify contact preferences and approve the list and message before anything goes out.
+            </dd>
+            <dt>What to track</dt>
+            <dd>
+              Completed exams per 100 eligible patients compared with a similar group. Track opt-outs
+              separately.
+            </dd>
+          </dl>
+          <a href="/contact/?interest=consulting&amp;workflow=recall" class="btn secondary">
+            Discuss this project
+          </a>
+        </div>
+        <div id="case-optical" class="example">
+          <h3>Are my glasses ready?</h3>
+          <dl>
+            <dt>AI could help</dt>
+            <dd>
+              Sort order questions by office and flag records that need a status check. Draft a reply using
+              the last verified update.
+            </dd>
+            <dt>Staff decide</dt>
+            <dd>An optician confirms the order is ready before anyone tells the patient to come in.</dd>
+            <dt>What to track</dt>
+            <dd>Repeat calls per 100 orders. Count pickup messages sent before an order was ready.</dd>
+          </dl>
+          <a href="/contact/?interest=consulting&amp;workflow=optical" class="btn secondary">
+            Discuss this project
+          </a>
+        </div>
+        <div id="case-benefits" class="example">
+          <h3>Which visits need a benefit check?</h3>
+          <dl>
+            <dt>AI could help</dt>
+            <dd>
+              Compare the upcoming schedule with completed checks and highlight missing or conflicting fields.
+            </dd>
+            <dt>Staff decide</dt>
+            <dd>
+              A team member verifies exceptions with the payer and approves any information given to the
+              patient.
+            </dd>
+            <dt>What to track</dt>
+            <dd>Staff minutes per verified visit and the number of corrections needed at check-in.</dd>
+          </dl>
+          <a href="/contact/?interest=consulting&amp;workflow=benefits" class="btn secondary">
+            Discuss this project
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="mist">
+    <div class="wrap section">
+      <div class="kicker">What you receive</div>
+      <h2>A plan your practice manager can run.</h2>
+      <div class="columns">
+        <div class="service">
+          <svg
+            class="ico i-people"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="9" cy="8" r="4" />
+            <path d="M2 21v-2a7 5 0 0 1 14 0v2M16 5a3 3 0 0 1 0 6m2 4a6 5 0 0 1 4 5v1" />
+          </svg>
+          <h3>Workflow review</h3>
+          <p>
+            A map of who does what, where work stalls and how much time it takes today. We identify fixes in
+            your current process before recommending another tool.
+          </p>
+        </div>
+
+        <div class="service">
+          <svg
+            class="ico i-sheet"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect x="4" y="4" width="16" height="18" rx="3" />
+            <rect x="8" y="2" width="8" height="5" rx="1.5" fill="white" />
+            <path d="M8 12h8m-8 4h5" />
+          </svg>
+          <h3>Options and costs</h3>
+          <p>
+            A comparison of your existing systems, available vendors and a custom approach. We identify
+            integration questions, data access needs and estimated ongoing effort.
+          </p>
+        </div>
+
+        <div class="service">
+          <svg
+            class="ico i-circle"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="12" cy="12" r="9.5" />
+            <path d="m8 12 3 3 5-6" />
+          </svg>
+          <h3>Pilot plan</h3>
+          <p>
+            One workflow, a staff owner, test cases, human review points and a scorecard. Agree in advance
+            when to expand, adjust or stop the pilot.
+          </p>
+        </div>
+      </div>
+      <a class="text" href="/pricing/#consulting">
+        How consulting is priced
+      </a>
+      <p>
+        Already have the tools? <a href="/optometry-staff-training/">Try AI training for your staff</a> with
+        examples from scheduling, insurance and optical orders.
+      </p>
+    </div>
+  </section>
+  <section class="wrap section readings">
+    <div class="readhead">
+      <div>
+        <a class="kicker" href="/blog/">
+          From the blog
+        </a>
+        <h2>AI in eye care</h2>
+      </div>
+      <a class="text" href="/blog/">
+        View all articles
+      </a>
+    </div>
+    <div class="readgrid">
+      <a class="postlink" href="/blog/ai-phone-agent-for-optometry-scheduling/">
+        <div>
+          <span class="posttopic">AI &amp; automation</span>
+          <h3>AI Phone Agents for Optometry Scheduling</h3>
+          <span class="postmeta">
+            <time datetime="2026-12-13">Dec 13, 2026</time> · 9 min read
+          </span>
+        </div>
+      </a>
+      <a class="postlink" href="/blog/ai-scribe-for-optometrists/">
+        <div>
+          <span class="posttopic">AI &amp; automation</span>
+          <h3>AI Scribes for Optometrists: How They Work</h3>
+          <span class="postmeta">
+            <time datetime="2026-12-08">Dec 8, 2026</time> · 11 min read
+          </span>
+        </div>
+      </a>
+      <a class="postlink" href="/blog/optometry-recall-automation-multi-location-groups/">
+        <div>
+          <span class="posttopic">AI &amp; automation</span>
+          <h3>Optometry Recall Automation for Multi-Location Groups</h3>
+          <span class="postmeta">
+            <time datetime="2026-07-02">Jul 2, 2026</time> · 9 min read
+          </span>
+        </div>
+      </a>
+    </div>
+  </section>
+  <section class="wrap section questions">
+    <div>
+      <div class="kicker">Common questions</div>
+      <h2>Before you decide.</h2>
+    </div>
+    <div>
+      <details>
+        <summary>
+          How is consulting different from your AI receptionist?
+          <svg
+            class="ico i-plus"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 4v16M4 12h16" />
+          </svg>
+        </summary>
+        <p>
+          Consulting helps you choose, design and evaluate a project with your team. If you already know you
+          want help answering phones, see our <a href="/ai-receptionist/">AI receptionist service</a>.
+        </p>
+      </details>
+      <details>
+        <summary>
+          Do we need to outsource our front desk?
+          <svg
+            class="ico i-plus"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 4v16M4 12h16" />
+          </svg>
+        </summary>
+        <p>
+          No. Your own staff can run the pilot. We also offer{' '}
+          <a href="/optometry-staff-training/">AI training for your staff</a> to practice reviewing AI
+          suggestions. We agree on any implementation or ongoing support separately.
+        </p>
+      </details>
+      <details>
+        <summary>
+          Do you need patient data for the first conversation?
+          <svg
+            class="ico i-plus"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 4v16M4 12h16" />
+          </svg>
+        </summary>
+        <p>
+          No. Bring an example with fictional details, an approximate weekly volume and the names of your
+          systems. Before any live test, agree on data access, review responsibilities and a fallback if the
+          tool fails.
+        </p>
+      </details>
+      <details>
+        <summary>
+          What if AI is a poor fit?
+          <svg
+            class="ico i-plus"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 4v16M4 12h16" />
+          </svg>
+        </summary>
+        <p>
+          A scheduling rule, an existing software feature or a clearer handoff may solve the problem. We can
+          recommend that approach and give you a way to measure it.
+        </p>
+      </details>
+    </div>
+  </section>
+  <section class="endcap">
+    <div class="wrap">
+      <div>
+        <div class="kicker">AI consulting</div>
+        <h2>Bring us one task that eats up your day.</h2>
+        <p>
+          Tell us where it slows down and what software you already use. We’ll help you decide what to test
+          first.
+        </p>
+      </div>
+      <a class="btn white" href="/contact/?interest=consulting">
+        Discuss my AI project
+      </a>
+    </div>
+  </section>
+</Studio>

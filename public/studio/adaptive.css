@@ -1,0 +1,221 @@
+/* Scoped examples and handoff, using the same type, surfaces and spacing as the service pages. */
+.adReport {
+  background: linear-gradient(180deg, white, var(--pale) 50%, white);
+}
+.adGrid {
+  display: grid;
+  grid-template-columns: 1fr 1.03fr;
+  align-items: center;
+  gap: 6.5%;
+  padding-block: clamp(44px, 5vw, 82px);
+}
+.adGrid > * {
+  min-width: 0;
+}
+.adGrid h2,
+.adContract h2 {
+  font-size: clamp(2rem, 3.3vw, 3.48rem);
+  margin: 14px 0 22px;
+  text-wrap: balance;
+}
+.adGrid p,
+.adSteps p {
+  font-size: 1.07rem;
+  line-height: 1.62;
+  color: var(--copy);
+  margin: 12px 0 0;
+}
+.adHead,
+.adOptions {
+  display: flex;
+  align-items: center;
+  gap: 12px 20px;
+  flex-wrap: wrap;
+}
+.adHead {
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+.adHead strong {
+  font: 750 1.04rem/1.4 var(--title);
+  color: var(--sea);
+}
+.adHead span {
+  color: #526972;
+  font-size: 0.82rem;
+}
+.adTotals {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 26px 0;
+  padding-block: 23px;
+  border-block: 1px solid var(--line);
+}
+.adTotals dd {
+  font: 700 clamp(2rem, 3.5vw, 3.2rem)/1.15 var(--title);
+  letter-spacing: -0.06em;
+  color: var(--ink);
+  margin: 0 0 6px;
+}
+.adTotals > div:last-child dd {
+  color: var(--sea);
+}
+.adTotals dt {
+  font: 600 0.91rem/1.45 var(--title);
+  color: var(--copy);
+}
+.adCheck strong,
+.adAgenda strong {
+  font: 760 1.14rem/1.3 var(--title);
+  color: var(--ink);
+}
+.adCheck p,
+.adGrid [data-lesson] {
+  font-size: 1rem;
+  margin-top: 8px;
+}
+.adAgenda button {
+  padding: 0;
+  background: none;
+  border: none;
+  font: inherit;
+  cursor: pointer;
+  color: var(--sea);
+}
+.adAgenda {
+  padding: 22px;
+  background: #edf7f5;
+  border-radius: 16px;
+  margin: 25px 0;
+}
+.adAgenda span {
+  font-size: 0.85rem;
+}
+.contact .adAgenda p {
+  font-size: 1rem;
+  line-height: 1.5;
+  margin: 10px 0;
+}
+.contact .adAgenda .note {
+  font-size: 0.86rem;
+  margin-bottom: 0;
+}
+.adAgenda button {
+  font-weight: 600;
+}
+.adContract h2 {
+  max-width: 830px;
+}
+.adSteps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5%;
+  margin-top: 44px;
+}
+.adSteps b {
+  color: var(--sea);
+  font: 750 1rem var(--title);
+}
+.adSteps h3 {
+  font-size: 1.55rem;
+  margin: 10px 0;
+}
+.adSheet blockquote {
+  color: var(--ink);
+  font: 680 clamp(1.4rem, 2.2vw, 2rem)/1.32 var(--title);
+  letter-spacing: -0.03em;
+  margin: 24px 0;
+}
+.adOptions {
+  gap: 8px;
+}
+.adOptions button {
+  cursor: pointer;
+  text-align: left;
+  font: 650 0.94rem/1.33 var(--title);
+  color: var(--sea);
+  background: white;
+  border: 1px solid #9bbebb;
+  border-radius: 10px;
+  padding: 11px 14px;
+  min-height: 44px;
+}
+.adOptions button:hover {
+  background: var(--pale);
+}
+.adOptions button[aria-pressed='true'] {
+  background: var(--sea);
+  border-color: var(--sea);
+  color: white;
+}
+.adGrid [data-lesson] {
+  margin: 18px 0;
+}
+.prose .adRecall {
+  display: block;
+  position: static;
+  max-width: none;
+  width: 100%;
+  margin: 36px 0;
+  padding: clamp(20px, 2.7vw, 34px);
+  background: #ecf7f5;
+  border-radius: 18px;
+  border: none;
+}
+.prose .adRecall h3 {
+  margin: 10px 0 18px;
+  font-size: clamp(1.48rem, 2vw, 2rem);
+}
+.prose .adRecall p {
+  margin: 14px 0;
+  font-size: 1rem;
+}
+.prose .adRecall a {
+  font-size: 1rem;
+  display: inline-block;
+  font-weight: 600;
+}
+.prose .adRead {
+  margin: 10px 0 0;
+  font-size: 0.93rem;
+  display: block;
+  width: fit-content;
+}
+@media (max-width: 900px) {
+  .adGrid,
+  .adSteps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 30px;
+  }
+  .adGrid p,
+  .adSteps p {
+    font-size: 1rem;
+  }
+  .adGrid h2,
+  .adContract h2 {
+    font-size: clamp(1.9rem, 6vw, 2.7rem);
+  }
+}
+@media (max-width: 520px) {
+  .adHead {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .adTotals {
+    gap: 5px;
+    padding-block: 16px;
+    margin: 20px 0;
+  }
+  .adTotals dt {
+    font-size: 0.78rem;
+    overflow-wrap: anywhere;
+  }
+  .adOptions button {
+    flex: 1 1 130px;
+    text-align: center;
+  }
+  .adAgenda button {
+    min-height: 38px;
+  }
+}

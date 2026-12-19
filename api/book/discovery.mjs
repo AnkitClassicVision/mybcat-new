@@ -118,11 +118,14 @@ function platformWaitUntil() {
 }
 
 async function sendToPostHog(record, { env, fetchImpl, timeoutMs }) {
-  const token = env?.PUBLIC_POSTHOG_PROJECT_TOKEN;
+  const settings = env?.VERCEL_ENV === 'preview'
+    ? (await import('../../src/utils/analytics-settings.mjs')).analyticsSettings(env)
+    : { token: env?.PUBLIC_POSTHOG_PROJECT_TOKEN, host: env?.PUBLIC_POSTHOG_HOST };
+  const { token } = settings;
   if (!token || typeof fetchImpl !== 'function') return false;
   let host;
   try {
-    host = new URL(env.PUBLIC_POSTHOG_HOST || DEFAULT_POSTHOG_HOST);
+    host = new URL(settings.host || DEFAULT_POSTHOG_HOST);
   } catch {
     return false;
   }
