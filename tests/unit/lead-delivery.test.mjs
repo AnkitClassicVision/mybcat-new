@@ -3,6 +3,7 @@ import { Buffer } from 'node:buffer';
 import { randomUUID } from 'node:crypto';
 import test from 'node:test';
 import { contactHandler } from '../../api/forms/contact.mjs';
+import { checkDelivery } from '../../scripts/website-delivery.mjs';
 import { analyticsSettings, isLeadPage } from '../../src/utils/analytics-settings.mjs';
 import { campaigns } from '../../src/utils/campaigns.mjs';
 import { inquiryMailer, mailbox } from '../../src/utils/inquiry-mail.mjs';
@@ -306,6 +307,7 @@ test('production configuration splits sales and kit recipients and survives a co
   for (const invalid of [
     { VERCEL_ENV: 'production' },
     { ...config, MAIL_SINK: '' },
+    { ...config, MAIL_SINK: 'workflow', TWENTY_FOLLOWUP_ASSIGNEE_ID: '' },
     { ...config, GMAIL_REFRESH_TOKEN: '' },
     { ...config, TWENTY_QA_REST_KEY: randomUUID() },
   ])
@@ -346,6 +348,37 @@ test('lost link acknowledgement cannot cause a duplicate send', async (t) => {
   assert.equal(f.tokens, 0);
   assert.equal(f.writes.length, 5);
   assert.ok(f.rows.tasks.title.includes('idoc-qr'));
+  const evidence = { complete: true, qa: true, tasks: [{ title: f.rows.tasks.title, assigned: true }],
+    messages: [], events: f.logs };
+  assert.deepEqual(checkDelivery(evidence), { ok: false, status: { sales: 'missing', kit: 'missing' } });
+});
+
+test('private delivery checks require one verified copy per kind even after a lost provider reply', async t => {
+  const f = fixture(t, { loseReply: true });
+  const saved = await f.submit();
+  const tasks = [{ title: f.rows.tasks.title, assigned: Boolean(f.rows.tasks.assigneeId) }];
+  const messages = f.messages.map(raw => ({
+    id: randomUUID(), subject: /^Subject: (.+)$/m.exec(raw)[1], verified: true,
+  }));
+  const alert = messages.find(m => m.subject.includes('Website follow-up'));
+  const evidence = { complete: true, qa: true, tasks, messages, events: f.logs };
+  const audit = changes => checkDelivery({ ...evidence, ...changes });
+  assert.deepEqual(audit({}), { ok: true, status: { sales: 'verified', kit: 'verified' } });
+  assert.equal(audit({ messages: [...messages, alert] }).ok, true);
+  assert.equal(audit({ messages: [...messages, { ...alert, id: randomUUID() }] }).status.sales, 'duplicate');
+  assert.equal(audit({ messages: [alert] }).status.kit, 'unconfirmed');
+  assert.equal(audit({ messages: [], events: f.logs.map(e => ({ ...e, status: 'accepted' })) }).ok, false);
+  assert.equal(audit({ events: [...f.logs, ...f.logs] }).ok, false);
+  assert.equal(audit({ events: [] }).ok, true, 'verified external workflow');
+  for (const invalid of [
+    { complete: false }, { tasks: [] }, { tasks: [...tasks, ...tasks] }, { qa: false },
+    { tasks: [{ ...tasks[0], assigned: false }] }, { messages: [{ ...alert, verified: false }] },
+    { messages: [{ ...alert, subject: alert.subject.replace(saved.json.receipt.slice(0, 13), 'other') }] },
+    { events: [{ ...f.logs[0], ref: 'other' }] }, { messages: messages.map(m => ({ ...m, id: 'same' })) },
+  ]) assert.throws(() => audit(invalid), /mismatched/);
+  assert.doesNotMatch(JSON.stringify(audit({})), /@|inquiry_mail|follow-up|[a-f\d]{8}-/);
+  assert.equal(f.tokens, 1);
+  assert.equal(f.messages.length, 2);
 });
 test('refuses a partial duplicate search before any writes or mail', async (t) => {
   const f = fixture(t, { ambiguous: true });

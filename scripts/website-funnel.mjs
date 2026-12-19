@@ -7,6 +7,18 @@ import {CHANNELS} from '../src/utils/attribution.mjs';
 function time(s){
   return typeof s==='string'&&/^\d{4}-\d{2}-\d{2}T/.test(s)?Date.parse(s):NaN;
 }
+// The sales fields are independent. A migrated deal can be marked both
+// NEW_BUSINESS and EXISTING_CLIENT. None of these labels proves a signature.
+function priorCustomer(r) {
+  return r.existingClient || r.onboardingStatus === 'EXISTING_CLIENT' ||
+    ['renewal', 'upsell', 'expansion', 'win_back'].includes(r.kind) ||
+    ['UPSELL_EXPANSION', 'WIN_BACK'].includes(r.bcatOpportunityType) ||
+    ['RENEWAL', 'UPSELL', 'EXPANSION'].includes(r.upsellOrNewDeal);
+}
+function excludesNewPractice(r) {
+  return priorCustomer(r) || r.kind !== 'new' || r.bcatOpportunityType === 'ACQUISITION' ||
+    r.bcatDiscoveryOutcome === 'CLOSED_LOST' || r.closedLostReason === 'DUPLICATE_TEST';
+}
 export function noteMetadata(note){
   const blocks=JSON.parse(note.bodyV2.blocknote);
   const text=blocks.at(-1)?.content?.[0]?.text;
@@ -68,19 +80,24 @@ export function report({year,inquiries=[],meetings=[],contracts=[]}){
   }
   // Require signed evidence, even if the CRM already says CUSTOMER. All history prevents renewals
   // and earlier customers from counting toward the 42 new practices in this year.
-  for(const r of contracts){
-    if(!r.companyId||r.test||r.stage!=='CUSTOMER'||r.deletedAt||
-       !r.agreementId||!Number.isFinite(time(r.signedAt)))continue;
-    const at = time(r.signedAt);
+  for (const r of contracts) {
+    if (!r.companyId || r.test || r.stage !== 'CUSTOMER' || r.deletedAt) continue;
+    const at = /(?:Z|[+-]\d\d:\d\d)$/i.test(r.signedAt) ? time(r.signedAt) : NaN;
+    const signed = Number.isFinite(at) && typeof r.agreementId === 'string' && r.agreementId.trim();
+    // An incomplete legacy customer record cannot earn a win. It still
+    // prevents claiming a later sale as new if the ordering is uncertain.
+    if (!signed && !priorCustomer(r)) continue;
+    if (r.kind === 'setup' && r.recurring === false && !priorCustomer(r)) continue;
+    const first = Number.isFinite(at) ? at : -Infinity;
     const prior = wins.get(r.companyId);
-    if (!prior || at < prior.at) wins.set(r.companyId, { at, rows: [r] });
-    else if (at === prior.at) prior.rows.push(r);
+    if (!prior || first < prior.at) wins.set(r.companyId, { at: first, rows: [r] });
+    else if (first === prior.at) prior.rows.push(r);
   }
   for (const { at, rows } of wins.values()) {
     // A setup fee can accompany the first contract. Ignore it, but never
     // let an equally dated renewal or an existing client become a new win.
-    if (!inYear(at) || rows.some(r => r.existingClient || r.kind !== 'new')) continue;
-    const eligible = rows.filter(r => r.opportunityId && r.recurring);
+    if (!inYear(at) || rows.some(excludesNewPractice)) continue;
+    const eligible = rows.filter(r => r.opportunityId && r.recurring === true);
     if (!eligible.length) continue;
     const channels = new Set(eligible.map(r => channelFor(r, at)));
     const b = get(channels.size === 1 ? channels.values().next().value : 'unknown');

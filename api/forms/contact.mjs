@@ -75,7 +75,9 @@ export function contactHandler(settings, fetcher = fetch) {
         if (growth && (!env.TWENTY_FOLLOWUP_ASSIGNEE_ID || !env.MAIL_SINK)) return fail(503);
         if (env.VERCEL_ENV === 'production' && env.TWENTY_REST_URL) {
           if (!planOnly && !mailbox(input.contact.email)) return fail(400);
-          if (!env.MAIL_SINK) return fail(503);
+          // Both direct mail and the website workflow need an assigned task.
+          // A saved note alone has no receiver in the sales workspace.
+          if (!env.MAIL_SINK || !env.TWENTY_FOLLOWUP_ASSIGNEE_ID) return fail(503);
         }
         const notify = inquiryMailer(env, input.contact, fetcher, AbortSignal.timeout(10500));
         result = await saveInquiry(

@@ -363,3 +363,41 @@ test('signed history disqualifies prior customers, and a known loss never counts
     assert.equal(count(win, { ...prior, test: true }), 1);
   }
 });
+
+test('a new-business label cannot override contrary sales evidence', async () => {
+  const { report } = await import('../../scripts/website-funnel.mjs');
+  const lead = { id: 'source', pointOfContactId: 'person', createdAt: '2026-02-02T12:00:00Z', channel: 'organic_search' };
+  const signed = {
+    companyId: 'practice', opportunityId: 'deal', inquiryId: lead.id, pointOfContactId: lead.pointOfContactId,
+    stage: 'CUSTOMER', kind: 'new', recurring: true, agreementId: 'signed', signedAt: '2026-04-12T15:00:00Z',
+    bcatOpportunityType: 'NEW_BUSINESS', upsellOrNewDeal: 'NEW_DEAL', bcatDiscoveryOutcome: 'WON_TO_ONBOARDING',
+  };
+  const count = (...contracts) => report({ year: 2026, inquiries: [lead], contracts }).organicWins;
+  assert.equal(count(signed, signed), 1);
+  for (const contradiction of [
+    { onboardingStatus: 'EXISTING_CLIENT' }, { bcatDiscoveryOutcome: 'CLOSED_LOST' },
+    { closedLostReason: 'DUPLICATE_TEST' }, { bcatOpportunityType: 'UPSELL_EXPANSION' },
+    { bcatOpportunityType: 'WIN_BACK' }, { bcatOpportunityType: 'ACQUISITION' },
+    { upsellOrNewDeal: 'RENEWAL' }, { upsellOrNewDeal: 'UPSELL' }, { upsellOrNewDeal: 'EXPANSION' },
+  ]) {
+    const rejected = { ...signed, ...contradiction };
+    assert.equal(count(rejected), 0);
+    assert.equal(count(rejected, signed), 0);
+    assert.equal(count(signed, rejected), 0);
+  }
+  for (const missing of [
+    { agreementId: ' ' }, { agreementId: true }, { recurring: 'false' }, { signedAt: '2026-04-12T15:00:00' },
+  ]) assert.equal(count({ ...signed, ...missing }), 0);
+  const renewal = { ...signed, agreementId: 'second', signedAt: '2026-09-01T13:00:00Z', upsellOrNewDeal: 'RENEWAL' };
+  assert.equal(count(renewal, signed), 1);
+  assert.equal(count(signed, renewal), 1);
+  const setup = { ...signed, agreementId: 'setup', kind: 'setup', recurring: false };
+  assert.equal(count(signed, setup), 1);
+  assert.equal(count(setup, signed), 1);
+  const legacy = { companyId: signed.companyId, stage: 'CUSTOMER', onboardingStatus: 'EXISTING_CLIENT',
+    signedAt: '2025-04-10' };
+  assert.equal(count(legacy, signed), 0);
+  assert.equal(count(signed, legacy), 0);
+  assert.equal(count(signed, { ...legacy, test: true }), 1);
+  assert.equal(count(signed, { ...legacy, deletedAt: '2025-05-01T18:00:00Z' }), 1);
+});

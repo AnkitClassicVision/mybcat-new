@@ -1,7 +1,7 @@
 // Read-only integration checks. Never pass CRM results, headers or tokens to a logger.
 import { openTwenty, TwentyError } from '../scripts/twenty-crm.mjs';
 import { inquiryPages as campaigns } from '../src/utils/campaigns.mjs';
-import { isQaRestUrl, isSalesWorkspace } from '../src/utils/contact-intake.mjs';
+import { interests, isQaRestUrl, isSalesWorkspace } from '../src/utils/contact-intake.mjs';
 
 const loopback = 'http://127.0.0.1:4328';
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
@@ -301,9 +301,11 @@ function verifyRecords(find) {
     const deal = await find('opportunity', { pointOfContactId: { eq: person.id } }, ['id']);
     requireCheck(!deal, 'Unexpected opportunity');
     if (receipt !== undefined) {
-      requireCheck(uuid.test(receipt) && task.title.endsWith(' · ' + receipt.slice(0, 13)),
+      const labels = campaign === 'contact' ? Object.values(interests) : [campaign];
+      requireCheck(uuid.test(receipt) &&
+        labels.some((label) => task.title === 'Website follow-up · ' + label + ' · ' + receipt.slice(0, 13)),
         'Task does not match the form receipt');
-      await onVerifiedTask?.({ campaign, email, receipt, assigneeId: task.assigneeId });
+      await onVerifiedTask?.({ campaign, email, receipt, assigneeId: task.assigneeId, taskTitle: task.title });
     }
     return [person.id, note.id, task.id];
   };

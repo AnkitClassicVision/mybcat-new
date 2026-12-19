@@ -320,17 +320,20 @@ test('a workflow consumer needs a verified task, the exact receipt reference and
   fixture.taskTargets = list('taskTargets', [{ id: randomUUID(), taskId: task, targetPersonId: person }]);
   fixture.notes = list('notes', [{ id: note, title: 'Website inquiry · General inquiry',
     bodyV2: { markdown: email + ' "channel":"email"' } }]);
-  fixture.tasks = list('tasks', [{ id: task, assigneeId, status: 'TODO',
-    title: 'Website follow-up · General inquiry · ' + receipt.slice(0, 13) }]);
+  const taskTitle = 'Website follow-up · General inquiry · ' + receipt.slice(0, 13);
+  fixture.tasks = list('tasks', [{ id: task, assigneeId, status: 'TODO', title: taskTitle }]);
   const seen = [];
   const consume = (entry) => seen.push(entry);
   await assert.rejects(read(email, 'contact', randomUUID(), consume), /receipt/);
+  fixture.tasks.data.tasks[0].title = taskTitle.replace('General inquiry', 'idoc-qr');
+  await assert.rejects(read(email, 'contact', receipt, consume), /receipt/);
+  fixture.tasks.data.tasks[0].title = taskTitle;
   fixture.opportunities = list('opportunities', [{ id: randomUUID() }]);
   await assert.rejects(read(email, 'contact', receipt, consume), /opportunity/);
   assert.equal(seen.length, 0);
   fixture.opportunities = list('opportunities', []);
   assert.deepEqual(await read(email, 'contact', receipt, consume), [person, note, task]);
-  assert.deepEqual(seen, [{ campaign: 'contact', email, receipt, assigneeId }]);
+  assert.deepEqual(seen, [{ campaign: 'contact', email, receipt, assigneeId, taskTitle }]);
 });
 
 test('a directly connected disposable reader is opt-in, loopback only and still pins the workspace', async (t) => {

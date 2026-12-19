@@ -70,7 +70,10 @@ def verify(data):
             "Start with Snapshot for missed calls, then open Pilot for the 30-day plan.\n\nMyBCAT",
             [DECK, BOOK])
     for _ in range(25):
-        messages = json.loads(read_inbox("messages?limit=200"))["messages"]
+        page = json.loads(read_inbox("messages?limit=200"))
+        messages = page["messages"]
+        if page["total"] != len(messages):
+            raise RuntimeError("Incomplete mailbox search")
         found = [m for m in messages if m["Subject"].endswith(suffix)]
         if len(found) >= len(expected):
             break
@@ -87,6 +90,7 @@ def verify(data):
             if (part.get_filename() != file.name
                     or hashlib.sha256(part.get_payload(decode=True)).digest() != hashlib.sha256(file.read_bytes()).digest()):
                 raise RuntimeError("Incorrect attachment")
+    return [{"id": item["ID"], "subject": item["Subject"], "verified": True} for item in found]
 
 
 def deliver(key, recipient, subject, body, attachments=()):
@@ -141,7 +145,7 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["--receive"]:
         receive(sys.stdin.buffer.read())
     elif sys.argv[1:] == ["--verify"]:
-        verify(json.load(sys.stdin))
+        json.dump(verify(json.load(sys.stdin)), sys.stdout)
     elif len(sys.argv) == 1:
         check(json.load(sys.stdin))
     else:
