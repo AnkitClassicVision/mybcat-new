@@ -5,9 +5,8 @@ description: Build an optometry missed call recovery workflow with clear callbac
   ownership, urgent-call routing, and practical follow-up for practices of every size.
 seoDescription: Plan optometry missed call recovery with clear callback ownership,
   practical scripts, and after-hours routing for solo practices and optometry groups.
-publishDate: '2026-12-17'
-status: scheduled
-scheduledDate: '2026-12-17'
+publishDate: '2026-12-19'
+status: published
 author: Ankit Patel
 category: Patient Care
 tags:
